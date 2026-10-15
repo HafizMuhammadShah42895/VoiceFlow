@@ -462,6 +462,9 @@ if __name__ == '__main__':
             install_linux_desktop_entry()
         except Exception as e:
             print(f"Failed to create Linux app shortcut: {e}")
+        if agent.run_at_startup:
+            # Rewrite the autostart entry so it follows the binary if it was moved.
+            agent.set_startup(True)
 
     # Start the webview application
     icon_name = 'logo_icon.ico' if sys.platform == 'win32' else 'logo_final.png'

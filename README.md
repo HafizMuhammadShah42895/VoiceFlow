@@ -62,7 +62,9 @@ The dashboard shows these commands (with a Copy button) whenever the setup is
 missing. Being in the `input` group lets your user's programs read keyboard
 input, which is what makes global shortcuts possible on Wayland.
 
-Also recommended: `sudo apt install wl-clipboard` (Wayland) or `xclip` (X11).
+Also recommended: `sudo apt install xclip` (X11 and GNOME) or `wl-clipboard`
+(KDE, Sway, Hyprland). On GNOME, VoiceFlow pastes through the X11 clipboard,
+because `wl-copy` would have to take focus from the app you are dictating into.
 
 What works where:
 

@@ -53,6 +53,10 @@ def is_wayland() -> bool:
     )
 
 
+def is_gnome() -> bool:
+    return "gnome" in os.environ.get("XDG_CURRENT_DESKTOP", "").lower()
+
+
 class EvdevKey:
     """Minimal stand-in for a pynput key, understood by ``normalize_key``."""
 
@@ -330,13 +334,15 @@ def detect_platform_issues() -> list[dict]:
                 "commands": [],
             })
 
-    clipboard_tool = "wl-copy" if wayland else "xclip"
+    # On GNOME, wl-copy has to steal focus, so VoiceFlow uses the X11 clipboard there.
+    use_wl_clipboard = wayland and not is_gnome()
+    clipboard_tool = "wl-copy" if use_wl_clipboard else "xclip"
     if not (shutil.which(clipboard_tool) or shutil.which("xsel") or shutil.which("xclip")):
         issues.append({
             "id": "clipboard_tool",
             "level": "info",
             "title": "Install a clipboard helper for the most reliable pasting",
             "detail": "VoiceFlow has a built-in fallback, but the standard clipboard tool is more reliable.",
-            "commands": ["sudo apt install wl-clipboard" if wayland else "sudo apt install xclip"],
+            "commands": ["sudo apt install wl-clipboard" if use_wl_clipboard else "sudo apt install xclip"],
         })
     return issues
