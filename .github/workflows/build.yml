@@ -16,7 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        # Build on the oldest supported Ubuntu so newer desktops can run it.
+        os: [windows-latest, macos-latest, ubuntu-22.04]
         include:
           - os: windows-latest
             artifact_name: VoiceFlow.exe
@@ -24,7 +25,7 @@ jobs:
           - os: macos-latest
             artifact_name: VoiceFlow_Mac.zip
             asset_name: VoiceFlow-Mac
-          - os: ubuntu-latest
+          - os: ubuntu-22.04
             artifact_name: VoiceFlow
             asset_name: VoiceFlow-Linux
 
@@ -54,7 +55,7 @@ jobs:
         fi
 
     - name: Check free release settings
-      if: matrix.os == 'ubuntu-latest'
+      if: runner.os == 'Linux'
       shell: bash
       run: |
         python scripts/check_launch_ready.py
@@ -65,7 +66,7 @@ jobs:
         brew install portaudio
 
     - name: Install Linux Dependencies
-      if: matrix.os == 'ubuntu-latest'
+      if: runner.os == 'Linux'
       run: |
         sudo apt-get update
         sudo apt-get install -y libgirepository1.0-dev gcc libcairo2-dev pkg-config python3-dev gir1.2-gtk-3.0 portaudio19-dev xvfb
@@ -80,6 +81,17 @@ jobs:
           export LDFLAGS="-L$(brew --prefix portaudio)/lib"
         fi
         pip install -r requirements-dev.txt
+
+    - name: Check Linux Qt plugin paths
+      if: runner.os == 'Linux'
+      run: |
+        python - <<'PY'
+        from pathlib import Path
+        from PyQt5.QtCore import QLibraryInfo
+        plugins = Path(QLibraryInfo.location(QLibraryInfo.PluginsPath))
+        print(f"Qt plugins: {plugins}")
+        assert (plugins / 'platforms').is_dir(), 'Qt platform plugins are missing'
+        PY
 
     - name: Run tests
       shell: bash
