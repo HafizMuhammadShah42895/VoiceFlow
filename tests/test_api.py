@@ -29,6 +29,9 @@ class _FakeAgent:
     def get_analytics(self):
         return {"total_words": 2, "sessions": 1}
 
+    def get_insights(self):
+        return {"total_words": 2, "sessions": 1, "streak": 1, "days": []}
+
     def list_open_apps(self):
         return [{"process_name": "slack.exe", "window_title": "Slack"}]
 
@@ -73,6 +76,11 @@ class _FakeAgent:
     def transcribe_file(self, filepath):
         self.last_file_path = filepath
         return "Safe transcript"
+
+    local_ai_provider = "ollama"
+    local_ai_url = ""
+    local_ai_model = "llama3"
+    local_ai_api_key = ""
 
 
 def _load_app_module():
@@ -133,6 +141,31 @@ class ApiTests(unittest.TestCase):
         page = self.client.get("/", base_url="http://attacker.example:5000")
         self.assertEqual(page.status_code, 403)
 
+
+    def test_local_ai_routes(self):
+        from unittest import mock
+        from voiceflow_core import local_ai
+
+        with mock.patch.object(local_ai, "list_models", return_value=["llama3"]) as models:
+            response = self.post("/api/local_ai/models", json={"provider": "ollama", "url": "http://localhost:11434"})
+        self.assertEqual(response.get_json()["models"], ["llama3"])
+        self.assertEqual(models.call_args[0][0].base_url, "http://localhost:11434")
+        with mock.patch.object(local_ai, "chat", return_value="OK"):
+            self.assertTrue(self.post("/api/local_ai/test", json={"model": "llama3"}).get_json()["ok"])
+        refused = self.post("/api/local_ai/test", json={"provider": "openai_compatible",
+                                                        "url": "https://api.groq.com/openai/v1"})
+        self.assertFalse(refused.get_json()["ok"])
+        self.assertIn("local network", refused.get_json()["error"])
+
+    def test_dashboard_supports_personal_keys_without_subscription_controls(self):
+        page = self.client.get("/", base_url=self.base_url).get_data(as_text=True)
+        self.assertIn('id="api-key"', page)
+        self.assertIn("Groq", page)
+        for removed in ('id="pro-card"', 'id="voiceflow-key"', 'id="sidebar-pro"', "pricing.html", "VoiceFlow Pro"):
+            self.assertNotIn(removed, page)
+        self.assertIn('name="voiceflow-version"', page)
+        self.assertEqual(self.get("/api/account").status_code, 404)
+
     def test_dashboard_embeds_token(self):
         page = self.client.get("/", base_url=self.base_url)
         self.assertEqual(page.status_code, 200)
@@ -171,6 +204,17 @@ class ApiTests(unittest.TestCase):
 
     def test_analytics_endpoint(self):
         self.assertEqual(self.get("/api/analytics").get_json(), {"total_words": 2, "sessions": 1})
+        self.assertEqual(self.get("/api/insights").get_json()["streak"], 1)
+        self.assertEqual(self.client.get("/api/insights", base_url=self.base_url).status_code, 403)
+
+    def test_dashboard_pages_remain_accessible(self):
+        page = self.client.get("/", base_url=self.base_url).get_data(as_text=True)
+        for page_id in ("page-home", "page-history", "page-transcribe", "page-settings-dictation", "page-settings-ai",
+                        "page-settings-words", "page-settings-app", "page-guide", "page-about"):
+            self.assertIn(f'id="{page_id}"', page)
+        self.assertNotIn('id="header-upgrade"', page)
+        self.assertNotIn('id="page-pro"', page)
+        self.assertIn('data-theme="dark"', page)
 
     def test_history_contract(self):
         response = self.get("/api/history")

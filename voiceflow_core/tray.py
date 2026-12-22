@@ -9,7 +9,7 @@ from voiceflow_core.safe_logging import log
 
 
 class SystemTray:
-    """Manages the Windows taskbar system tray icon and background menu."""
+    """Manages the desktop tray/menu-bar icon and background menu."""
 
     def __init__(
         self,
@@ -60,7 +60,7 @@ class SystemTray:
         return img
 
     def start(self) -> None:
-        """Start system tray icon in a dedicated background daemon thread."""
+        """Integrate with Cocoa on macOS; use a background loop elsewhere."""
         try:
             import pystray
 
@@ -112,8 +112,17 @@ class SystemTray:
                 pystray.MenuItem("Quit VoiceFlow", _handle_quit),
             )
 
-            self._icon = pystray.Icon("VoiceFlow", image, "VoiceFlow (Running)", menu)
-            threading.Thread(target=self._icon.run, daemon=True).start()
+            options = {}
+            if sys.platform == "darwin":
+                from AppKit import NSApplication
+                options["darwin_nsapplication"] = NSApplication.sharedApplication()
+            self._icon = pystray.Icon("VoiceFlow", image, "VoiceFlow (Running)", menu, **options)
+            if sys.platform == "darwin":
+                # pywebview drives the Cocoa main loop; a second loop in a worker
+                # thread is unsupported by AppKit.
+                self._icon.run_detached()
+            else:
+                threading.Thread(target=self._icon.run, daemon=True).start()
             log("System tray icon started.")
         except Exception as e:
             log(f"Failed to start system tray icon: {e}")

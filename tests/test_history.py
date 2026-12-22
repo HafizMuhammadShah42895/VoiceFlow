@@ -24,6 +24,45 @@ class DictationHistoryTests(unittest.TestCase):
         self.assertEqual(result["final_text"], "Hello world.")
         self.assertEqual(self.history.analytics(), {"total_words": 2, "sessions": 1})
 
+    def _completed(self, text, when, app=None):
+        job_id = self.history.create(status=DictationStatus.TRANSCRIBING, metadata={"process_name": app} if app else {})
+        self.history.complete(job_id, text)
+        with self.history._connection() as connection:
+            connection.execute("UPDATE dictations SET created_at = ? WHERE id = ?",
+                               (when.isoformat(timespec="milliseconds"), job_id))
+
+    def test_insights_count_words_per_day_streak_and_apps(self):
+        from datetime import datetime, timedelta, timezone
+
+        now = datetime(2026, 10, 20, 12, 0, tzinfo=timezone.utc)
+        self._completed("one two three", now, "slack.exe")
+        self._completed("four five", now - timedelta(hours=1), "slack.exe")
+        self._completed("six", now - timedelta(days=1), "outlook.exe")
+        self._completed("seven eight", now - timedelta(days=2))
+        self._completed("old words here", now - timedelta(days=10))
+        self._completed("older", now - timedelta(days=11))
+        failed = self.history.create(status=DictationStatus.TRANSCRIBING)
+        self.history.fail(failed, "No speech", code="no_speech")
+
+        insights = self.history.insights(days=7, now=now)
+        self.assertEqual(len(insights["days"]), 7)
+        self.assertEqual(insights["days"][-1]["date"], now.astimezone().date().isoformat())
+        self.assertEqual(insights["today_words"] + insights["days"][-2]["words"] + insights["days"][-3]["words"], 8)
+        self.assertEqual(insights["period_words"], 8)
+        self.assertEqual(insights["streak"], 3)
+        self.assertEqual(insights["best_streak"], 3)
+        self.assertEqual(insights["active_days"], 5)
+        self.assertEqual(insights["top_apps"][0], {"name": "slack.exe", "dictations": 2})
+
+    def test_streak_survives_until_the_day_ends(self):
+        from datetime import datetime, timedelta, timezone
+
+        now = datetime(2026, 10, 20, 12, 0, tzinfo=timezone.utc)
+        self._completed("yesterday", now - timedelta(days=1))
+        self._completed("before", now - timedelta(days=2))
+        self.assertEqual(self.history.insights(now=now)["streak"], 2)
+        self.assertEqual(self.history.insights(now=now + timedelta(days=2))["streak"], 0)
+
     def test_search_latest_and_delete(self):
         first = self.history.create(mode="file", status=DictationStatus.TRANSCRIBING)
         self.history.complete(first, "Alpha transcript")

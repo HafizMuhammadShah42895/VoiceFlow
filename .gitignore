@@ -2,6 +2,7 @@
 build/
 dist/
 *.spec
+!packaging/voiceflow_macos.spec
 
 # Python
 __pycache__/
@@ -19,3 +20,4 @@ Thumbs.db
 
 # Local scratch scripts
 scratch/
+.cache/

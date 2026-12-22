@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy – VoiceFlow</title>
+    <meta name="description" content="How VoiceFlow handles your data: local history and settings, optional direct Groq requests using your key, and local AI processing.">
+    <meta property="og:title" content="Privacy Policy – VoiceFlow">
+    <meta property="og:description" content="What stays on your computer and what your chosen speech and AI engines send.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://hafizmuhammadshah42895.github.io/VoiceFlow/assets/logo_final.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#09090b">
+    <link rel="icon" href="assets/logo_icon.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="site-config.js" defer></script>
+    <script src="site.js" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="background-effects" aria-hidden="true">
+        <div class="glow-orb purple"></div>
+        <div class="glow-orb blue"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <header>
+        <a class="logo" href="index.html" aria-label="VoiceFlow home">
+            <img src="assets/logo_icon.jpg" alt="" width="38" height="38">
+            <span>VoiceFlow</span>
+        </a>
+        <nav id="site-nav" aria-label="Main">
+            <a href="index.html#features">Features</a>
+            <a href="index.html#privacy">Privacy</a>
+            <a href="help.html">Help</a>
+            <a href="index.html#download" class="btn-primary-outline">Download Free</a>
+        </nav>
+    </header>
+
+    <main id="main">
+        <section class="hero page-hero">
+            <h1>Privacy <span class="gradient-text">Policy</span></h1>
+            <p class="legal-updated">Last updated: 23 December 2026</p>
+        </section>
+
+        <div class="prose-container">
+            <article class="prose">
+                <div class="summary-box">
+                    <h2>Your data follows your engine choices</h2>
+                    <p>VoiceFlow is a free desktop app by Hafiz Muhammad. There is no VoiceFlow account or hosted payment service in this version. Your history and settings are stored on your computer.</p>
+                </div>
+                <h2 id="desktop-app">What stays on your computer</h2>
+                <ul>
+                    <li>History, settings, word replacements, snippets, writing profiles and AI presets are stored locally. History can be deleted in the app, and its retention period can be changed in Settings.</li>
+                    <li>Local Whisper processes recordings on your computer. It downloads a model when needed; after the model is installed, local transcription can work offline.</li>
+                    <li>Failed or interrupted recordings can be retained locally for recovery. They are removed after a successful retry or when the associated history item is deleted.</li>
+                    <li>VoiceFlow tries to store your Groq API key in the operating system's credential store. If that store is unavailable, the key is saved in the local settings file. Local AI server settings, including an optional server key, are also saved in that file. Protect your user account and do not share settings files.</li>
+                </ul>
+                <h2 id="processing">What is sent when you use speech and AI</h2>
+                <div class="table-wrap">
+                    <table class="data-table stack">
+                        <thead><tr><th scope="col">Feature</th><th scope="col">Data used</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row">Cloud Whisper</th><td>The recording or selected audio/video file is sent directly to Groq using your own API key.</td></tr>
+                            <tr><th scope="row">AI Polish</th><td>Your dictated text and the writing instructions you configured.</td></tr>
+                            <tr><th scope="row">Voice Edit</th><td>The selected text and the instruction you dictated.</td></tr>
+                            <tr><th scope="row">Grammar fix and AI presets</th><td>The selected text and preset instructions.</td></tr>
+                            <tr><th scope="row">Smart Reply</th><td>The message you copied to the clipboard and your dictated answer.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>With <strong>Use Local AI</strong> turned off, AI writing requests go directly to Groq using your key. Groq's data policies apply. With <strong>Use Local AI</strong> turned on, the text goes to the server address you configured on your computer or local network. Run that server on this computer to keep the text here; a network server's operator can process the text you send to it.</p>
+                <p>Speech and AI engines are separate choices. Local Whisper with cloud AI keeps the recording local but sends the transcript for AI processing. Cloud Whisper with Local AI still sends the recording to Groq. VoiceFlow does not route these requests through a VoiceFlow subscription server.</p>
+                <h2 id="network">Other network requests</h2>
+                <p>The app checks GitHub for updates and downloads speech models when needed. These requests do not include your transcripts or recordings, but the services receive normal connection information such as your IP address.</p>
+                <h2 id="website">This website and support</h2>
+                <p>The site is hosted on GitHub Pages and loads fonts from Google Fonts. These services receive normal web request information. The site can optionally load Cloudflare Web Analytics if enabled in its configuration. A video, when configured, is embedded from YouTube's privacy-enhanced domain. The current site has no payment checkout or VoiceFlow account login.</p>
+                <p>If you contact us through GitHub Issues, your issue is public. Do not post API keys, private recordings or sensitive text. For questions, use <a data-support-email href="https://github.com/HafizMuhammadShah42895/VoiceFlow/issues">GitHub support</a>.</p>
+            </article>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a class="logo" href="index.html" aria-label="VoiceFlow home">
+                    <img src="assets/logo_icon.jpg" alt="" width="38" height="38">
+                    <span>VoiceFlow</span>
+                </a>
+                <p>Free, open-source dictation for Windows, Linux and macOS. Hold Alt + Shift, speak, and your words are typed in any app.</p>
+            </div>
+            <nav class="footer-nav" aria-label="Footer">
+                <div>
+                    <h2 class="footer-heading">Product</h2>
+                    <ul>
+                        <li><a href="index.html#download">Download</a></li>
+                        <li><a href="help.html">Help</a></li>
+                        <li><a href="https://github.com/HafizMuhammadShah42895/VoiceFlow">GitHub</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="footer-heading">Legal</h2>
+                    <ul>
+                        <li><a href="privacy.html" aria-current="page">Privacy Policy</a></li>
+                        <li><a href="terms.html">License &amp; Usage</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="footer-heading">Contact</h2>
+                    <ul>
+                        <li><a data-support-email href="https://github.com/HafizMuhammadShah42895/VoiceFlow/issues">GitHub support</a></li>
+                        <li><a href="https://github.com/HafizMuhammadShah42895/VoiceFlow/issues">Report a bug on GitHub</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+        <p class="footer-copy">&copy; 2026 Hafiz Muhammad. VoiceFlow is free, open-source software (MIT License).</p>
+    </footer>
+</body>
+</html>

@@ -19,6 +19,9 @@ class AppContext:
     category: str = "default"
     instruction: str = ""
     window_handle: int = 0
+    # True when the text cursor is in a password box (detected for standard
+    # Windows edit controls; browsers and custom controls are not detectable).
+    in_password_field: bool = False
 
     @property
     def allows_selection_capture(self) -> bool:
@@ -29,7 +32,7 @@ class AppContext:
         On Linux the focused app is often unknown (GNOME/KDE on Wayland), and an
         unknown app could be a terminal, so it is never probed.
         """
-        if sys.platform.startswith("linux") and not self.process_name:
+        if (sys.platform.startswith("linux") or sys.platform == "darwin") and not self.process_name:
             return False
         return (
             self.category not in SELECTION_CAPTURE_UNSAFE_CATEGORIES
@@ -97,10 +100,72 @@ APP_RULES = {
 
 def _category_for_process(process_name: str) -> str:
     name = (process_name or "").lower()
+    if name in MAC_APP_CATEGORIES:
+        return MAC_APP_CATEGORIES[name]
     for category, rule in APP_RULES.items():
         if name in rule["processes"]:
             return category
     return "default"
+
+
+# Stable bundle identifiers allow profiles to survive app renames on macOS.
+MAC_APP_CATEGORIES = {
+    "com.apple.mail": "email", "com.microsoft.outlook": "email",
+    "org.mozilla.thunderbird": "email",
+    "com.tinyspeck.slackmacgap": "chat", "com.microsoft.teams2": "chat",
+    "com.microsoft.teams": "chat", "com.hnc.discord": "chat",
+    "com.apple.terminal": "terminal", "com.googlecode.iterm2": "terminal",
+    "net.kovidgoyal.kitty": "terminal", "com.mitchellh.ghostty": "terminal",
+    "org.alacritty": "terminal", "com.github.wez.wezterm": "terminal",
+    "com.microsoft.vscode": "code", "com.todesktop.230313mzl4w4u92": "code",
+    "com.apple.dt.xcode": "code", "dev.zed.zed": "code",
+    "com.apple.safari": "browser", "com.google.chrome": "browser",
+    "org.mozilla.firefox": "browser", "com.brave.browser": "browser",
+    "com.microsoft.edgemac": "browser",
+}
+
+
+def _mac_app_identity(app) -> str:
+    bundle_id = app.bundleIdentifier()
+    return str(bundle_id or app.localizedName() or "").lower()
+
+
+def _mac_foreground_app_context() -> AppContext:
+    try:
+        from AppKit import NSWorkspace
+
+        app = NSWorkspace.sharedWorkspace().frontmostApplication()
+        if app is None:
+            return AppContext()
+        name = _mac_app_identity(app)
+        category = _category_for_process(name)
+        return AppContext(
+            process_name=name,
+            # Application name is sufficient; no screen-recording permission needed.
+            window_title=str(app.localizedName() or ""),
+            category=category,
+            instruction=APP_RULES.get(category, {}).get("instruction", ""),
+        )
+    except Exception:
+        log("Could not detect the foreground macOS app.")
+        return AppContext()
+
+
+def _mac_open_apps() -> list[dict[str, str]]:
+    try:
+        from AppKit import NSWorkspace, NSApplicationActivationPolicyRegular
+
+        apps = {}
+        for app in NSWorkspace.sharedWorkspace().runningApplications():
+            if app.processIdentifier() == os.getpid() or app.activationPolicy() != NSApplicationActivationPolicyRegular:
+                continue
+            name = _mac_app_identity(app)
+            if name:
+                apps.setdefault(name, str(app.localizedName() or ""))
+        return [{"process_name": name, "window_title": title} for name, title in sorted(apps.items())]
+    except Exception:
+        log("Could not list macOS apps.")
+        return []
 
 
 # ------------------------------------------------------------------ Linux
@@ -260,10 +325,51 @@ def _process_name_for_window(hwnd) -> str:
         kernel32.CloseHandle(handle)
 
 
+def _focused_control_is_password(user32, hwnd) -> bool:
+    """True when the focused control of the window's thread is a standard password box."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class GUITHREADINFO(ctypes.Structure):
+            _fields_ = [
+                ("cbSize", wintypes.DWORD),
+                ("flags", wintypes.DWORD),
+                ("hwndActive", wintypes.HWND),
+                ("hwndFocus", wintypes.HWND),
+                ("hwndCapture", wintypes.HWND),
+                ("hwndMenuOwner", wintypes.HWND),
+                ("hwndMoveSize", wintypes.HWND),
+                ("hwndCaret", wintypes.HWND),
+                ("rcCaret", wintypes.RECT),
+            ]
+
+        thread_id = user32.GetWindowThreadProcessId(hwnd, None)
+        info = GUITHREADINFO(cbSize=ctypes.sizeof(GUITHREADINFO))
+        if not thread_id or not user32.GetGUIThreadInfo(thread_id, ctypes.byref(info)) or not info.hwndFocus:
+            return False
+        class_name = ctypes.create_unicode_buffer(256)
+        user32.GetClassNameW(info.hwndFocus, class_name, len(class_name))
+        if "edit" not in class_name.value.lower():
+            return False
+        ES_PASSWORD, GWL_STYLE = 0x0020, -16
+        if user32.GetWindowLongW(info.hwndFocus, GWL_STYLE) & ES_PASSWORD:
+            return True
+        # Rich edit boxes report a password character instead of the style bit.
+        EM_GETPASSWORDCHAR, SMTO_ABORTIFHUNG = 0x00D2, 0x0002
+        result = ctypes.c_size_t(0)
+        user32.SendMessageTimeoutW(info.hwndFocus, EM_GETPASSWORDCHAR, 0, 0, SMTO_ABORTIFHUNG, 50, ctypes.byref(result))
+        return result.value != 0
+    except Exception:
+        return False
+
+
 def get_foreground_app_context() -> AppContext:
     """Return the active app/process using local OS APIs only."""
     if sys.platform.startswith("linux"):
         return _linux_foreground_app_context()
+    if sys.platform == "darwin":
+        return _mac_foreground_app_context()
     if sys.platform != "win32":
         return AppContext()
 
@@ -277,8 +383,9 @@ def get_foreground_app_context() -> AppContext:
 
         window_title = _window_title(user32, hwnd)
         process_name = _process_name_for_window(hwnd)
+        in_password_field = _focused_control_is_password(user32, hwnd)
         if not process_name:
-            return AppContext(window_title=window_title, window_handle=hwnd)
+            return AppContext(window_title=window_title, window_handle=hwnd, in_password_field=in_password_field)
 
         category = _category_for_process(process_name)
         instruction = APP_RULES.get(category, {}).get("instruction", "")
@@ -288,6 +395,7 @@ def get_foreground_app_context() -> AppContext:
             category=category,
             instruction=instruction,
             window_handle=hwnd,
+            in_password_field=in_password_field,
         )
     except Exception as e:
         log(f"Could not detect foreground app: {e}")
@@ -302,6 +410,8 @@ def list_open_apps() -> list[dict[str, str]]:
     """
     if sys.platform.startswith("linux"):
         return _linux_open_apps()
+    if sys.platform == "darwin":
+        return _mac_open_apps()
     if sys.platform != "win32":
         return []
 

@@ -36,28 +36,28 @@ class CredentialStore:
         except Exception:
             return False
 
-    def get_api_key(self) -> str:
+    def get_api_key(self, account: str = "") -> str:
         if not self.backend:
             return ""
         try:
-            return self.backend.get_password(self.SERVICE_NAME, self.API_KEY_ACCOUNT) or ""
+            return self.backend.get_password(self.SERVICE_NAME, account or self.API_KEY_ACCOUNT) or ""
         except Exception:
             return ""
 
-    def set_api_key(self, value: str) -> bool:
+    def set_api_key(self, value: str, account: str = "") -> bool:
         if not self.backend or not value:
             return False
         try:
-            self.backend.set_password(self.SERVICE_NAME, self.API_KEY_ACCOUNT, value)
+            self.backend.set_password(self.SERVICE_NAME, account or self.API_KEY_ACCOUNT, value)
             return True
         except Exception:
             return False
 
-    def delete_api_key(self) -> bool:
+    def delete_api_key(self, account: str = "") -> bool:
         if not self.backend:
             return False
         try:
-            self.backend.delete_password(self.SERVICE_NAME, self.API_KEY_ACCOUNT)
+            self.backend.delete_password(self.SERVICE_NAME, account or self.API_KEY_ACCOUNT)
             return True
         except Exception:
             return False

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help – How to Use VoiceFlow</title>
+    <meta name="description" content="How to install and use VoiceFlow: keyboard shortcuts, your own Groq API key, local AI, and fixes for common problems on Windows, Linux and macOS.">
+    <meta property="og:title" content="Help – How to Use VoiceFlow">
+    <meta property="og:description" content="Getting started, keyboard shortcuts, your own API key, local AI and troubleshooting.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://hafizmuhammadshah42895.github.io/VoiceFlow/assets/logo_final.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#09090b">
+    <link rel="icon" href="assets/logo_icon.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="site-config.js" defer></script>
+    <script src="site.js" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="background-effects" aria-hidden="true">
+        <div class="glow-orb purple"></div>
+        <div class="glow-orb blue"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <header>
+        <a class="logo" href="index.html" aria-label="VoiceFlow home">
+            <img src="assets/logo_icon.jpg" alt="" width="38" height="38">
+            <span>VoiceFlow</span>
+        </a>
+        <nav id="site-nav" aria-label="Main">
+            <a href="index.html#features">Features</a>
+            <a href="index.html#privacy">Privacy</a>
+            <a href="help.html" aria-current="page">Help</a>
+            <a href="index.html#download" class="btn-primary-outline">Download Free</a>
+        </nav>
+    </header>
+
+    <main id="main">
+        <section class="hero page-hero">
+            <h1>How can we <span class="gradient-text">help?</span></h1>
+            <p>Start dictating, add your own API key or choose local processing, and fix common problems. Every feature is free in VoiceFlow.</p>
+            <nav class="toc" aria-label="On this page">
+                <a href="#getting-started">Getting started</a>
+                <a href="#shortcuts">Shortcuts</a>
+                <a href="#ai-setup">Speech &amp; AI setup</a>
+                <a href="#troubleshooting">Troubleshooting</a>
+                <a href="#contact">Contact</a>
+            </nav>
+        </section>
+
+        <!-- Getting started -->
+        <section id="getting-started" class="section-container narrow">
+            <div class="section-header">
+                <h2>Getting <span class="gradient-text">started</span></h2>
+                <p>You do not need a VoiceFlow account. Choose local processing or connect your own Groq account. Permissions and app integrations vary by operating system; all available features are free.</p>
+            </div>
+            <ol class="steps">
+                <li>
+                    <h3>Download and install</h3>
+                    <p><strong>Windows 10/11:</strong> Download <code>VoiceFlow_Setup.exe</code> and run it. If you see a blue "Windows protected your PC" message, read <a href="#smartscreen">this fix</a>.</p>
+                    <p><strong>Linux:</strong> Download <code>VoiceFlow_Linux</code>. Make it executable with <code>chmod +x VoiceFlow_Linux</code>, then start it with <code>./VoiceFlow_Linux</code>. On Wayland, also follow <a href="#wayland">the Wayland setup</a>.</p>
+                    <p><strong>macOS:</strong> See <a href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases">available releases</a> or <a href="https://github.com/HafizMuhammadShah42895/VoiceFlow#run-locally">run from source</a>, then grant the <a href="#macos">required permissions</a>. This update still needs validation on a real Mac.</p>
+                    <div class="step-actions">
+                        <a class="btn-primary-outline" href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases/latest/download/VoiceFlow_Setup.exe">Download for Windows</a>
+                        <a class="btn-primary-outline" href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases/latest/download/VoiceFlow_Linux">Download for Linux</a>
+                    </div>
+                </li>
+                <li>
+                    <h3>Choose a speech engine</h3>
+                    <p>Open <strong>Settings → Dictation</strong>. Under <strong>Speech recognition</strong>, pick a <strong>Speech engine</strong>:</p>
+                    <p><strong>Local Whisper</strong> works offline on your computer, and your recordings stay on it. <strong>Cloud Whisper</strong> sends your recording to Groq using your own API key. The same key also enables every AI writing feature; provider limits and any charges apply. See <a href="#ai-setup">how to add your key</a>. Press <strong>Apply Settings</strong> to save.</p>
+                </li>
+                <li>
+                    <h3>Dictate in any app</h3>
+                    <p>Click where you want the text. Hold <span class="keys"><kbd>Alt</kbd> + <kbd>Shift</kbd></span>, speak, and let go. Your words are typed where the cursor is.</p>
+                    <p>Prefer not to hold keys? In <strong>Settings → Dictation</strong>, set <strong>Dictation mode</strong> to <strong>Toggle</strong>: press once to start and again to stop. It also stops by itself after a few seconds of silence. Press <kbd>Esc</kbd> at any time to cancel.</p>
+                </li>
+                <li>
+                    <h3>Try the AI features (optional)</h3>
+                    <p>Turn on <strong>AI Polish</strong> on the <strong>Home</strong> page or in <strong>Settings → AI &amp; Writing</strong> to remove "um", repeats and false starts and fix grammar. Then try Voice Edit, Grammar fix and Smart Reply with the shortcuts below. The AI features run with <strong>your own Groq API key</strong> or <strong>Local AI</strong> (Ollama, LM Studio, Jan, llama.cpp and others). To use Local AI, install one of these programs and a model, then in <strong>Settings → AI &amp; Writing</strong> turn on <strong>Use Local AI</strong>, press <strong>Find models</strong> and <strong>Test</strong>.</p>
+                </li>
+                <li>
+                    <h3>VoiceFlow keeps running in the background</h3>
+                    <p>When you close the window, VoiceFlow keeps running. On Windows, you can find its icon in the tray near the clock.</p>
+                </li>
+            </ol>
+        </section>
+
+        <!-- Shortcuts -->
+        <section id="shortcuts" class="section-container narrow">
+            <div class="section-header">
+                <h2>Keyboard <span class="gradient-text">shortcuts</span></h2>
+                <p>These are the default shortcuts. You can change them in <strong>Settings → Dictation</strong>. The <strong>How to Use</strong> page in the app has the same list.</p>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table stack">
+                    <thead>
+                        <tr>
+                            <th scope="col">Do this</th>
+                            <th scope="col">What happens</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Hold <span class="keys"><kbd>Alt</kbd> + <kbd>Shift</kbd></span></th>
+                            <td><strong>Dictate.</strong> Speak, then let go. Your words are typed.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><kbd>Esc</kbd></th>
+                            <td><strong>Cancel</strong> the current recording.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Select text, then hold <span class="keys"><kbd>Alt</kbd> + <kbd>Shift</kbd></span></th>
+                            <td><strong>Voice Edit.</strong> Say what to change, for example "make this shorter". The text is rewritten in place. Not available in terminals, code editors and Excel.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Select text, then press <span class="keys"><kbd>Ctrl</kbd> + <kbd>Space</kbd></span></th>
+                            <td><strong>Grammar fix.</strong> The grammar is fixed in place. No speaking needed.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Copy a message, then hold <span class="keys"><kbd>Ctrl</kbd> + <kbd>Shift</kbd></span></th>
+                            <td><strong>Smart Reply.</strong> Say your answer, and VoiceFlow writes a full, polite reply.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="table-caption-note">Grammar fix is an "AI preset". In Settings you can add more presets, each with its own shortcut and prompt, for example to translate or summarize selected text.</p>
+        </section>
+
+        <!-- Speech and AI setup -->
+        <section id="ai-setup" class="section-container narrow">
+            <div class="section-header">
+                <h2>One key for <span class="gradient-text">speech and AI</span></h2>
+                <p>No VoiceFlow account, subscription or feature unlock is needed.</p>
+            </div>
+            <div class="prose">
+                <ol>
+                    <li>Sign in to <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq's API keys page</a> and create your own API key. Check your provider account's limits and billing settings.</li>
+                    <li>Open <strong>Settings → Dictation</strong> in VoiceFlow. Paste your key in <strong>Groq API key</strong> and press <strong>Save key</strong>. Keep the key private.</li>
+                    <li>Select <strong>Cloud Whisper</strong> for cloud speech, or keep <strong>Local Whisper</strong> if you want speech processed on this computer.</li>
+                    <li>For AI using the same key, leave <strong>Use Local AI</strong> off in <strong>Settings → AI &amp; Writing</strong>. Turn on <strong>AI Polish</strong> if you want to polish each dictation. Voice Edit, Grammar fix, Smart Reply and your AI presets use the same key.</li>
+                </ol>
+                <p>VoiceFlow adds no usage quota. Groq may apply rate limits, availability restrictions or charges to your account. A chat-app subscription is separate from an API key. Direct cloud support currently uses Groq; keys from other cloud providers cannot be used in this field.</p>
+                <h3 id="local-ai">Use local speech and AI</h3>
+                <ol>
+                    <li>Choose <strong>Local Whisper</strong> as your speech engine. The speech model downloads on first use.</li>
+                    <li>Install Ollama or an OpenAI-compatible local server such as LM Studio, Jan or llama.cpp, and download a model in that program.</li>
+                    <li>In <strong>Settings → AI &amp; Writing</strong>, turn on <strong>Use Local AI</strong>, choose the provider and address, press <strong>Find models</strong>, choose a model and press <strong>Test</strong>. Then apply your settings.</li>
+                </ol>
+                <p>Local AI takes priority over your Groq key for writing features. It accepts servers on this computer or your local network. With Local Whisper and an AI server on this computer, recordings and text stay here. Models need enough memory and may run more slowly on older hardware.</p>
+            </div>
+        </section>
+
+        <!-- Troubleshooting -->
+        <section id="troubleshooting" class="section-container narrow">
+            <div class="section-header">
+                <h2><span class="gradient-text">Troubleshooting</span></h2>
+                <p>Click a problem to see the fix.</p>
+            </div>
+            <div class="faq-list">
+                <details class="faq-item" id="smartscreen">
+                    <summary>"Windows protected your PC" (blue warning when installing)</summary>
+                    <div class="faq-body">
+                        <p>Click <strong>More info</strong>, then click <strong>Run anyway</strong>.</p>
+                        <p>Windows shows this message because VoiceFlow is a new app that Windows does not know well yet. It does not mean something is wrong. VoiceFlow is open source, so anyone can check the code on <a href="https://github.com/HafizMuhammadShah42895/VoiceFlow">GitHub</a>.</p>
+                    </div>
+                </details>
+                <details class="faq-item">
+                    <summary>The text does not paste in an app</summary>
+                    <div class="faq-body">
+                        <p>Some apps block automatic pasting. In <strong>Settings → Dictation</strong>, change <strong>How text is typed</strong> to <strong>Copy to clipboard only</strong>. After you dictate, press <span class="keys"><kbd>Ctrl</kbd> + <kbd>V</kbd></span> yourself to paste.</p>
+                        <p>On macOS, use <strong>Command + V</strong> for manual paste. On GNOME Wayland or X11, install <code>xclip</code>; on KDE, Sway or Hyprland Wayland, install <code>wl-clipboard</code>.</p>
+                        <p>Your dictation is also saved in <strong>History</strong>, so you can copy it from there.</p>
+                    </div>
+                </details>
+                <details class="faq-item">
+                    <summary>My Groq key or a cloud request does not work</summary>
+                    <div class="faq-body">
+                        <p>Check your internet connection and the error shown in the app. Copy a valid key from your Groq account into <strong>Settings → Dictation</strong>, then apply your settings. Check the provider account for rate limits, model access and billing restrictions.</p>
+                        <p>Keep your key private when reporting a problem. To continue without cloud access, choose Local Whisper and set up Local AI.</p>
+                    </div>
+                </details>
+                <details class="faq-item">
+                    <summary>No internet connection</summary>
+                    <div class="faq-body">
+                        <p>Cloud features need the internet. On the <strong>Home</strong> page, set <strong>Speech engine</strong> to <strong>Local Whisper</strong>. It works fully offline. For offline AI features, use Local AI (Ollama, LM Studio and others) in <strong>Settings → AI &amp; Writing</strong>.</p>
+                    </div>
+                </details>
+                <details class="faq-item">
+                    <summary>The first local transcription is slow</summary>
+                    <div class="faq-body">
+                        <p>The first time you use Local Whisper, VoiceFlow downloads the speech model. This happens only once. After that, local transcription is much faster.</p>
+                    </div>
+                </details>
+                <details class="faq-item" id="macos">
+                    <summary>macOS: microphone, shortcuts or pasting do not work</summary>
+                    <div class="faq-body">
+                        <p>Open <strong>System Settings → Privacy &amp; Security</strong>. Allow VoiceFlow under <strong>Microphone</strong> and <strong>Accessibility</strong>, and enable <strong>Input Monitoring</strong> if prompted. If you run from source, these permissions may belong to Terminal or Python instead. Restart VoiceFlow after changing permissions.</p>
+                        <p>The default shortcuts use Option (Alt) and Control. Change them in Settings if another app uses the same combination. Use Command + V when pasting manually.</p>
+                    </div>
+                </details>
+                <details class="faq-item" id="wayland">
+                    <summary>Linux (Wayland): the shortcuts do not work</summary>
+                    <div class="faq-body">
+                        <p>On Wayland, VoiceFlow needs a one-time setup so it can see your shortcuts and type for you. When the setup is missing, VoiceFlow shows the exact commands at the top of the <strong>Home</strong> page.</p>
+                        <ol>
+                            <li>Copy the commands from the Home page and run them in a terminal.</li>
+                            <li>Log out and log in again.</li>
+                        </ol>
+                    </div>
+                </details>
+                <details class="faq-item">
+                    <summary>My microphone is not detected (Windows)</summary>
+                    <div class="faq-body">
+                        <p>Open Windows <strong>Settings → Privacy &amp; security → Microphone</strong> (on Windows 10: <strong>Settings → Privacy → Microphone</strong>). Turn on <strong>Microphone access</strong> and <strong>Let desktop apps access your microphone</strong>. Then restart VoiceFlow.</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact" class="section-container narrow">
+            <div class="section-header">
+                <h2>Still need <span class="gradient-text">help?</span></h2>
+            </div>
+            <div class="card-grid two-col">
+                <div class="info-card">
+                    <h3>Setup help</h3>
+                    <p>Need help getting started? <a class="text-link" data-support-email href="https://github.com/HafizMuhammadShah42895/VoiceFlow/issues">Contact us on GitHub</a>. Never include API keys, private recordings or sensitive text in a public issue.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Report a bug</h3>
+                    <p>Found a problem in the app? Please open an issue on <a class="text-link" href="https://github.com/HafizMuhammadShah42895/VoiceFlow/issues">GitHub Issues</a>. Tell us your system (Windows, Linux or macOS) and what you did.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a class="logo" href="index.html" aria-label="VoiceFlow home">
+                    <img src="assets/logo_icon.jpg" alt="" width="38" height="38">
+                    <span>VoiceFlow</span>
+                </a>
+                <p>Free, open-source dictation for Windows, Linux and macOS. Hold Alt + Shift, speak, and your words are typed in any app.</p>
+            </div>
+            <nav class="footer-nav" aria-label="Footer">
+                <div>
+                    <h2 class="footer-heading">Product</h2>
+                    <ul>
+                        <li><a href="index.html#download">Download</a></li>
+                        <li><a href="help.html">Help</a></li>
+                        <li><a href="https://github.com/HafizMuhammadShah42895/VoiceFlow">GitHub</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="footer-heading">Legal</h2>
+                    <ul>
+                        <li><a href="privacy.html">Privacy Policy</a></li>
+                        <li><a href="terms.html">License &amp; Usage</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="footer-heading">Contact</h2>
+                    <ul>
+                        <li><a data-support-email href="https://github.com/HafizMuhammadShah42895/VoiceFlow/issues">GitHub support</a></li>
+                        <li><a href="https://github.com/HafizMuhammadShah42895/VoiceFlow/issues">Report a bug on GitHub</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+        <p class="footer-copy">&copy; 2026 Hafiz Muhammad. VoiceFlow is free, open-source software (MIT License).</p>
+    </footer>
+</body>
+</html>

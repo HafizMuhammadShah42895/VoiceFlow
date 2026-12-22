@@ -1,117 +1,348 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ ui_theme }}" data-accent="{{ ui_accent }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="voiceflow-token" content="{{ api_token }}">
-    <title>VoiceFlow Dashboard</title>
+    <meta name="voiceflow-version" content="{{ app_version }}">
+    <meta name="voiceflow-website" content="{{ website_url }}">
+    <title>VoiceFlow</title>
     <link rel="icon" href="/static/img/logo_icon.jpg" type="image/jpeg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+<body data-status="idle">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+            <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/><path d="M12 7v5l3 2"/></symbol>
+            <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 15v2"/><path d="M11 13v6"/><path d="M14 14v4"/><path d="M17 15v2"/></symbol>
+            <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></symbol>
+            <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></symbol>
+            <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></symbol>
+            <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+            <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+            <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+            <symbol id="i-crown" viewBox="0 0 24 24"><path d="M2.5 7.5 7 11l5-7 5 7 4.5-3.5L19.5 18h-15z"/><path d="M5 21h14"/></symbol>
+            <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></symbol>
+            <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+            <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+            <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M8 16h8M10 13h4"/></symbol>
+            <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+            <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol>
+            <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+            <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+            <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></symbol>
+            <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+            <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></symbol>
+            <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+            <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+            <symbol id="i-bug" viewBox="0 0 24 24"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M19 7l-3 2M5 7l3 2M19 19l-3-2M5 19l3-2M20 13h-4M4 13h4M10 4l1 2M14 4l-1 2"/></symbol>
+            <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+            <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M3 7h18M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+            <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+            <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+            <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+            <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v2M11 11v6M15 7v10M19 12v5"/></symbol>
+            <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-7 0-4-3-6.5-4-9.5-1.8 2-2.5 3.6-2.5 5.5C11 9 9.5 7.5 9 5c-2.5 2.5-4 5.5-4 10 0 4.3 3 7 7 7z"/></symbol>
+            <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+            <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+            <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+            <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+            <symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol>
+            <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+            <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+            <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
+            <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+            <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+            <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+            <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-7a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.8s-1.2-.3-3.9 1.5a13.4 13.4 0 0 0-7 0C6.3 1.7 5.1 2 5.1 2a5 5 0 0 0-.1 3.8 5.4 5.4 0 0 0-1.5 3.7c0 5.5 3.3 6.6 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/></symbol>
+        </defs>
+    </svg>
+
     <div class="app-container">
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar">
-            <div class="sidebar-logo">
-                <img src="/static/img/logo_icon.jpg" alt="VoiceFlow Logo">
+        <!-- Sidebar -->
+        <aside class="sidebar" aria-label="Main menu">
+            <a class="sidebar-logo" href="#home" data-page="home">
+                <img src="/static/img/logo_icon.jpg" alt="VoiceFlow">
                 <span class="logo-text">VoiceFlow</span>
-            </div>
-            
-            <div class="nav-menu">
-                <a href="#" class="nav-item active" onclick="switchTab('dashboard-tab', this); return false;">
-                    <svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    Settings
-                </a>
-                <a href="#" class="nav-item" onclick="switchTab('transcription-tab', this); return false;">
-                    <svg viewBox="0 0 24 24"><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                    File Transcription
-                </a>
-                <a href="#" class="nav-item" onclick="switchTab('history-tab', this); window.loadHistory(); return false;">
-                    <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 3v6h6"></path><path d="M12 7v5l3 2"></path></svg>
-                    History
-                </a>
-                <a href="#" class="nav-item" onclick="switchTab('instructions-tab', this); return false;">
-                    <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-                    How to Use
-                </a>
-            </div>
+            </a>
+
+            <nav class="nav-menu">
+                <div class="nav-group">
+                    <a href="#home" class="nav-item active" data-page="home" data-label="Home"><svg><use href="#i-home"/></svg><span class="nav-label">Home</span></a>
+                    <a href="#history" class="nav-item" data-page="history" data-label="History"><svg><use href="#i-history"/></svg><span class="nav-label">History</span></a>
+                    <a href="#transcribe" class="nav-item" data-page="transcribe" data-label="Transcribe a File"><svg><use href="#i-file"/></svg><span class="nav-label">Transcribe a File</span></a>
+                </div>
+                <div class="nav-group">
+                    <div class="nav-heading">Settings</div>
+                    <a href="#settings-dictation" class="nav-item" data-page="settings-dictation" data-label="Settings: Dictation"><svg><use href="#i-mic"/></svg><span class="nav-label">Dictation</span></a>
+                    <a href="#settings-ai" class="nav-item" data-page="settings-ai" data-label="Settings: AI &amp; Writing"><svg><use href="#i-sparkles"/></svg><span class="nav-label">AI &amp; Writing</span></a>
+                    <a href="#settings-words" class="nav-item" data-page="settings-words" data-label="Settings: Words &amp; Snippets"><svg><use href="#i-type"/></svg><span class="nav-label">Words &amp; Snippets</span></a>
+                    <a href="#settings-app" class="nav-item" data-page="settings-app" data-label="Settings: App &amp; Appearance"><svg><use href="#i-sliders"/></svg><span class="nav-label">App &amp; Appearance</span></a>
+                </div>
+                <div class="nav-group">
+                    <div class="nav-heading">Help</div>
+                    <a href="#guide" class="nav-item" data-page="guide" data-label="How to Use"><svg><use href="#i-book"/></svg><span class="nav-label">How to Use</span></a>
+                    <a href="#about" class="nav-item" data-page="about" data-label="About VoiceFlow"><svg><use href="#i-info"/></svg><span class="nav-label">About</span></a>
+                </div>
+            </nav>
 
             <div class="sidebar-footer">
-                <div class="links">
-                    <a href="https://hafizmuhammadshah42895.github.io/VoiceFlow/" target="_blank">
-                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-                        Official Website
-                    </a>
-                    <a href="https://hafizmuhammadshah42895.github.io/hafizmuhammad.dev/" target="_blank">
-                        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                        About Developer
-                    </a>
-                </div>
+
                 <div id="update-banner" class="update-banner" style="display: none;">
                     <a id="update-link" href="#" target="_blank">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5m-7 7l7-7 7 7"/></svg>
                         <span>Update: v<span id="update-version"></span></span>
                     </a>
                 </div>
-                <div class="version">VoiceFlow v{{ app_version }}</div>
+                <div class="sidebar-links">
+                    <a href="{{ website_url }}" target="_blank"><svg><use href="#i-globe"/></svg>Official website</a>
+                    <a href="{{ developer_url }}" target="_blank"><svg><use href="#i-user"/></svg>About the developer</a>
+                </div>
+                <div class="version">v{{ app_version }}</div>
             </div>
         </aside>
 
-        <!-- Main Content -->
+        <!-- Main -->
         <main class="main-content">
             <header class="top-header">
-                <div>
-                    <h1>Welcome back</h1>
-                    <p class="subtitle" style="margin-bottom:0;">Configure VoiceFlow exactly how you want it.</p>
+                <div class="top-header-titles">
+                    <h1 id="page-title">Home</h1>
+                    <p class="subtitle" id="page-subtitle">Your voice, typed anywhere.</p>
                 </div>
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <button onclick="switchToMini()" class="btn-secondary">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
-                        Mini Mode
-                    </button>
-                    <div class="status-badge" id="status-badge">
+                <div class="header-actions">
+                    <div class="status-badge" id="status-badge" title="Dictation status">
                         <span class="status-dot" id="status-dot"></span>
-                        <span id="status-text">Idle</span>
+                        <span id="status-text">Ready</span>
                     </div>
+                    <button onclick="switchToMini()" class="icon-btn" type="button" title="Mini Mode: a small floating window" aria-label="Switch to Mini Mode"><svg><use href="#i-expand"/></svg></button>
+
                 </div>
             </header>
 
-            <div class="content-scrollable">
-                <!-- Analytics Banner -->
-                <div class="analytics-banner">
-                    <div class="stat">
-                        <span class="stat-value" id="stat-words">0</span>
-                        <span class="stat-label">Words Dictated</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-value" id="stat-time">0m</span>
-                        <span class="stat-label">Time Saved</span>
-                    </div>
-                </div>
+            <div class="content-scrollable" id="content">
 
-                <!-- Tab: Settings -->
-                <div id="dashboard-tab" class="tab-content active">
+                <!-- ============================ HOME ============================ -->
+                <section id="page-home" class="page active" data-title="Home" data-subtitle="Your voice, typed anywhere.">
                     <div id="platform-issues" class="platform-issues" aria-live="polite"></div>
-                    
+
+                    <div class="card home-hero">
+                        <div class="mic-orb" aria-hidden="true"><svg><use href="#i-mic"/></svg></div>
+                        <div class="home-hero-text">
+                            <h2 id="home-greeting">Ready when you are</h2>
+                            <p id="home-status-line">Click where you want text, hold <span class="kbd main-hotkey-label">Alt + Shift</span>, speak, then let go. Press <span class="kbd">Esc</span> to cancel.</p>
+                            <div class="btn-row">
+                                <button class="btn-secondary" type="button" data-go="transcribe"><svg><use href="#i-file"/></svg>Transcribe a file</button>
+                                <button class="btn-secondary" type="button" onclick="switchToMini()"><svg><use href="#i-expand"/></svg>Mini Mode</button>
+                                <button class="btn-ghost" type="button" data-go="guide">How it works <svg><use href="#i-arrow"/></svg></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-tile">
+                            <span class="stat-label"><svg><use href="#i-type"/></svg>Words</span>
+                            <span class="stat-value" id="stat-words">0</span>
+                            <span class="stat-sub" id="stat-words-sub">0 today</span>
+                        </div>
+                        <div class="stat-tile">
+                            <span class="stat-label"><svg><use href="#i-clock"/></svg>Time saved</span>
+                            <span class="stat-value" id="stat-time">0m</span>
+                            <span class="stat-sub">vs. typing at 40 wpm</span>
+                        </div>
+                        <div class="stat-tile">
+                            <span class="stat-label"><svg><use href="#i-mic"/></svg>Dictations</span>
+                            <span class="stat-value" id="stat-sessions">0</span>
+                            <span class="stat-sub" id="stat-sessions-sub">all time</span>
+                        </div>
+                        <div class="stat-tile">
+                            <span class="stat-label"><svg><use href="#i-flame"/></svg>Day streak</span>
+                            <span class="stat-value" id="stat-streak">0</span>
+                            <span class="stat-sub" id="stat-streak-sub">Best: 0 days</span>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <section class="card">
+                            <div class="card-header">
+                                <svg><use href="#i-chart"/></svg>
+                                <div class="card-header-text"><h3>This week</h3><p>Words you dictated each day</p></div>
+                            </div>
+                            <div class="week-chart" id="week-chart" aria-label="Words dictated in the last 7 days"></div>
+                            <div class="chart-summary" id="week-summary"></div>
+                            <div class="app-pills" id="top-apps"></div>
+                        </section>
+
+                        <section class="card">
+                            <div class="card-header">
+                                <svg><use href="#i-check"/></svg>
+                                <div class="card-header-text"><h3>Get the most out of VoiceFlow</h3><p>Small steps that make dictation even better</p></div>
+                            </div>
+                            <div class="progress-label"><span id="setup-progress-text">0 of 6 done</span></div>
+                            <div class="progress"><div class="progress-fill" id="setup-progress-fill"></div></div>
+                            <ul class="checklist" id="setup-checklist" style="margin-top: 10px;"></ul>
+                        </section>
+                    </div>
+
+                    <div class="grid-2">
+                        <section class="card">
+                            <div class="card-title-row">
+                                <div class="card-header" style="margin: 0;">
+                                    <svg><use href="#i-history"/></svg>
+                                    <h3>Recent dictations</h3>
+                                </div>
+                                <button class="btn-ghost" type="button" data-go="history">View all <svg><use href="#i-arrow"/></svg></button>
+                            </div>
+                            <div class="recent-list" id="recent-list"></div>
+                            <p class="empty-state" id="recent-empty">Nothing yet. Hold <span class="kbd main-hotkey-label">Alt + Shift</span> in any app and say something.</p>
+                        </section>
+
+                        <section class="card">
+                            <div class="card-header">
+                                <svg><use href="#i-zap"/></svg>
+                                <div class="card-header-text"><h3>Quick settings</h3><p>Saved right away</p></div>
+                            </div>
+                            <div class="quick-list">
+                                <div class="quick-row">
+                                    <div class="quick-row-text"><strong>AI Polish</strong><span>Clean up "um", repeats and grammar</span></div>
+                                    <label class="toggle-switch"><input type="checkbox" id="home-ai-toggle" aria-label="AI Polish"><span class="toggle-slider"></span></label>
+                                </div>
+                                <div class="quick-row">
+                                    <div class="quick-row-text"><strong>Speech engine</strong><span>Where your voice becomes text</span></div>
+                                    <select id="home-engine-select" class="input-field" aria-label="Speech engine">
+                                        <option value="local">Local Whisper (offline)</option>
+                                        <option value="groq">Cloud Whisper (fastest)</option>
+                                    </select>
+                                </div>
+                                <div class="quick-row">
+                                    <div class="quick-row-text"><strong>Dictation mode</strong><span>How the shortcut works</span></div>
+                                    <select id="home-trigger-select" class="input-field" aria-label="Dictation mode">
+                                        <option value="hold">Hold to talk</option>
+                                        <option value="toggle">Press to start / stop</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <p class="setting-help" id="home-ai-hint" hidden></p>
+                        </section>
+                    </div>
+
+                    <div class="grid-2">
+                        <section class="card">
+                            <div class="card-header">
+                                <svg><use href="#i-star"/></svg>
+                                <div class="card-header-text"><h3>Milestones</h3><p id="milestone-count">0 of 8 unlocked</p></div>
+                            </div>
+                            <div class="badges" id="milestones"></div>
+                            <div class="next-milestone" id="next-milestone">
+                                <div class="progress-label"><span id="next-milestone-label">Next: your first dictation</span><span id="next-milestone-value"></span></div>
+                                <div class="progress"><div class="progress-fill" id="next-milestone-fill"></div></div>
+                            </div>
+                        </section>
+
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <section class="card tip-card">
+                                <div class="tip-icon" aria-hidden="true">💡</div>
+                                <div class="tip-body">
+                                    <h3>Tip of the day</h3>
+                                    <p id="tip-text">Hold your shortcut, speak, then let go. Your words appear where the cursor is.</p>
+                                    <div class="btn-row" style="margin-top: 8px;">
+                                        <button class="btn-ghost" type="button" id="tip-next" style="padding-left: 0;">Next tip <svg><use href="#i-arrow"/></svg></button>
+                                    </div>
+                                </div>
+                            </section>
+                            <section class="card share-card">
+                                <div class="share-emoji" aria-hidden="true">🎁</div>
+                                <div class="share-text">
+                                    <h3>Enjoying VoiceFlow?</h3>
+                                    <p>Share it with a friend or give it a star. It keeps VoiceFlow free for everyone.</p>
+                                    <div class="btn-row" style="margin-top: 10px;">
+                                        <button class="btn-secondary share-copy" type="button"><svg><use href="#i-share"/></svg>Copy invite link</button>
+                                        <a class="btn-secondary" href="{{ github_url }}" target="_blank"><svg><use href="#i-star"/></svg>Star on GitHub</a>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================== HISTORY =========================== -->
+                <section id="page-history" class="page" data-title="History" data-subtitle="Every dictation, saved only on this computer.">
+                    <section class="card">
+                        <div class="history-header">
+                            <div>
+                                <h3>Transcript history</h3>
+                                <p class="subtitle">A failed paste never loses your words. Copy, fix, retry or delete anything here.</p>
+                            </div>
+                            <button id="copy-last-transcript" class="btn-primary" type="button"><svg><use href="#i-copy"/></svg>Copy latest</button>
+                        </div>
+                        <div class="history-toolbar">
+                            <input id="history-search" class="input-field" type="search" placeholder="Search transcripts" aria-label="Search transcript history">
+                            <button id="history-refresh" class="btn-secondary" type="button"><svg><use href="#i-refresh"/></svg>Refresh</button>
+                            <button id="history-clear" class="btn-secondary history-delete" type="button">Clear all</button>
+                        </div>
+                        <div id="history-list" class="history-list" aria-live="polite"></div>
+                        <p id="history-empty" class="history-empty">No transcripts yet. Your next dictation will appear here.</p>
+                    </section>
+                    <p class="setting-help" style="text-align: center;">Tip: click <strong>Fix</strong> on a transcript to correct a word. VoiceFlow offers to remember the fix for next time.</p>
+                </section>
+
+                <!-- ======================== TRANSCRIBE ========================== -->
+                <section id="page-transcribe" class="page" data-title="Transcribe a File" data-subtitle="Turn recordings, meetings and videos into text.">
+                    <section class="card drop-zone" id="drop-zone">
+                        <div class="drop-content">
+                            <div class="drop-icon"><svg><use href="#i-file"/></svg></div>
+                            <h3>Drop an audio or video file here</h3>
+                            <p class="subtitle">Or choose one from your computer. Long files can take a few minutes.</p>
+                            <input type="file" id="file-upload" accept="audio/*,video/*,.m4a,.mp4,.mp3,.wav" style="display:none;">
+                            <button class="btn-primary" type="button" onclick="document.getElementById('file-upload').click()">Choose a file</button>
+                            <div class="format-list"><span class="chip">MP3</span><span class="chip">WAV</span><span class="chip">M4A</span><span class="chip">MP4</span><span class="chip">and more</span></div>
+
+                            <div id="upload-status" class="upload-status">
+                                <div class="loader"></div>
+                                <span id="upload-status-text">Processing audio... this may take a few minutes.</span>
+                            </div>
+
+                            <div id="transcript-container" class="transcript-container">
+                                <div class="card-title-row">
+                                    <h4>Transcription result</h4>
+                                    <button class="btn-secondary" type="button" onclick="copyTranscript()"><svg><use href="#i-copy"/></svg>Copy</button>
+                                </div>
+                                <textarea id="transcript-result" class="input-field prompt-area" placeholder="Transcript will appear here..."></textarea>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="card">
+                        <div class="card-header">
+                            <svg><use href="#i-info"/></svg>
+                            <div class="card-header-text"><h3>Good to know</h3></div>
+                        </div>
+                        <div class="engine-cards">
+                            <div class="engine-card"><strong>Uses your speech engine</strong>Files are transcribed with the engine chosen in Settings → Dictation. Local Whisper keeps the file on this computer.</div>
+                            <div class="engine-card"><strong>Saved in History</strong>Every transcript also appears in History, so you can copy it later.</div>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- ===================== SETTINGS: DICTATION ===================== -->
+                <section id="page-settings-dictation" class="page settings-page" data-title="Dictation" data-subtitle="Shortcuts, recording and speech recognition." data-settings="true">
                     <section class="card settings-section">
                         <div class="card-header">
-                            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
-                            <h3>Core Hotkeys</h3>
+                            <svg><use href="#i-keyboard"/></svg>
+                            <div class="card-header-text"><h3>Shortcuts</h3><p>The keys you hold to talk to VoiceFlow</p></div>
                         </div>
                         <div class="settings-grid">
-                            <div class="setting-item full-width">
-                                <div class="setting-header">
-                                    <div class="setting-label-group">
-                                        <label>Main Hotkey</label>
-                                        <div class="tooltip-container">
-                                            <div class="tooltip-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
-                                            <div class="tooltip-text">Use this for normal dictation. If text is selected, VoiceFlow records your instruction and rewrites that selected text instead.</div>
-                                        </div>
+                            <div class="setting-item">
+                                <div class="setting-label-group">
+                                    <label for="hotkey-1">Dictation shortcut</label>
+                                    <div class="tooltip-container">
+                                        <div class="tooltip-icon"><svg><use href="#i-help"/></svg></div>
+                                        <div class="tooltip-text">Use this for normal dictation. If text is selected, VoiceFlow records your instruction and rewrites that selected text instead.</div>
                                     </div>
                                 </div>
                                 <div class="hotkey-inputs">
-                                    <select id="hotkey-1" class="input-field">
+                                    <select id="hotkey-1" class="input-field" aria-label="Dictation shortcut, first key">
                                         <option value="alt" selected>Alt</option>
                                         <option value="shift">Shift</option>
                                         <option value="ctrl">Ctrl</option>
@@ -119,7 +350,7 @@
                                         <option value="1">1</option>
                                     </select>
                                     <span class="plus">+</span>
-                                    <select id="hotkey-2" class="input-field">
+                                    <select id="hotkey-2" class="input-field" aria-label="Dictation shortcut, second key">
                                         <option value="alt">Alt</option>
                                         <option value="shift" selected>Shift</option>
                                         <option value="ctrl">Ctrl</option>
@@ -128,26 +359,23 @@
                                     </select>
                                 </div>
                             </div>
-                            
-                            <div class="setting-item full-width">
-                                <div class="setting-header">
-                                    <div class="setting-label-group">
-                                        <label>Smart Reply (Context-Aware)</label>
-                                        <div class="tooltip-container">
-                                            <div class="tooltip-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
-                                            <div class="tooltip-text">Copy an email/message to your clipboard, then hold this to dictate a professional reply based on the copied context.</div>
-                                        </div>
+                            <div class="setting-item">
+                                <div class="setting-label-group">
+                                    <label for="context-hotkey-1">Smart Reply shortcut</label>
+                                    <div class="tooltip-container">
+                                        <div class="tooltip-icon"><svg><use href="#i-help"/></svg></div>
+                                        <div class="tooltip-text">Copy an email or message, then hold this and say what you want to reply. VoiceFlow writes the reply.</div>
                                     </div>
                                 </div>
                                 <div class="hotkey-inputs">
-                                    <select id="context-hotkey-1" class="input-field">
+                                    <select id="context-hotkey-1" class="input-field" aria-label="Smart Reply shortcut, first key">
                                         <option value="alt">Alt</option>
                                         <option value="shift">Shift</option>
                                         <option value="ctrl" selected>Ctrl</option>
                                         <option value="cmd">Win</option>
                                     </select>
                                     <span class="plus">+</span>
-                                    <select id="context-hotkey-2" class="input-field">
+                                    <select id="context-hotkey-2" class="input-field" aria-label="Smart Reply shortcut, second key">
                                         <option value="alt">Alt</option>
                                         <option value="shift" selected>Shift</option>
                                         <option value="ctrl">Ctrl</option>
@@ -156,155 +384,76 @@
                                 </div>
                             </div>
                         </div>
+                        <p class="setting-help" style="margin-top: 12px;">Grammar fix for selected text: <span class="kbd">Ctrl + Space</span>. Cancel a recording: <span class="kbd">Esc</span>.</p>
                     </section>
 
                     <section class="card settings-section">
                         <div class="card-header">
-                            <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
-                            <h3>Smart Features</h3>
+                            <svg><use href="#i-mic"/></svg>
+                            <div class="card-header-text"><h3>Recording</h3><p>How recording starts, stops and types</p></div>
                         </div>
                         <div class="settings-grid">
                             <div class="setting-item full-width">
-                                <div class="setting-header">
-                                    <div class="setting-label-group">
-                                        <label for="main-dictation-ai-toggle">AI Polish for Normal Dictation</label>
-                                        <div class="tooltip-container">
-                                            <div class="tooltip-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
-                                            <div class="tooltip-text">If ON, normal dictation is polished for grammar and structure, and unnecessary filler words, repetitions, stutters, and false starts are removed. If OFF, dictation is typed without AI formatting.</div>
-                                        </div>
-                                    </div>
-                                    <label class="toggle-switch">
-                                        <input type="checkbox" id="main-dictation-ai-toggle">
-                                        <span class="toggle-slider"></span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div class="setting-item full-width">
-                                <label for="writing-style-select">Writing Style</label>
-                                <select id="writing-style-select" class="input-field">
-                                    <option value="natural">Natural — preserve my voice</option>
-                                    <option value="concise">Concise — remove repetition</option>
-                                    <option value="professional">Professional — polished and clear</option>
-                                    <option value="casual">Casual — warm and conversational</option>
-                                </select>
-                                <p class="setting-help">Applied when AI Polish is enabled.</p>
-                            </div>
-
-                            <div class="setting-item full-width">
-                                <div class="setting-header">
-                                    <div class="setting-label-group">
-                                        <label for="app-aware-toggle">Application-Aware Formatting</label>
-                                        <div class="tooltip-container">
-                                            <div class="tooltip-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
-                                            <div class="tooltip-text">Detects the active app name locally and adjusts AI Polish for email, chat, code editors, browsers, and terminals.</div>
-                                        </div>
-                                    </div>
-                                    <label class="toggle-switch">
-                                        <input type="checkbox" id="app-aware-toggle" checked>
-                                        <span class="toggle-slider"></span>
-                                    </label>
-                                </div>
-                                <p class="setting-help">Built-in rules for email, chat, code editors, browsers, and terminals. Uses only the focused app/window name, never the app contents. Your own Writing Profiles below always apply, even when this is off.</p>
-                            </div>
-
-                            <div class="setting-item full-width">
-                                <label for="text-replacements">Word Replacements</label>
-                                <textarea id="text-replacements" class="input-field prompt-area" placeholder="voice flow => VoiceFlow&#10;open ai => OpenAI"></textarea>
-                                <p class="setting-help">One rule per line using spoken phrase =&gt; replacement. Works without AI.</p>
-                            </div>
-
-                            <div class="setting-item full-width">
-                                <label for="voice-snippets">Voice Snippets</label>
-                                <textarea id="voice-snippets" class="input-field prompt-area" placeholder="my email => hello@example.com&#10;sign off => Best regards,&#10;Your name"></textarea>
-                                <p class="setting-help">Say the trigger as the entire dictation to insert reusable text instantly.</p>
-                            </div>
-
-                            <div class="setting-item full-width" style="margin-top: 10px;">
-                                <div class="prompt-header" style="margin-bottom: 8px;">
-                                    <div class="setting-label-group">
-                                        <label for="context-prompt">Smart Reply AI Prompt</label>
-                                        <div class="tooltip-container">
-                                            <div class="tooltip-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
-                                            <div class="tooltip-text">The background instructions the AI follows when generating a Context-Aware Smart Reply.</div>
-                                        </div>
-                                    </div>
-                                    <a href="#" id="reset-context-prompt-btn" class="reset-link">Reset Default</a>
-                                </div>
-                                <textarea id="context-prompt" class="input-field prompt-area"></textarea>
-                            </div>
-
-                        </div>
-                    </section>
-
-                    <section class="card settings-section">
-                        <div class="card-header">
-                            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                            <h3>Writing Profiles</h3>
-                        </div>
-                        <p class="setting-help">Give specific apps their own writing style. When you dictate in an app listed in a profile, that profile replaces the main settings above for that app.</p>
-                        <div id="profiles-container" class="presets-list"></div>
-                        <p id="profiles-empty" class="setting-help profiles-empty">No profiles yet. Example: a "Work chat" profile for Slack and Teams that keeps messages short, or a "Just type it" profile for Chrome with AI Polish off.</p>
-                        <button id="add-profile-btn" class="btn-secondary" type="button">+ Add profile</button>
-                    </section>
-
-                    <section class="card settings-section">
-                        <div class="card-header">
-                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                            <h3>General & Preferences</h3>
-                        </div>
-                        <div class="settings-grid">
-                            <div class="setting-item full-width">
-                                <div class="setting-header">
-                                    <div class="setting-label-group">
-                                        <label for="output-mode-select">Dictation Output Mode</label>
-                                        <div class="tooltip-container">
-                                            <div class="tooltip-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
-                                            <div class="tooltip-text">If Auto-Type isn't working correctly in certain apps, change this to "Copy to Clipboard" and paste manually.</div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <select id="output-mode-select" class="input-field">
-                                    <option value="type">Auto-Type (Paste instantly)</option>
-                                    <option value="copy">Copy to Clipboard Only</option>
-                                </select>
-                            </div>
-
-                            <div class="setting-item full-width">
-                                <label for="trigger-mode-select">Dictation Trigger Mode</label>
+                                <label for="trigger-mode-select">Dictation mode</label>
                                 <select id="trigger-mode-select" class="input-field">
-                                    <option value="hold">Push-to-Talk: hold shortcut to speak</option>
-                                    <option value="toggle">Toggle Mode: press once to start, press again to stop</option>
+                                    <option value="hold">Push-to-talk: hold the shortcut while you speak</option>
+                                    <option value="toggle">Toggle: press once to start, press again to stop</option>
                                 </select>
                                 <p class="setting-help">Press Esc anytime while recording to cancel without typing anything.</p>
                             </div>
-
                             <div class="setting-item">
-                                <div class="setting-header" style="height: 100%;">
+                                <div class="setting-header">
                                     <div class="setting-label-group">
-                                        <label for="silence-auto-stop-toggle">Silence Auto-Stop</label>
-                                        <p class="setting-help" style="margin-bottom: 0;">Works in Toggle Mode.</p>
+                                        <label for="silence-auto-stop-toggle">Stop when I stop talking</label>
                                     </div>
                                     <label class="toggle-switch">
                                         <input type="checkbox" id="silence-auto-stop-toggle">
                                         <span class="toggle-slider"></span>
                                     </label>
                                 </div>
+                                <p class="setting-help">Works in Toggle mode.</p>
                             </div>
-
                             <div class="setting-item">
-                                <label for="silence-timeout-select">Stop After Silence</label>
+                                <label for="silence-timeout-select">Stop after silence of</label>
                                 <select id="silence-timeout-select" class="input-field">
                                     <option value="3" selected>3 seconds</option>
                                     <option value="5">5 seconds</option>
                                     <option value="8">8 seconds</option>
                                 </select>
                             </div>
+                            <div class="setting-item full-width">
+                                <div class="setting-label-group">
+                                    <label for="output-mode-select">How text is typed</label>
+                                    <div class="tooltip-container">
+                                        <div class="tooltip-icon"><svg><use href="#i-help"/></svg></div>
+                                        <div class="tooltip-text">If typing doesn't work in some app, choose "Copy to clipboard only" and paste with Ctrl + V yourself.</div>
+                                    </div>
+                                </div>
+                                <select id="output-mode-select" class="input-field">
+                                    <option value="type">Type it for me (paste instantly)</option>
+                                    <option value="copy">Copy to clipboard only</option>
+                                </select>
+                            </div>
+                        </div>
+                    </section>
 
-                            <div class="setting-item">
-                                <label for="language-select">Dictation Language</label>
+                    <section class="card settings-section">
+                        <div class="card-header">
+                            <svg><use href="#i-languages"/></svg>
+                            <div class="card-header-text"><h3>Speech recognition</h3><p>Where your voice becomes text, and in which language</p></div>
+                        </div>
+                        <div class="settings-grid">
+                            <div class="setting-item full-width">
+                                <label for="transcription-engine-select">Speech engine</label>
+                                <select id="transcription-engine-select" class="input-field">
+                                    <option value="local">Local Whisper (offline, 100% private)</option>
+                                    <option value="groq">Cloud Whisper – your own Groq key</option>
+                                </select>
+                            </div>
+                            <div class="setting-item full-width">
+                                <label for="language-select">Language</label>
                                 <select id="language-select" class="input-field">
-                                    <option value="auto">Auto-Detect</option>
+                                    <option value="auto">Detect automatically</option>
                                     <option value="en">English</option>
                                     <option value="es">Spanish</option>
                                     <option value="fr">French</option>
@@ -314,51 +463,40 @@
                                     <option value="ar">Arabic</option>
                                 </select>
                             </div>
-                            
-                            <div class="setting-item">
-                                <div class="setting-header" style="height: 100%;">
-                                    <label for="startup-toggle">Auto-Start with Windows</label>
-                                    <label class="toggle-switch">
-                                        <input type="checkbox" id="startup-toggle">
-                                        <span class="toggle-slider"></span>
-                                    </label>
-                                </div>
-                            </div>
-
                             <div class="setting-item full-width">
-                                <label for="history-retention-select">Transcript History</label>
-                                <select id="history-retention-select" class="input-field">
-                                    <option value="7">Keep for 7 days</option>
-                                    <option value="30">Keep for 30 days</option>
-                                    <option value="90">Keep for 90 days</option>
-                                    <option value="0">Keep until I delete it</option>
-                                </select>
-                                <p class="setting-help">Stored only on this computer. Failed-recording audio is deleted after a successful recovery.</p>
+                                <label for="api-key">Your own Groq API key <span class="optional-label">(optional, for cloud speech and AI)</span></label>
+                                <div class="inline-control" data-not-setting>
+                                    <input type="password" id="api-key" placeholder="gsk_..." class="input-field" autocomplete="off" spellcheck="false" aria-describedby="api-key-help">
+                                    <button id="save-api-key" type="button" class="btn-primary">Save key</button>
+                                    <button id="clear-api-key" type="button" class="btn-secondary history-delete">Remove</button>
+                                </div>
+                                <p class="setting-help" id="api-key-help">One key powers Cloud Whisper and every AI feature: AI Polish, Voice Edit, Grammar fix and Smart Reply. <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Create a Groq API key</a>, paste it here, then press <strong>Save key</strong>. No VoiceFlow account or subscription is needed. Groq's own usage limits and pricing apply.</p>
+                                <p class="setting-help">For cloud speech, choose <strong>Cloud Whisper</strong> above and press <strong>Apply Settings</strong>. For cloud AI, turn off <strong>Use Local AI</strong> in AI &amp; Writing. Your key is saved in your operating-system credential store when available; otherwise it is saved in your local settings file.</p>
                             </div>
                         </div>
-                    </section>
 
+                    </section>
+                </section>
+
+                <!-- ====================== SETTINGS: AI & WRITING ====================== -->
+                <section id="page-settings-ai" class="page settings-page" data-title="AI &amp; Writing" data-subtitle="AI engine, AI Polish, Smart Reply and writing profiles." data-settings="true">
                     <section class="card settings-section">
                         <div class="card-header">
-                            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                            <h3>AI Engine & Privacy</h3>
+                            <svg><use href="#i-cpu"/></svg>
+                            <div class="card-header-text"><h3>AI engine</h3><p>What runs AI Polish, Voice Edit, Grammar fix and Smart Reply</p></div>
+                        </div>
+                        <div class="engine-cards" style="margin-bottom: 16px;">
+                            <div class="engine-card"><strong>Local AI</strong>Runs on your computer or local network with Ollama, LM Studio, Jan, llama.cpp and others. No cloud API key is needed.</div>
+                            <div class="engine-card"><strong>Your Groq key · cloud</strong>Use every AI feature with your own key. No VoiceFlow subscription. <a href="#settings-dictation" data-page="settings-dictation">Add your API key</a>. Groq's usage limits and pricing apply.</div>
                         </div>
                         <div class="settings-grid">
                             <div class="setting-item full-width">
-                                <label for="transcription-engine-select">Transcription Engine</label>
-                                <select id="transcription-engine-select" class="input-field">
-                                    <option value="local">Local Whisper (Offline, 100% Private)</option>
-                                    <option value="groq">Groq Cloud (Whisper Large v3, Ultra-Fast)</option>
-                                </select>
-                            </div>
-
-                            <div class="setting-item full-width">
                                 <div class="setting-header">
                                     <div class="setting-label-group">
-                                        <label for="local-llm-toggle">Offline Mode (Local AI Rewrite)</label>
+                                        <label for="local-llm-toggle">Use Local AI for AI features</label>
                                         <div class="tooltip-container">
-                                            <div class="tooltip-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
-                                            <div class="tooltip-text">If ON, uses Ollama running locally on your PC for 100% private, zero-latency AI edits instead of the Groq API.</div>
+                                            <div class="tooltip-icon"><svg><use href="#i-help"/></svg></div>
+                                            <div class="tooltip-text">When enabled, AI features use the local AI server below. When disabled, they use your own Groq API key from Dictation settings. All features are free in VoiceFlow.</div>
                                         </div>
                                     </div>
                                     <label class="toggle-switch">
@@ -368,160 +506,375 @@
                                 </div>
                             </div>
 
-                            <div class="setting-item full-width">
-                                <label for="api-key">Groq API Key</label>
-                                <div class="inline-control">
-                                    <input type="password" id="api-key" placeholder="gsk_..." class="input-field" autocomplete="off">
-                                    <button id="clear-api-key" type="button" class="btn-secondary history-delete">Remove saved key</button>
-                                </div>
-                                <p class="setting-help">Saved in your operating-system credential store, not in VoiceFlow's config file.</p>
-                            </div>
-
-                            <div class="setting-item full-width">
-                                <div class="setting-label-group">
-                                    <label for="custom-vocabulary">Custom Vocabulary</label>
-                                    <div class="tooltip-container">
-                                        <div class="tooltip-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
-                                        <div class="tooltip-text">Provide a comma-separated list of proper nouns, names, or industry jargon to help Whisper transcribe accurately.</div>
+                            <div class="setting-item full-width local-ai-block" id="local-ai-block" hidden>
+                                <div class="local-ai-grid">
+                                    <div class="local-ai-field">
+                                        <label for="local-ai-provider">Local AI program</label>
+                                        <select id="local-ai-provider" class="input-field">
+                                            <option value="ollama">Ollama</option>
+                                            <option value="openai_compatible">LM Studio, Jan, llama.cpp, LocalAI or another local server</option>
+                                        </select>
+                                    </div>
+                                    <div class="local-ai-field">
+                                        <label for="local-ai-url">Address</label>
+                                        <input type="text" id="local-ai-url" class="input-field" placeholder="http://localhost:11434" autocomplete="off" spellcheck="false">
                                     </div>
                                 </div>
-                                <textarea id="custom-vocabulary" class="input-field" rows="1" placeholder="e.g. VoiceFlow, FastAPI, React"></textarea>
-                            </div>
-                        </div>
-                    </section>
-
-                    <button id="hotkey-save" class="btn-primary" style="margin-top: 10px;">
-                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-                        Apply Settings
-                    </button>
-                </div>
-
-                <!-- Tab: Transcription -->
-                <div id="transcription-tab" class="tab-content">
-                    <section class="card drop-zone" id="drop-zone">
-                        <div class="drop-content">
-                            <svg viewBox="0 0 24 24" width="48" height="48" stroke="var(--primary)" stroke-width="1.5" fill="none" style="margin-bottom: 20px;"><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                            <h3 style="margin-top:0; margin-bottom:12px; color:var(--text-main);">Offline File Transcription</h3>
-                            <p class="subtitle" style="margin-bottom: 24px;">Drag & drop an audio/video file here, or click to browse.</p>
-                            <input type="file" id="file-upload" accept="audio/*,video/*,.m4a,.mp4,.mp3,.wav" style="display:none;">
-                            <button class="btn-primary" onclick="document.getElementById('file-upload').click()">Browse Files</button>
-                            
-                            <div id="upload-status" style="margin-top: 24px; font-weight: 500; color: var(--primary); display:none; align-items: center; justify-content: center; gap: 12px;">
-                                <div class="loader"></div>
-                                <span id="upload-status-text">Processing audio... this may take a few minutes.</span>
-                            </div>
-
-                            <div id="transcript-container" style="display:none; margin-top: 32px; text-align: left; padding: 24px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-surface);">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                                    <h4 style="margin: 0; color: var(--text-main);">📄 Transcription Result</h4>
-                                    <button class="btn-secondary" onclick="copyTranscript()">
-                                        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                                        Copy
-                                    </button>
+                                <label for="local-ai-model">Model</label>
+                                <div class="inline-control">
+                                    <input type="text" id="local-ai-model" class="input-field" list="local-ai-models" placeholder="llama3" autocomplete="off" spellcheck="false">
+                                    <datalist id="local-ai-models"></datalist>
+                                    <button id="local-ai-find" type="button" class="btn-secondary">Find models</button>
+                                    <button id="local-ai-test" type="button" class="btn-secondary">Test</button>
                                 </div>
-                                <textarea id="transcript-result" class="input-field prompt-area" style="min-height: 250px; width: 100%; box-sizing: border-box;" placeholder="Transcript will appear here..."></textarea>
+                                <details class="local-ai-more">
+                                    <summary>API key (only if your local server needs one)</summary>
+                                    <input type="password" id="local-ai-key" class="input-field" placeholder="Leave empty for Ollama and LM Studio" autocomplete="off">
+                                </details>
+                                <p class="setting-help" id="local-ai-status">Only addresses on this computer or your local network work. Install a model in your AI program first (for example <code>ollama pull llama3</code>).</p>
                             </div>
                         </div>
                     </section>
-                </div>
 
-                <!-- Tab: History -->
-                <div id="history-tab" class="tab-content">
-                    <section class="card">
-                        <div class="history-header">
-                            <div>
-                                <h3>Transcript history</h3>
-                                <p class="subtitle">Your dictations are saved locally so a failed paste never loses your work.</p>
+                    <section class="card settings-section">
+                        <div class="card-header">
+                            <svg><use href="#i-sparkles"/></svg>
+                            <div class="card-header-text"><h3>AI Polish</h3><p>Clean up your dictation before it is typed</p></div>
+                        </div>
+                        <div class="settings-grid">
+                            <div class="setting-item full-width">
+                                <div class="setting-header">
+                                    <div class="setting-label-group">
+                                        <label for="main-dictation-ai-toggle">Polish normal dictation</label>
+                                        <div class="tooltip-container">
+                                            <div class="tooltip-icon"><svg><use href="#i-help"/></svg></div>
+                                            <div class="tooltip-text">If ON, dictation is polished for grammar and structure, and filler words, repetitions, stutters and false starts are removed. If OFF, it is typed without AI changes.</div>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="main-dictation-ai-toggle">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
                             </div>
-                            <button id="copy-last-transcript" class="btn-primary" type="button">Copy latest</button>
+                            <div class="setting-item full-width">
+                                <label for="writing-style-select">Writing style</label>
+                                <select id="writing-style-select" class="input-field">
+                                    <option value="natural">Natural — preserve my voice</option>
+                                    <option value="concise">Concise — remove repetition</option>
+                                    <option value="professional">Professional — polished and clear</option>
+                                    <option value="casual">Casual — warm and conversational</option>
+                                </select>
+                                <p class="setting-help">Used when AI Polish is on.</p>
+                            </div>
+                            <div class="setting-item full-width">
+                                <div class="setting-header">
+                                    <div class="setting-label-group">
+                                        <label for="app-aware-toggle">Adjust to the app I'm using</label>
+                                        <div class="tooltip-container">
+                                            <div class="tooltip-icon"><svg><use href="#i-help"/></svg></div>
+                                            <div class="tooltip-text">Uses only the name of the focused app to adjust AI Polish for email, chat, code editors, browsers and terminals.</div>
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="app-aware-toggle" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <p class="setting-help">Built-in rules for email, chat, code editors, browsers and terminals. Your own writing profiles below always apply, even when this is off.</p>
+                            </div>
                         </div>
-                        <div class="history-toolbar">
-                            <input id="history-search" class="input-field" type="search" placeholder="Search transcripts" aria-label="Search transcript history">
-                            <button id="history-refresh" class="btn-secondary" type="button">Refresh</button>
-                            <button id="history-clear" class="btn-secondary history-delete" type="button">Clear all</button>
-                        </div>
-                        <div id="history-list" class="history-list" aria-live="polite"></div>
-                        <p id="history-empty" class="history-empty">No transcripts yet. Your next dictation will appear here.</p>
                     </section>
-                </div>
 
-                <!-- Tab: Instructions -->
-                <div id="instructions-tab" class="tab-content">
+                    <section class="card settings-section">
+                        <div class="card-header">
+                            <svg><use href="#i-message"/></svg>
+                            <div class="card-header-text"><h3>Smart Reply</h3><p>Copy a message, hold <span class="context-hotkey-label">Ctrl + Shift</span>, and say your answer</p></div>
+                        </div>
+                        <div class="setting-item">
+                            <div class="prompt-header">
+                                <label for="context-prompt">Instructions for writing replies</label>
+                                <a href="#" id="reset-context-prompt-btn" class="reset-link">Reset to default</a>
+                            </div>
+                            <textarea id="context-prompt" class="input-field prompt-area" rows="5"></textarea>
+                        </div>
+                    </section>
+
+                    <section class="card settings-section">
+                        <div class="card-header">
+                            <svg><use href="#i-users"/></svg>
+                            <div class="card-header-text"><h3>Writing profiles</h3><p>A different writing style for each app</p></div>
+                        </div>
+                        <p class="setting-help">When you dictate in an app listed in a profile, that profile replaces the settings above for that app.</p>
+                        <div id="profiles-container" class="presets-list"></div>
+                        <p id="profiles-empty" class="setting-help profiles-empty">No profiles yet. Example: a "Work chat" profile for Slack and Teams that keeps messages short, or a "Just type it" profile for Chrome with AI Polish off.</p>
+                        <button id="add-profile-btn" class="btn-secondary" type="button">+ Add profile</button>
+                    </section>
+                </section>
+
+                <!-- =================== SETTINGS: WORDS & SNIPPETS =================== -->
+                <section id="page-settings-words" class="page settings-page" data-title="Words &amp; Snippets" data-subtitle="Teach VoiceFlow your names, terms and shortcuts." data-settings="true">
+                    <section class="card settings-section">
+                        <div class="card-header">
+                            <svg><use href="#i-book"/></svg>
+                            <div class="card-header-text"><h3>Custom vocabulary</h3><p>Names and words VoiceFlow should hear correctly</p></div>
+                        </div>
+                        <textarea id="custom-vocabulary" class="input-field" rows="3" placeholder="e.g. VoiceFlow, FastAPI, Hafiz, Kubernetes"></textarea>
+                        <p class="setting-help" style="margin-top: 8px;">Separate words with commas. Helps Whisper spell people, products and jargon the right way.</p>
+                    </section>
+
+                    <section class="card settings-section">
+                        <div class="card-header">
+                            <svg><use href="#i-edit"/></svg>
+                            <div class="card-header-text"><h3>Word replacements</h3><p>Always change one word or phrase into another</p></div>
+                        </div>
+                        <textarea id="text-replacements" class="input-field prompt-area" rows="5" placeholder="voice flow => VoiceFlow&#10;open ai => OpenAI"></textarea>
+                        <p class="setting-help" style="margin-top: 8px;">One rule per line: <code>spoken phrase =&gt; replacement</code>. Works without AI.</p>
+                    </section>
+
+                    <section class="card settings-section">
+                        <div class="card-header">
+                            <svg><use href="#i-layers"/></svg>
+                            <div class="card-header-text"><h3>Voice snippets</h3><p>Say a short phrase, get a whole block of text</p></div>
+                        </div>
+                        <textarea id="voice-snippets" class="input-field prompt-area" rows="5" placeholder="my email => hello@example.com&#10;sign off => Best regards,&#10;Your name"></textarea>
+                        <p class="setting-help" style="margin-top: 8px;">Say the trigger as the whole dictation (for example "my email") to insert the text instantly.</p>
+                    </section>
+
+                </section>
+
+                <!-- =================== SETTINGS: APP & APPEARANCE =================== -->
+                <section id="page-settings-app" class="page settings-page" data-title="App &amp; Appearance" data-subtitle="Theme, startup, history and updates." data-settings="true">
                     <section class="card">
                         <div class="card-header">
-                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                            <h3>How to use VoiceFlow</h3>
+                            <svg><use href="#i-sun"/></svg>
+                            <div class="card-header-text"><h3>Appearance</h3><p>Changes are saved right away</p></div>
                         </div>
-                        
-                        <div class="step">
-                            <div class="step-num">1</div>
-                            <p><strong>Dictate anywhere:</strong> Click where you want the text, hold <strong><span class="main-hotkey-label">Alt + Shift</span></strong>, speak, and let go. Your words are typed where the cursor is. Prefer not to hold keys? In Settings, choose <strong>Toggle Mode</strong>: press once to start and again to stop (it also stops by itself after a few seconds of silence). Press <strong>Esc</strong> anytime to cancel.</p>
-                        </div>
-                        <div class="step">
-                            <div class="step-num">2</div>
-                            <p><strong>AI Polish (optional):</strong> Turn on <strong>AI Polish</strong> in Settings to fix grammar and remove "um", repeats, and false starts. It only cleans up your words: if you say a question, you get the question typed, never an answer.</p>
-                        </div>
-                        <div class="step">
-                            <div class="step-num">3</div>
-                            <p><strong>Edit text with your voice:</strong> Select some text, hold <strong><span class="main-hotkey-label">Alt + Shift</span></strong>, and say what to change, like "make this more professional" or "shorten this". VoiceFlow rewrites the selection. Changed your mind? Use <strong>Ctrl + Z</strong>, or <strong>Undo Last AI Edit</strong> in the tray menu. This is off in terminals, code editors, and Excel, where copying has side effects.</p>
-                        </div>
-                        <div class="step">
-                            <div class="step-num">4</div>
-                            <p><strong>Instant grammar fix:</strong> Select text and press <strong>Ctrl + Space</strong>. VoiceFlow fixes its grammar in place without you saying anything.</p>
-                        </div>
-                        <div class="step">
-                            <div class="step-num">5</div>
-                            <p><strong>Smart replies:</strong> Copy a message or email you want to answer, then hold <strong><span class="context-hotkey-label">Ctrl + Shift</span></strong> and say what you want to reply. VoiceFlow writes a polished reply. You can change how replies are written in Settings.</p>
-                        </div>
-                        <div class="step">
-                            <div class="step-num">6</div>
-                            <p><strong>A different style for each app:</strong> In <strong>Settings → Writing Profiles</strong>, give apps their own style. For example, short and friendly in Slack, professional in Outlook, or no AI changes at all in Chrome. Pick the apps from the ones you have open. Even without profiles, VoiceFlow adjusts to email, chat, code, and terminal apps when AI Polish is on.</p>
-                        </div>
-                        <div class="step">
-                            <div class="step-num">7</div>
-                            <p><strong>Teach VoiceFlow your words:</strong> If a word keeps coming out wrong, open <strong>History</strong>, click <strong>Fix</strong> on the transcript, and correct it. VoiceFlow offers to remember the fix (for example "docker compose" → "docker-compose") so it is right next time. You can also add <strong>Word Replacements</strong> and <strong>Voice Snippets</strong> (say "my email" to type your address) in Settings.</p>
-                        </div>
-                        <div class="step">
-                            <div class="step-num">8</div>
-                            <p><strong>Your history is safe:</strong> Every dictation is saved in <strong>History</strong>, even if pasting fails, so you never lose what you said. Copy, fix, retry, or delete any of it. Old items are removed automatically after the time you choose in Settings.</p>
-                        </div>
-                        <div class="step">
-                            <div class="step-num">9</div>
-                            <p><strong>Tray menu:</strong> VoiceFlow keeps running after you close this window. Use its icon near the clock to open the dashboard, pause dictation, copy or paste your last transcript, undo the last AI edit, or check for updates. On Linux desktops without tray icons, closing the window minimizes it instead; opening VoiceFlow again brings it back.</p>
-                        </div>
-                        <div class="step">
-                            <div class="step-num">10</div>
-                            <p><strong>If pasting does not work in an app:</strong> In Settings, change <strong>Dictation Output Mode</strong> to <strong>Copy to Clipboard Only</strong>, then press Ctrl + V yourself after dictating.</p>
-                        </div>
-                        <div class="step">
-                            <div class="step-num">11</div>
-                            <p><strong>Linux (Wayland) users:</strong> Wayland needs a one-time permission so VoiceFlow can hear your shortcut and paste into other apps. If it is missing, a card at the top of the Dashboard shows the exact commands with a <strong>Copy commands</strong> button. Run them in a terminal, then log out and back in. Pasting into terminals (Ctrl + Shift + V) is handled automatically.</p>
-                        </div>
-                        <div class="step" style="margin-bottom: 0;">
-                            <div class="step-num">12</div>
-                            <p><strong>Updates:</strong> When a new version is out, the Dashboard shows an <strong>Update available</strong> message. Download the installer from the link and run it. Your settings, history, and API key are kept.</p>
+                        <div class="settings-grid">
+                            <div class="setting-item full-width">
+                                <span class="field-label">Theme</span>
+                                <div class="segmented" id="theme-options" role="radiogroup" aria-label="Theme">
+                                    <button type="button" data-theme-choice="dark" role="radio"><svg><use href="#i-moon"/></svg>Dark</button>
+                                    <button type="button" data-theme-choice="light" role="radio"><svg><use href="#i-sun"/></svg>Light</button>
+                                    <button type="button" data-theme-choice="system" role="radio"><svg><use href="#i-monitor"/></svg>Match system</button>
+                                </div>
+                            </div>
+                            <div class="setting-item full-width">
+                                <span class="field-label">Accent colour</span>
+                                <div class="swatches" id="accent-options" role="radiogroup" aria-label="Accent colour">
+                                    <button type="button" class="swatch" data-accent-choice="violet" role="radio" title="Violet" aria-label="Violet"></button>
+                                    <button type="button" class="swatch" data-accent-choice="blue" role="radio" title="Blue" aria-label="Blue"></button>
+                                    <button type="button" class="swatch" data-accent-choice="teal" role="radio" title="Teal" aria-label="Teal"></button>
+                                    <button type="button" class="swatch" data-accent-choice="pink" role="radio" title="Pink" aria-label="Pink"></button>
+                                    <button type="button" class="swatch" data-accent-choice="amber" role="radio" title="Amber" aria-label="Amber"></button>
+                                </div>
+                            </div>
                         </div>
                     </section>
 
-                    <section class="card privacy-card" style="margin-top: 8px;">
-                        <div class="card-header" style="margin-bottom: 16px;">
-                            <svg viewBox="0 0 24 24" stroke="var(--primary)"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                            <h3 style="color: var(--primary);">Your Privacy is Guaranteed</h3>
+                    <section class="card settings-section">
+                        <div class="card-header">
+                            <svg><use href="#i-monitor"/></svg>
+                            <div class="card-header-text"><h3>Startup and history</h3></div>
                         </div>
-                        <p style="font-size: 14px; line-height: 1.6; color: var(--text-main); margin-bottom: 12px;">
-                            <strong>You decide what leaves your computer.</strong> With the <strong>Local Whisper</strong> speech engine, your voice is turned into text on this computer and your recordings never leave it. Your history, settings, and word lists are also stored only on this computer, and you can delete them anytime.
-                        </p>
-                        <p style="font-size: 14px; line-height: 1.6; margin-bottom: 12px; color: var(--text-muted);">
-                            Some features use <strong>Groq</strong> (a cloud AI service), only when you turn them on: the <strong>Groq Cloud</strong> speech engine sends your recording, and AI Polish, voice edits, grammar fixes, and smart replies send the text involved (your dictation, the selected text, or the message you copied to reply to).
-                        </p>
-                        <p style="font-size: 14px; line-height: 1.6; margin-bottom: 0; color: var(--text-muted);">
-                            For complete privacy, use the <strong>Local Whisper</strong> speech engine and turn on <strong>Offline Mode (Local AI Rewrite)</strong> with <strong>Ollama</strong>. Then nothing is ever sent to the cloud.
-                        </p>
+                        <div class="settings-grid">
+                            <div class="setting-item full-width">
+                                <div class="setting-header">
+                                    <label for="startup-toggle">Start VoiceFlow when I sign in</label>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="startup-toggle">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <p class="setting-help">VoiceFlow waits quietly in the tray, ready for your shortcut.</p>
+                            </div>
+                            <div class="setting-item full-width">
+                                <label for="history-retention-select">Keep transcript history</label>
+                                <select id="history-retention-select" class="input-field">
+                                    <option value="7">For 7 days</option>
+                                    <option value="30">For 30 days</option>
+                                    <option value="90">For 90 days</option>
+                                    <option value="0">Until I delete it</option>
+                                </select>
+                                <p class="setting-help">Stored only on this computer. Failed-recording audio is deleted after a successful recovery.</p>
+                            </div>
+                        </div>
                     </section>
-                </div>
+
+                    <section class="card">
+                        <div class="card-header">
+                            <svg><use href="#i-refresh"/></svg>
+                            <div class="card-header-text"><h3>Updates and welcome tour</h3><p>You have VoiceFlow {{ app_version }}</p></div>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn-secondary" type="button" id="check-updates-btn"><svg><use href="#i-refresh"/></svg>Check for updates</button>
+                            <button class="btn-secondary" type="button" id="show-tour-btn"><svg><use href="#i-gift"/></svg>Show the welcome tour again</button>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header">
+                            <svg><use href="#i-shield"/></svg>
+                            <div class="card-header-text"><h3>Privacy</h3></div>
+                        </div>
+                        <p class="setting-help">Your history, settings and word lists stay on this computer. For complete privacy, use <strong>Local Whisper</strong> and <strong>Local AI</strong>: then nothing is ever sent to the cloud. <button class="link-btn" type="button" data-go="about" data-scroll="privacy">Read the full privacy details</button></p>
+                    </section>
+                </section>
+
+                <!-- ============================ GUIDE ============================ -->
+                <section id="page-guide" class="page" data-title="How to Use" data-subtitle="Everything VoiceFlow can do, step by step.">
+                    <section class="card">
+                        <div class="card-header">
+                            <svg><use href="#i-keyboard"/></svg>
+                            <div class="card-header-text"><h3>Keyboard shortcuts</h3><p>They work in almost any app</p></div>
+                        </div>
+                        <table class="shortcut-table">
+                            <tr><td>Dictate: hold, speak, let go</td><td><span class="kbd main-hotkey-label">Alt + Shift</span></td></tr>
+                            <tr><td>Reply to a message you copied</td><td><span class="kbd context-hotkey-label">Ctrl + Shift</span></td></tr>
+                            <tr><td>Change selected text with your voice</td><td>select, then <span class="kbd main-hotkey-label">Alt + Shift</span></td></tr>
+                            <tr><td>Fix the grammar of selected text</td><td><span class="kbd">Ctrl + Space</span></td></tr>
+                            <tr><td>Cancel while recording</td><td><span class="kbd">Esc</span></td></tr>
+                            <tr><td>Undo an AI change</td><td><span class="kbd">Ctrl + Z</span></td></tr>
+                        </table>
+                    </section>
+
+                    <h2 class="section-title">The basics</h2>
+                    <section class="card">
+                        <div class="step"><div class="step-num">1</div><p><strong>Dictate anywhere:</strong> Click where you want the text, hold <strong><span class="main-hotkey-label">Alt + Shift</span></strong>, speak, and let go. Your words are typed where the cursor is. Prefer not to hold keys? In <strong>Settings → Dictation</strong>, choose <strong>Toggle</strong>: press once to start and again to stop (it can also stop by itself after a few seconds of silence). Press <strong>Esc</strong> anytime to cancel.</p></div>
+                        <div class="step"><div class="step-num">2</div><p><strong>Your history is safe:</strong> Every dictation is saved in <strong>History</strong>, even if pasting fails, so you never lose what you said. Copy, fix, retry or delete any of it. Old items are removed after the time you choose in <strong>Settings → App &amp; Appearance</strong>.</p></div>
+                        <div class="step"><div class="step-num">3</div><p><strong>Tray menu:</strong> VoiceFlow keeps running after you close this window. Use its icon near the clock to open this window, pause dictation, copy or paste your last transcript, undo the last AI edit, or check for updates. On Linux desktops without tray icons, closing the window minimizes it instead.</p></div>
+                        <div class="step"><div class="step-num">4</div><p><strong>Transcribe files:</strong> Open <strong>Transcribe a File</strong> and drop in a recording or video. The text appears there and in History.</p></div>
+                    </section>
+
+                    <h2 class="section-title">AI features</h2>
+                    <section class="card">
+                        <div class="step"><div class="step-num">1</div><p><strong>AI Polish:</strong> Turn it on in <strong>Settings → AI &amp; Writing</strong> (or on Home) to fix grammar and remove "um", repeats and false starts. It only cleans up your words: if you say a question, you get the question typed, never an answer.</p></div>
+                        <div class="step"><div class="step-num">2</div><p><strong>Edit text with your voice:</strong> Select some text, hold <strong><span class="main-hotkey-label">Alt + Shift</span></strong>, and say what to change, like "make this more professional" or "shorten this". Changed your mind? Press <strong>Ctrl + Z</strong>, or use <strong>Undo Last AI Edit</strong> in the tray menu. This is off in terminals, code editors and Excel, where copying has side effects.</p></div>
+                        <div class="step"><div class="step-num">3</div><p><strong>Instant grammar fix:</strong> Select text and press <strong>Ctrl + Space</strong>. VoiceFlow fixes the grammar in place without you saying anything.</p></div>
+                        <div class="step"><div class="step-num">4</div><p><strong>Smart replies:</strong> Copy a message or email you want to answer, then hold <strong><span class="context-hotkey-label">Ctrl + Shift</span></strong> and say what you want to reply. VoiceFlow writes a polished reply.</p></div>
+                        <div class="step"><div class="step-num">5</div><p><strong>What runs the AI:</strong> <strong>Your own Groq API key</strong> (cloud) or <strong>Local AI</strong> (Ollama, LM Studio and other local servers). All AI features are included free. Add your key in <strong>Settings → Dictation</strong>, or enable <strong>Local AI</strong> in <strong>Settings → AI &amp; Writing</strong>.</p></div>
+                    </section>
+
+                    <h2 class="section-title">Make it yours</h2>
+                    <section class="card">
+                        <div class="step"><div class="step-num">1</div><p><strong>A different style for each app:</strong> In <strong>Settings → AI &amp; Writing → Writing profiles</strong>, give apps their own style. For example, short and friendly in Slack, professional in Outlook, or no AI changes in Chrome.</p></div>
+                        <div class="step"><div class="step-num">2</div><p><strong>Teach VoiceFlow your words:</strong> If a word keeps coming out wrong, open <strong>History</strong>, click <strong>Fix</strong>, and correct it. VoiceFlow offers to remember the fix. You can also add names to <strong>Custom vocabulary</strong>, and create <strong>Word replacements</strong> and <strong>Voice snippets</strong> (say "my email" to type your address) in <strong>Settings → Words &amp; Snippets</strong>.</p></div>
+                        <div class="step"><div class="step-num">3</div><p><strong>Make it look right:</strong> Choose Dark, Light or Match system, and your favourite accent colour, in <strong>Settings → App &amp; Appearance</strong>.</p></div>
+                    </section>
+
+                    <h2 class="section-title">If something doesn't work</h2>
+                    <section class="card">
+                        <div class="step"><div class="step-num">1</div><p><strong>Text isn't typed in an app:</strong> In <strong>Settings → Dictation</strong>, change <strong>How text is typed</strong> to <strong>Copy to clipboard only</strong>, then press Ctrl + V yourself after dictating.</p></div>
+                        <div class="step"><div class="step-num">2</div><p><strong>VoiceFlow can't hear you:</strong> Check your system's microphone permissions and input device. On Windows, allow desktop apps under <strong>Privacy &amp; security → Microphone</strong>. On macOS, allow VoiceFlow under <strong>Privacy &amp; Security → Microphone</strong>, plus <strong>Accessibility</strong> and <strong>Input Monitoring</strong> for shortcuts and pasting. On Linux, check the selected input in Sound settings. Then restart VoiceFlow.</p></div>
+                        <div class="step"><div class="step-num">3</div><p><strong>Linux (Wayland):</strong> Wayland needs a one-time permission so VoiceFlow can hear your shortcut and paste into other apps. If it is missing, a card at the top of <strong>Home</strong> shows the exact commands with a <strong>Copy commands</strong> button. Run them in a terminal, then log out and back in.</p></div>
+                        <div class="step"><div class="step-num">4</div><p><strong>Updates:</strong> When a new version is out, an <strong>Update</strong> link appears at the bottom of the menu. Download the installer and run it. Your settings, history and keys are kept.</p></div>
+                    </section>
+
+                </section>
+
+                <!-- ============================ ABOUT ============================ -->
+                <section id="page-about" class="page" data-title="About VoiceFlow" data-subtitle="What VoiceFlow is, how it works, and who makes it.">
+                    <section class="card">
+                        <div class="about-hero">
+                            <img src="/static/img/logo_icon.jpg" alt="">
+                            <div>
+                                <h2>VoiceFlow</h2>
+                                <p>Type with your voice in any app. Free, private and open source.</p>
+                                <div class="chips"><span class="chip">Version {{ app_version }}</span><span class="chip">MIT License</span><span class="chip">Windows, Linux &amp; macOS</span></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card prose">
+                        <div class="card-header"><svg><use href="#i-info"/></svg><h3>What is VoiceFlow?</h3></div>
+                        <p>VoiceFlow turns your speech into text, right where your cursor is. Emails, chats, documents, browsers, code comments: if you can type there, you can talk there. Most people speak three to four times faster than they type, so VoiceFlow saves you real time every day.</p>
+                        <p>It is more than dictation. VoiceFlow can clean up what you said, rewrite selected text when you tell it how, fix grammar with one shortcut, and write replies to messages you copied. It learns your words, adapts its style to each app, and keeps a safe history of everything you dictated.</p>
+                        <p>VoiceFlow is free and open source. Every feature is available on Windows, Linux and macOS without a VoiceFlow account. Use Local Whisper and an AI server on your own computer for offline processing, or add your own Groq API key for cloud speech and AI.</p>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header"><svg><use href="#i-zap"/></svg><h3>How it works</h3></div>
+                        <div class="how-steps">
+                            <div class="how-step"><h4>Hold</h4><p>Click where you want text, then hold <span class="main-hotkey-label">Alt + Shift</span>.</p></div>
+                            <div class="how-step"><h4>Speak</h4><p>Talk naturally. Pauses and "um" are fine.</p></div>
+                            <div class="how-step"><h4>Let go</h4><p>Your words are typed for you, cleaned up if you like.</p></div>
+                        </div>
+                        <div class="btn-row" style="margin-top: 14px;"><button class="btn-ghost" type="button" data-go="guide" style="padding-left: 0;">Read the full guide <svg><use href="#i-arrow"/></svg></button></div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header"><svg><use href="#i-sparkles"/></svg><h3>Everything VoiceFlow can do</h3></div>
+                        <div class="feature-grid">
+                            <div class="feature"><svg class="card-icon"><use href="#i-mic"/></svg><div><h4>Dictate anywhere</h4><p>Any app that takes typing.</p></div></div>
+                            <div class="feature"><svg class="card-icon"><use href="#i-sparkles"/></svg><div><h4>AI Polish</h4><p>Removes "um", repeats and fixes grammar.</p></div></div>
+                            <div class="feature"><svg class="card-icon"><use href="#i-edit"/></svg><div><h4>Voice Edit</h4><p>Select text and say how to change it.</p></div></div>
+                            <div class="feature"><svg class="card-icon"><use href="#i-check"/></svg><div><h4>Grammar fix</h4><p>One shortcut, no speaking needed.</p></div></div>
+                            <div class="feature"><svg class="card-icon"><use href="#i-message"/></svg><div><h4>Smart Reply</h4><p>Replies to the message you copied.</p></div></div>
+                            <div class="feature"><svg class="card-icon"><use href="#i-users"/></svg><div><h4>Writing profiles</h4><p>Its own style for every app.</p></div></div>
+                            <div class="feature"><svg class="card-icon"><use href="#i-book"/></svg><div><h4>Learns your words</h4><p>Vocabulary, replacements, snippets.</p></div></div>
+                            <div class="feature"><svg class="card-icon"><use href="#i-file"/></svg><div><h4>File transcription</h4><p>Recordings and videos to text.</p></div></div>
+                            <div class="feature"><svg class="card-icon"><use href="#i-history"/></svg><div><h4>Safe history</h4><p>Retry, fix and copy any dictation.</p></div></div>
+                            <div class="feature"><svg class="card-icon"><use href="#i-languages"/></svg><div><h4>Many languages</h4><p>English, Urdu, Hindi, Arabic and more.</p></div></div>
+                            <div class="feature"><svg class="card-icon"><use href="#i-lock"/></svg><div><h4>Works offline</h4><p>Local Whisper and Local AI.</p></div></div>
+                            <div class="feature"><svg class="card-icon"><use href="#i-expand"/></svg><div><h4>Mini Mode</h4><p>A tiny window that stays out of the way.</p></div></div>
+                        </div>
+                    </section>
+
+                    <section class="card privacy-card" id="about-privacy">
+                        <div class="card-header"><svg><use href="#i-shield"/></svg><h3>Your privacy</h3></div>
+                        <p><strong>You decide what leaves your computer.</strong> With the <strong>Local Whisper</strong> speech engine, your voice is turned into text on this computer and your recordings never leave it. Your history, settings and word lists are also stored only on this computer, and you can delete them anytime.</p>
+                        <p>Some features use the cloud when you choose them. <strong>Cloud Whisper</strong> sends your recording directly to <strong>Groq</strong> using your own key. When <strong>Local AI</strong> is off, AI features send the relevant text directly to Groq: your dictation, selected text, or the message you copied to reply to.</p>
+                        <p>With <strong>Local AI</strong> on, AI text goes to the local server you configured. That may be this computer or another computer on your local network. VoiceFlow does not route your audio or text through a VoiceFlow account server.</p>
+                        <p>To keep processing on this computer, use <strong>Local Whisper</strong> and turn on <strong>Use Local AI</strong> with a server running on this computer. Local models may need an internet connection for their first download.</p>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header"><svg><use href="#i-gift"/></svg><div class="card-header-text"><h3>What's new in {{ app_version }}</h3></div></div>
+                        <ul class="whats-new">
+                            <li>A fresh design with a Home page, four settings pages, and Light and Dark themes.</li>
+                            <li>Your stats: words, time saved, day streak, a weekly chart and milestones.</li>
+                            <li>Free AI features with Local AI: Ollama, LM Studio, Jan, llama.cpp and more.</li>
+                            <li>Your own Groq key now powers cloud speech and every AI feature, with no VoiceFlow subscription.</li>
+                            <li>Dictation and AI edits are skipped in password fields.</li>
+                        </ul>
+                    </section>
+
+                    <section class="card share-card">
+                        <div class="share-emoji" aria-hidden="true">💜</div>
+                        <div class="share-text">
+                            <h3>Spread the word</h3>
+                            <p>VoiceFlow is made by one developer and grows by word of mouth. A share or a star helps a lot.</p>
+                            <div class="btn-row" style="margin-top: 10px;">
+                                <button class="btn-secondary share-copy" type="button"><svg><use href="#i-share"/></svg>Copy invite link</button>
+                                <a class="btn-secondary" href="{{ github_url }}" target="_blank"><svg><use href="#i-star"/></svg>Star on GitHub</a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header"><svg><use href="#i-globe"/></svg><h3>Links</h3></div>
+                        <div class="link-list">
+                            <a class="link-tile" href="{{ website_url }}" target="_blank"><svg><use href="#i-globe"/></svg><span>Official website</span></a>
+                            <a class="link-tile" href="{{ help_url }}" target="_blank"><svg><use href="#i-help"/></svg><span>Help center</span></a>
+                            <a class="link-tile" href="{{ github_url }}" target="_blank"><svg><use href="#i-github"/></svg><span>Source code on GitHub</span></a>
+                            <a class="link-tile" href="{{ github_url }}/issues/new" target="_blank"><svg><use href="#i-bug"/></svg><span>Report a problem</span></a>
+                            <a class="link-tile" href="{{ developer_url }}" target="_blank"><svg><use href="#i-user"/></svg><span>About the developer</span></a>
+                            <button class="link-tile" type="button" id="about-check-updates"><svg><use href="#i-refresh"/></svg><span>Check for updates</span></button>
+                            <a class="link-tile" href="{{ github_url }}/blob/main/LICENSE" target="_blank"><svg><use href="#i-scale"/></svg><span>MIT License</span></a>
+                            <a class="link-tile" href="{{ github_url }}/blob/main/THIRD_PARTY_NOTICES.md" target="_blank"><svg><use href="#i-layers"/></svg><span>Third-party notices</span></a>
+                        </div>
+                    </section>
+                    <p class="about-footer">VoiceFlow {{ app_version }} · Made with care by Hafiz Muhammad · Free and open source</p>
+                </section>
+
+            </div>
+
+            <div class="apply-bar" id="apply-bar" hidden>
+                <div class="apply-bar-text"><span class="dirty-dot"></span><span id="apply-bar-text">Settings take effect when you press Apply.</span></div>
+                <button id="hotkey-save" class="btn-primary" type="button"><svg><use href="#i-save"/></svg>Apply Settings</button>
             </div>
         </main>
-        
+
         <div id="toast" class="toast" role="alert" aria-live="polite"></div>
     </div>
 
@@ -536,24 +889,23 @@
                 </div>
             </div>
 
-            <!-- Step 1: Welcome & Overview -->
             <div id="wizard-step-1" class="wizard-step active">
                 <h2 id="onboarding-title">Welcome to VoiceFlow</h2>
-                <p class="subtitle">Turn spoken words into polished text in any Windows app. Fast, private, and local-first.</p>
+                <p class="subtitle">Turn spoken words into polished text in any app. Fast, private and local-first.</p>
                 <div class="onboarding-points">
-                    <div><strong>1. Push-to-Talk (<span class="main-hotkey-label">Alt + Shift</span>)</strong><span>Hold the keys, speak your thoughts, and release to paste.</span></div>
-                    <div><strong>2. Context-Aware Reply (Ctrl + Shift)</strong><span>Hold while replying to text copied on your clipboard.</span></div>
-                    <div><strong>3. Local-First Privacy</strong><span>Your history stays on this PC. Cloud AI is used only if chosen.</span></div>
+                    <div><strong>1. Push-to-talk (<span class="main-hotkey-label">Alt + Shift</span>)</strong><span>Hold the keys, speak your thoughts, and let go to type.</span></div>
+                    <div><strong>2. Smart Reply (<span class="context-hotkey-label">Ctrl + Shift</span>)</strong><span>Copy a message, then hold the keys and say your answer.</span></div>
+                    <div><strong>3. Local-first privacy</strong><span>Your history stays on this computer. The cloud is used only if you choose it.</span></div>
                 </div>
+                <p class="onboarding-note">Every feature is free: no VoiceFlow account or subscription. After this tour, add your own Groq API key in <strong>Settings → Dictation</strong> for cloud speech and AI, or use Local Whisper and Local AI. Groq's own usage limits and pricing apply.</p>
                 <div class="wizard-actions">
-                    <button id="wizard-next-1" class="btn-primary" type="button">Next: Test Microphone →</button>
+                    <button id="wizard-next-1" class="btn-primary" type="button">Next: Test microphone →</button>
                 </div>
             </div>
 
-            <!-- Step 2: Microphone Check -->
             <div id="wizard-step-2" class="wizard-step" style="display: none;">
-                <h2>Microphone Test</h2>
-                <p class="subtitle">Speak a few words to confirm VoiceFlow can hear your voice clearly.</p>
+                <h2>Microphone test</h2>
+                <p class="subtitle">Speak a few words to check that VoiceFlow can hear you clearly.</p>
                 <div class="mic-test-container">
                     <div class="mic-icon-wrapper" id="mic-icon-wrapper">
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
@@ -565,14 +917,13 @@
                 </div>
                 <div class="wizard-actions dual">
                     <button id="wizard-prev-2" class="btn-secondary" type="button">← Back</button>
-                    <button id="wizard-next-2" class="btn-primary" type="button">Next: Try Dictation →</button>
+                    <button id="wizard-next-2" class="btn-primary" type="button">Next: Try dictation →</button>
                 </div>
             </div>
 
-            <!-- Step 3: Practice Dictation -->
             <div id="wizard-step-3" class="wizard-step" style="display: none;">
-                <h2>Practice Dictating</h2>
-                <p class="subtitle">Click into the practice box below, hold <strong class="main-hotkey-label" style="color: var(--accent-light);">Alt + Shift</strong>, say something, and release!</p>
+                <h2>Practice dictating</h2>
+                <p class="subtitle">Click into the box below, hold <strong class="main-hotkey-label">Alt + Shift</strong>, say something, and let go!</p>
                 <div class="practice-box-container">
                     <textarea id="practice-dictation-box" class="input-field" placeholder="Click here, then hold Alt + Shift to dictate your first test sentence..." rows="3"></textarea>
                 </div>
@@ -585,14 +936,5 @@
     </div>
 
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
-    <script>
-        function switchTab(tabId, element) {
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            
-            document.getElementById(tabId).classList.add('active');
-            element.classList.add('active');
-        }
-    </script>
 </body>
 </html>

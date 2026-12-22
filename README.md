@@ -1,13 +1,17 @@
 # VoiceFlow
 
-VoiceFlow is a Windows desktop dictation app that turns speech into text in any
+VoiceFlow is a free desktop dictation app for Windows, Linux and macOS that turns speech into text in any
 application. Hold the global dictation shortcut, speak, and release to paste the
 transcript into the focused app.
 
-## Current release: 3.2.1
+## Version 3.3.0
 
 - Global push-to-talk dictation (default: **Alt + Shift**)
-- Local Faster-Whisper or Groq Whisper transcription
+- Local Faster-Whisper or Cloud Whisper transcription with your own Groq API key
+- Every AI feature (AI Polish, Voice Edit, Grammar fix, Smart Reply and presets) works
+  with the same personal Groq key, or with Local AI (Ollama, LM Studio and compatible servers).
+- No VoiceFlow account, subscription, activation key or paid feature gates. Provider limits
+  and any provider charges apply to your own account.
 - Optional AI Polish with filler, repetition, stutter, and false-start cleanup
 - Context-aware replies based on explicitly copied clipboard text
 - Custom highlight-and-rewrite presets with validated global shortcuts
@@ -21,7 +25,8 @@ transcript into the focused app.
 - Learning from corrections: fix a transcript in History and VoiceFlow offers to
   save the change as a word replacement (e.g. "docker compose" → "docker-compose")
 - Configurable history retention and one-click local-history deletion
-- Groq API keys stored in the operating-system credential store
+- Groq keys stored in the operating-system credential store when available (local-settings fallback)
+- Dictation and AI edits are skipped in standard Windows password fields
 - File transcription and a compact mini window
 - First-run onboarding and selectable text throughout the app
 
@@ -44,9 +49,45 @@ at each launch and embedded in the dashboard page, and requests with any other
 `Host` header are refused, so web pages open in your browser cannot call the
 local API.
 
+## Free setup
+
+1. Open **Settings → Dictation**, paste a key from [Groq](https://console.groq.com/keys),
+   and click **Save key**. The same key enables speech and every AI writing feature.
+2. Choose **Cloud Whisper** for cloud speech, or **Local Whisper** to process speech locally.
+3. In **Settings → AI & Writing**, leave **Use Local AI** off to use Groq. Enable AI Polish
+   if you want every dictation cleaned up. Apply your settings.
+
+For local AI, install Ollama or an OpenAI-compatible local server such as LM Studio,
+download a model, enable **Use Local AI**, then use **Find models** and **Test**.
+Local AI takes priority for writing features. Only this computer or LAN server addresses
+are accepted in Local AI settings. Direct cloud integration currently supports Groq;
+ChatGPT/Claude/Gemini subscriptions or their API keys are not Groq keys.
+
+VoiceFlow has no paid service dependency. The separate `voiceflow-cloud` repository is
+retained for historical work and is not used by this desktop app.
+
+Run `python scripts/check_launch_ready.py` to check local release configuration and
+website links. Passing it does not replace real-device testing.
+
+On Linux/macOS, activate the source environment with `source .venv/bin/activate`.
+For source installs, install PortAudio first (`brew install portaudio` on macOS;
+`sudo apt install portaudio19-dev python3-tk` on Debian/Ubuntu).
+
+## macOS setup and build
+
+Allow microphone access and enable VoiceFlow under **System Settings → Privacy & Security →
+Accessibility** and **Input Monitoring** if prompted, then restart it. Source runs may
+show Python or Terminal as the permission target. These permissions enable recording,
+global shortcuts and pasting; no VoiceFlow account is required.
+
+`python build.py` on a Mac creates `dist/VoiceFlow.app`, including microphone permission
+metadata, Keychain support, a Cocoa recording indicator and menu-bar integration.
+CI packages the app as `VoiceFlow_Mac.zip`. The build targets the runner's CPU architecture;
+it is not a universal Intel/Apple Silicon binary. Real Mac testing is still required before release.
+
 ## Linux setup
 
-VoiceFlow works on X11 out of the box. On **Wayland** (the default on Ubuntu,
+VoiceFlow supports X11 with the system dependencies and a clipboard helper installed. On **Wayland** (the default on Ubuntu,
 Fedora and most new distros), apps are not allowed to see keys typed into other
 apps or to send keys to them, so VoiceFlow uses the Linux input devices instead.
 Run this once, then log out and back in:
@@ -62,7 +103,7 @@ The dashboard shows these commands (with a Copy button) whenever the setup is
 missing. Being in the `input` group lets your user's programs read keyboard
 input, which is what makes global shortcuts possible on Wayland.
 
-Also recommended: `sudo apt install wl-clipboard` (Wayland) or `xclip` (X11).
+Install `xclip` on GNOME Wayland or X11 (`sudo apt install xclip`). On KDE, Sway or Hyprland Wayland, install `wl-clipboard`. The GNOME clipboard fix from v3.2.2 is preserved.
 
 What works where:
 
@@ -99,23 +140,40 @@ ISCC.exe VoiceFlow.iss
 
 The resulting installer is `dist\VoiceFlow_Setup.exe`.
 
+**Signed release** (shows your name instead of "Unknown publisher"): with a code-signing
+certificate installed (for example Certum with SimplySign Desktop), run
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\sign_release.ps1 -CertName "Your Certificate Name"
+```
+
+It runs the launch check and the tests, builds, signs `VoiceFlow.exe`, builds a signed
+installer and uninstaller, verifies the signatures, and writes `dist\SHA256SUMS.txt`.
+
 ## Release
 
 Pushes and pull requests only build and test. To publish a release:
 
 1. Bump `APP_VERSION` in `voiceflow_core/version.py` and `AppVersion` in
    `VoiceFlow.iss` to the same value.
-2. Commit, then tag and push: `git tag v3.1.1 && git push origin v3.1.1`.
+2. Commit, then tag and push: `git tag v3.3.0 && git push origin v3.3.0`.
+3. For a signed Windows installer, run `scripts\sign_release.ps1` and replace the release's
+   `VoiceFlow_Setup.exe` with the signed one (same file name, so download links keep working).
 
 CI refuses to release if the tag does not match `APP_VERSION`, which keeps the
 in-app update check accurate.
 
 ## Privacy notes
 
-- Local Whisper transcription stays on the computer.
-- Groq transcription and AI features send the relevant audio or text to Groq
-  only when those options are selected.
-- Context-aware reply mode reads clipboard text because copied text is the
-  context supplied by the user.
-- Transcript history and recovery audio are local and can be cleared in the
-  History screen.
+- Local Whisper processes recordings on this computer; the model downloads on first use.
+- Selecting Cloud Whisper sends audio directly to Groq using your own key.
+- AI features send the relevant text to Groq or the chosen local/LAN AI server.
+- Smart Reply uses clipboard text as context. Voice Edit and presets use selected text.
+- History and recovery audio stay local and can be cleared in History.
+- Groq keys use the OS credential store when available, with a local-settings fallback.
+  Optional local-server keys are saved in settings. Do not share configuration files.
+
+## License
+
+VoiceFlow is free and open-source software under the [MIT License](LICENSE).
+Bundled third-party packages keep their own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -119,6 +119,11 @@ class FloatingOverlay:
         self._ui_thread = None
 
     def start(self) -> None:
+        if sys.platform == "darwin":
+            # Cocoa widgets must be created on pywebview's main event loop.
+            from voiceflow_core.macos_overlay import start_overlay
+            start_overlay(self)
+            return
         import tkinter as tk
 
         _enable_dpi_awareness()

@@ -14,6 +14,7 @@ import secrets
 from flask import Flask, render_template, jsonify, request
 from dictation_agent import DictationAgent, safe_clipboard_set
 from voiceflow_core import SingleInstance, SystemTray, APP_VERSION, is_newer_version
+from voiceflow_core import local_ai
 
 if getattr(sys, 'frozen', False):
     base_dir = sys._MEIPASS
@@ -30,7 +31,10 @@ ALLOWED_HOSTS = {f'{HOST}:{PORT}', f'localhost:{PORT}'}
 # cross-origin request without a CORS preflight, which this server never grants.
 API_TOKEN = secrets.token_urlsafe(32)
 TOKEN_HEADER = 'X-VoiceFlow-Token'
-RELEASES_URL = "https://github.com/HafizMuhammadShah42895/VoiceFlow/releases"
+GITHUB_URL = "https://github.com/HafizMuhammadShah42895/VoiceFlow"
+RELEASES_URL = f"{GITHUB_URL}/releases"
+WEBSITE_URL = "https://hafizmuhammadshah42895.github.io/VoiceFlow/"
+DEVELOPER_URL = "https://hafizmuhammadshah42895.github.io/hafizmuhammad.dev/"
 # Lets a second launch ask the running copy to show its window (readable only by this user).
 INSTANCE_FILE = os.path.join(os.path.expanduser('~'), '.voiceflow', 'instance.json')
 
@@ -64,7 +68,17 @@ def disable_caching(response):
 
 @app.route('/')
 def index():
-    return render_template('index.html', app_version=APP_VERSION, api_token=API_TOKEN)
+    return render_template(
+        'index.html',
+        app_version=APP_VERSION,
+        api_token=API_TOKEN,
+        help_url=f"{WEBSITE_URL}help.html",
+        website_url=WEBSITE_URL,
+        github_url=GITHUB_URL,
+        developer_url=DEVELOPER_URL,
+        ui_theme=getattr(agent, "ui_theme", "dark"),
+        ui_accent=getattr(agent, "ui_accent", "violet"),
+    )
 
 @app.route('/mini')
 def mini():
@@ -84,6 +98,42 @@ def set_config():
     except Exception as e:
         return jsonify({'ok': False, 'error': str(e)}), 500
     return jsonify({'ok': True, 'hotkey': list(agent.hotkey)})
+
+def _local_ai_from_request():
+    """The local AI settings typed in the form (not saved yet), falling back to the saved ones."""
+    data = request.get_json(silent=True) or {}
+    provider = data.get('provider') if data.get('provider') in local_ai.PROVIDERS else agent.local_ai_provider
+    url = data.get('url', agent.local_ai_url)
+    model = data.get('model', agent.local_ai_model)
+    api_key = data.get('api_key') or agent.local_ai_api_key
+    if not all(isinstance(value, str) for value in (url, model, api_key)):
+        raise ValueError('Invalid local AI settings')
+    return local_ai.LocalAIConfig(provider=provider, url=url.strip(), model=model.strip(), api_key=api_key.strip())
+
+@app.route('/api/local_ai/models', methods=['POST'])
+def local_ai_models():
+    """Models installed in the user's local AI program (for the model list in Settings)."""
+    try:
+        config = _local_ai_from_request()
+        return jsonify({'ok': True, 'models': local_ai.list_models(config), 'url': config.base_url})
+    except ValueError as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+    except local_ai.LocalAIError as e:
+        return jsonify({'ok': False, 'error': e.message})
+
+@app.route('/api/local_ai/test', methods=['POST'])
+def local_ai_test():
+    """Send one tiny request to the local AI so the user knows it works."""
+    import time
+    try:
+        config = _local_ai_from_request()
+        started = time.monotonic()
+        reply = local_ai.chat(config, 'Reply with the single word OK.', 'Say OK.', 0.0, timeout=90)
+        return jsonify({'ok': True, 'reply': reply[:200], 'seconds': round(time.monotonic() - started, 1)})
+    except ValueError as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+    except local_ai.LocalAIError as e:
+        return jsonify({'ok': False, 'error': e.message})
 
 @app.route('/api/check_update')
 def check_update():
@@ -133,11 +183,15 @@ def transcribe_file_api():
         if text:
             return jsonify({'ok': True, 'text': text})
         else:
-            return jsonify({'ok': False, 'error': 'Transcription failed'}), 500
+            return jsonify({'ok': False, 'error': agent.transcriber.last_error or 'Transcription failed'}), 500
 
 @app.route('/api/analytics', methods=['GET'])
 def get_analytics():
     return jsonify(agent.get_analytics())
+
+@app.route('/api/insights', methods=['GET'])
+def get_insights():
+    return jsonify(agent.get_insights())
 
 @app.route('/api/history', methods=['GET', 'DELETE'])
 def get_history():
@@ -462,6 +516,9 @@ if __name__ == '__main__':
             install_linux_desktop_entry()
         except Exception as e:
             print(f"Failed to create Linux app shortcut: {e}")
+        if agent.run_at_startup:
+            # Rewrite the autostart entry so it follows the binary if it was moved.
+            agent.set_startup(True)
 
     # Start the webview application
     icon_name = 'logo_icon.ico' if sys.platform == 'win32' else 'logo_final.png'

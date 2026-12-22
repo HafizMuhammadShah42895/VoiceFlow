@@ -9,7 +9,9 @@
     const resetContextPromptBtn = document.getElementById('reset-context-prompt-btn');
     const mainDictationAiToggle = document.getElementById('main-dictation-ai-toggle');
     const apiKey = document.getElementById('api-key');
+    const saveApiKey = document.getElementById('save-api-key');
     const clearApiKey = document.getElementById('clear-api-key');
+
     const startupToggle = document.getElementById('startup-toggle');
     const languageSelect = document.getElementById('language-select');
     const transcriptionEngineSelect = document.getElementById('transcription-engine-select');
@@ -24,6 +26,16 @@
     const silenceTimeoutSelect = document.getElementById('silence-timeout-select');
     const historyRetentionSelect = document.getElementById('history-retention-select');
     const localLlmToggle = document.getElementById('local-llm-toggle');
+    const localAiBlock = document.getElementById('local-ai-block');
+    const localAiProvider = document.getElementById('local-ai-provider');
+    const localAiUrl = document.getElementById('local-ai-url');
+    const localAiModel = document.getElementById('local-ai-model');
+    const localAiModels = document.getElementById('local-ai-models');
+    const localAiKey = document.getElementById('local-ai-key');
+    const localAiFind = document.getElementById('local-ai-find');
+    const localAiTest = document.getElementById('local-ai-test');
+    const localAiStatus = document.getElementById('local-ai-status');
+    const LOCAL_AI_DEFAULT_URLS = { ollama: 'http://localhost:11434', openai_compatible: 'http://localhost:1234/v1' };
     const hotkeySave = document.getElementById('hotkey-save');
     const statusDot = document.getElementById('status-dot');
     const statusText = document.getElementById('status-text');
@@ -44,6 +56,22 @@
     const profilesEmpty = document.getElementById('profiles-empty');
     const addProfileBtn = document.getElementById('add-profile-btn');
     const platformIssues = document.getElementById('platform-issues');
+    const contentArea = document.getElementById('content');
+    const pageTitle = document.getElementById('page-title');
+    const pageSubtitle = document.getElementById('page-subtitle');
+    const applyBar = document.getElementById('apply-bar');
+    const applyBarText = document.getElementById('apply-bar-text');
+
+    const homeGreeting = document.getElementById('home-greeting');
+    const homeAiToggle = document.getElementById('home-ai-toggle');
+    const homeEngineSelect = document.getElementById('home-engine-select');
+    const homeTriggerSelect = document.getElementById('home-trigger-select');
+    const homeAiHint = document.getElementById('home-ai-hint');
+
+    const websiteMeta = document.querySelector('meta[name="voiceflow-website"]');
+    const WEBSITE_URL = websiteMeta ? websiteMeta.content : '';
+    const PAGES = {};
+    document.querySelectorAll('.page').forEach(page => { PAGES[page.id.replace(/^page-/, '')] = page; });
 
     const PROFILE_STYLE_OPTIONS = [
         ['default', 'Use my main writing style'],
@@ -76,20 +104,164 @@
     let historyData = [];
     let historySearchTimer = null;
     let apiKeyConfigured = false;
+
     let profilesData = [];
     let openApps = [];
     let editingHistoryId = null;
     let editingDraft = '';
     const historySuggestions = {};
+    let lastConfig = null;
+    let lastInsights = null;
+    let currentPage = 'home';
+    const dirtyPages = new Set();
+    let tipIndex = 0;
 
     function init() {
+        bindNavigation();
+        showPage(pageFromHash(), { quiet: true });
         loadHotkeyConfig();
+
         loadAnalytics();
         loadHistory();
         loadOpenApps();
         bindEvents();
+        bindHome();
         startStatusPolling();
         checkAppUpdates();
+    }
+
+    // ------------------------------------------------------------- navigation
+
+    function pageFromHash() {
+        const name = decodeURIComponent((window.location.hash || '').replace(/^#/, ''));
+        return PAGES[name] ? name : 'home';
+    }
+
+    function showPage(name, options = {}) {
+        if (!PAGES[name]) name = 'home';
+        const page = PAGES[name];
+        Object.values(PAGES).forEach(other => other.classList.toggle('active', other === page));
+        document.querySelectorAll('.nav-item[data-page]').forEach(link => {
+            const active = link.dataset.page === name;
+            link.classList.toggle('active', active);
+            if (active) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
+        });
+        if (pageTitle) pageTitle.textContent = page.dataset.title || 'VoiceFlow';
+        if (pageSubtitle) pageSubtitle.textContent = page.dataset.subtitle || '';
+        document.title = name === 'home' ? 'VoiceFlow' : `${page.dataset.title} · VoiceFlow`;
+        const isSettings = page.dataset.settings === 'true';
+        if (applyBar) applyBar.hidden = !isSettings;
+        document.body.classList.toggle('has-apply-bar', isSettings);
+        if (contentArea) contentArea.scrollTop = 0;
+        currentPage = name;
+        if (window.location.hash !== `#${name}`) {
+            try { window.history.replaceState(null, '', `#${name}`); } catch (_) {}
+        }
+        if (!options.quiet) {
+            if (name === 'history') loadHistory();
+            if (name === 'home') loadAnalytics();
+        }
+        if (options.scroll) {
+            const target = document.getElementById(options.scroll);
+            if (target) setTimeout(() => target.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+        }
+    }
+
+    window.showPage = showPage;
+
+    function bindNavigation() {
+        document.addEventListener('click', event => {
+            const link = event.target.closest('[data-page], [data-go]');
+            if (!link) return;
+            event.preventDefault();
+            showPage(link.dataset.page || link.dataset.go, { scroll: link.dataset.scroll });
+        });
+        window.addEventListener('hashchange', () => {
+            const name = pageFromHash();
+            if (name !== currentPage) showPage(name);
+        });
+
+        // Unsaved changes on the settings pages
+        document.querySelectorAll('.settings-page').forEach(page => {
+            const mark = event => {
+                if (event.target.closest('[data-not-setting]')) return;
+                markDirty(page);
+            };
+            page.addEventListener('input', mark);
+            page.addEventListener('change', mark);
+        });
+    }
+
+    function markDirty(pageOrName) {
+        const name = typeof pageOrName === 'string' ? pageOrName : (pageOrName && pageOrName.id || '').replace(/^page-/, '');
+        if (!name) return;
+        dirtyPages.add(name);
+        renderDirty();
+    }
+
+    function clearDirty() {
+        dirtyPages.clear();
+        renderDirty();
+    }
+
+    function renderDirty() {
+        const dirty = dirtyPages.size > 0;
+        if (applyBar) applyBar.classList.toggle('is-dirty', dirty);
+        if (applyBarText) {
+            applyBarText.textContent = dirty
+                ? 'You have unsaved changes. Press Apply Settings to save them.'
+                : 'Settings take effect when you press Apply.';
+        }
+        document.querySelectorAll('.nav-item[data-page]').forEach(link => {
+            let dot = link.querySelector('.nav-dot');
+            const show = dirtyPages.has(link.dataset.page);
+            if (show && !dot) {
+                dot = el('span', { className: 'nav-dot' });
+                dot.setAttribute('aria-label', 'Unsaved changes');
+                link.append(dot);
+            } else if (!show && dot) {
+                dot.remove();
+            }
+        });
+    }
+
+    // --------------------------------------------------------------- theme
+
+    function applyLook(theme, accent) {
+        const root = document.documentElement;
+        if (theme) root.dataset.theme = theme;
+        if (accent) root.dataset.accent = accent;
+        document.querySelectorAll('[data-theme-choice]').forEach(button => {
+            const selected = button.dataset.themeChoice === root.dataset.theme;
+            button.classList.toggle('is-selected', selected);
+            button.setAttribute('aria-checked', String(selected));
+        });
+        document.querySelectorAll('[data-accent-choice]').forEach(button => {
+            const selected = button.dataset.accentChoice === root.dataset.accent;
+            button.classList.toggle('is-selected', selected);
+            button.setAttribute('aria-checked', String(selected));
+        });
+    }
+
+    async function quickSave(payload, successMessage) {
+        try {
+            const response = await apiFetch('/api/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            if (!response.ok || !data.ok) throw new Error(data.error || 'Could not save');
+            if (lastConfig) Object.assign(lastConfig, payload);
+            if (successMessage) showToast(successMessage);
+            renderChecklist();
+            renderHomeHints();
+            return true;
+        } catch (error) {
+            showToast(error.message || 'Could not save');
+            return false;
+        }
     }
 
     function showToast(message) {
@@ -233,6 +405,7 @@
             const editor = historyList.querySelector('.history-edit');
             if (editor && document.activeElement !== editor) editor.focus();
         }
+        renderRecent();
     }
 
     async function loadHistory() {
@@ -257,7 +430,7 @@
         presetsData.forEach((preset, index) => {
             const card = document.createElement('div');
             card.className = 'preset-card';
-            
+
             const k1 = preset.hotkeys && preset.hotkeys.length > 0 ? preset.hotkeys[0] : 'ctrl';
             const k2 = preset.hotkeys && preset.hotkeys.length > 1 ? preset.hotkeys[1] : 'space';
 
@@ -353,6 +526,7 @@
 
             const addRow = el('div', { className: 'profile-add-app' });
             const picker = el('select', { className: 'input-field profile-app-select' });
+            picker.dataset.notSetting = '';
             picker.setAttribute('aria-label', 'Choose an open app');
             picker.append(el('option', {
                 value: '',
@@ -363,6 +537,7 @@
                 picker.append(el('option', { value: app.process_name, textContent: label.slice(0, 70) }));
             });
             const typed = el('input', { className: 'input-field profile-app-input', type: 'text', placeholder: 'e.g. slack.exe' });
+            typed.dataset.notSetting = '';
             typed.setAttribute('aria-label', 'App name');
             addRow.append(picker, typed, el('button', { className: 'btn-secondary profile-app-add', type: 'button', textContent: 'Add app' }));
 
@@ -405,23 +580,321 @@
             .catch(() => {});
     }
 
+    // ------------------------------------------------------------------ home
+
+    const TIPS = [
+        'Hold your shortcut, speak, then let go. Your words appear where the cursor is, in any app.',
+        'Select text, hold your dictation shortcut and say "make this shorter" or "translate to Spanish". VoiceFlow rewrites it.',
+        'Select any text and press Ctrl + Space to fix its grammar instantly, without saying anything.',
+        'Copy a message, then hold your Smart Reply shortcut and say what you want to answer. VoiceFlow writes the reply.',
+        'Say a voice snippet like "my email" on its own to type your full email address. Add snippets in Settings → Words & Snippets.',
+        'A word keeps coming out wrong? Click Fix on it in History, and VoiceFlow offers to remember the correction.',
+        'Give Slack a casual style and Outlook a professional one with Writing profiles in Settings → AI & Writing.',
+        'Press Esc while recording to cancel. Nothing is typed.',
+        'Prefer not to hold keys? Switch to Toggle mode: press once to start and once to stop.',
+        'Add names and special words to Custom vocabulary so Whisper spells them right.',
+        'Mini Mode shows a tiny floating window, so you always see when VoiceFlow is listening.',
+        'Long recordings or meetings? Drop the file into Transcribe a File and get the text in minutes.',
+        'Every dictation is saved in History, even if pasting fails. You never lose what you said.',
+        'Use Local Whisper and Local AI together and nothing ever leaves your computer.'
+    ];
+
+    const MILESTONES = [
+        { id: 'first', icon: '🎙️', name: 'First words', metric: 'sessions', target: 1 },
+        { id: 'w100', icon: '✍️', name: '100 words', metric: 'words', target: 100 },
+        { id: 'w1k', icon: '📝', name: '1,000 words', metric: 'words', target: 1000 },
+        { id: 'w10k', icon: '📚', name: '10,000 words', metric: 'words', target: 10000 },
+        { id: 'w50k', icon: '🏆', name: '50,000 words', metric: 'words', target: 50000 },
+        { id: 's3', icon: '🔥', name: '3-day streak', metric: 'streak', target: 3 },
+        { id: 's7', icon: '⚡', name: '7-day streak', metric: 'streak', target: 7 },
+        { id: 's30', icon: '👑', name: '30-day streak', metric: 'streak', target: 30 }
+    ];
+
+    function compactNumber(value) {
+        const number = Number(value || 0);
+        if (number >= 10000) return `${Math.round(number / 1000)}k`;
+        if (number >= 1000) return `${(number / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+        return String(number);
+    }
+
+    function formatMinutes(minutes) {
+        if (minutes >= 60) return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+        return `${minutes}m`;
+    }
+
+    function plural(count, word) {
+        return `${Number(count || 0).toLocaleString()} ${word}${Number(count) === 1 ? '' : 's'}`;
+    }
+
+    function prettyAppName(name) {
+        const base = String(name || '').replace(/\.exe$/i, '').replace(/[-_]+/g, ' ').trim();
+        return base ? base.charAt(0).toUpperCase() + base.slice(1) : 'Unknown app';
+    }
+
+    function greeting() {
+        const hour = new Date().getHours();
+        if (hour < 5) return 'Hello, night owl';
+        if (hour < 12) return 'Good morning';
+        if (hour < 18) return 'Good afternoon';
+        return 'Good evening';
+    }
+
     function loadAnalytics() {
-        apiFetch('/api/analytics')
+        apiFetch('/api/insights')
             .then(r => r.json())
             .then(data => {
-                if (data.total_words !== undefined && statWords) {
-                    statWords.textContent = data.total_words.toLocaleString();
-                    const minutesSaved = Math.round(data.total_words / 40);
-                    if (minutesSaved > 60) {
-                        const hours = Math.floor(minutesSaved / 60);
-                        const mins = minutesSaved % 60;
-                        statTime.textContent = hours + 'h ' + mins + 'm';
-                    } else {
-                        statTime.textContent = minutesSaved + 'm';
-                    }
-                }
+                if (!data || data.total_words === undefined) return;
+                lastInsights = data;
+                renderStats(data);
+                renderWeek(data);
+                renderMilestones(data);
+                renderChecklist();
             })
             .catch(() => {});
+    }
+
+    function renderStats(data) {
+        if (statWords) statWords.textContent = Number(data.total_words || 0).toLocaleString();
+        if (statTime) statTime.textContent = formatMinutes(Math.round((data.total_words || 0) / 40));
+        const set = (id, text) => { const node = document.getElementById(id); if (node) node.textContent = text; };
+        set('stat-words-sub', `${Number(data.today_words || 0).toLocaleString()} today`);
+        set('stat-sessions', Number(data.sessions || 0).toLocaleString());
+        set('stat-sessions-sub', data.active_days ? `on ${plural(data.active_days, 'day')}` : 'all time');
+        set('stat-streak', `${data.streak || 0}`);
+        set('stat-streak-sub', data.streak ? `Best: ${plural(Math.max(data.best_streak || 0, data.streak), 'day')}` : 'Dictate today to start one');
+    }
+
+    function renderWeek(data) {
+        const chart = document.getElementById('week-chart');
+        const summary = document.getElementById('week-summary');
+        const apps = document.getElementById('top-apps');
+        if (!chart) return;
+        const days = data.days || [];
+        const max = Math.max(1, ...days.map(day => day.words || 0));
+        chart.replaceChildren();
+        days.forEach((day, index) => {
+            const [year, month, date] = String(day.date).split('-').map(Number);
+            const label = new Date(year, (month || 1) - 1, date || 1).toLocaleDateString(undefined, { weekday: 'short' });
+            const bar = el('div', { className: 'week-bar' });
+            bar.classList.toggle('has-words', day.words > 0);
+            bar.classList.toggle('is-today', index === days.length - 1);
+            const fill = el('div', { className: 'week-bar-fill' });
+            fill.style.height = `${Math.max(4, Math.round((day.words / max) * 92))}px`;
+            fill.title = `${label}: ${plural(day.words, 'word')}, ${plural(day.dictations, 'dictation')}`;
+            bar.append(
+                el('span', { className: 'week-bar-value', textContent: day.words ? compactNumber(day.words) : '' }),
+                fill,
+                el('span', { className: 'week-bar-day', textContent: index === days.length - 1 ? 'Today' : label })
+            );
+            chart.append(bar);
+        });
+        if (summary) {
+            summary.replaceChildren();
+            const week = el('span');
+            week.append(el('strong', { textContent: Number(data.period_words || 0).toLocaleString() }), document.createTextNode(' words this week'));
+            const today = el('span');
+            today.append(el('strong', { textContent: Number(data.today_words || 0).toLocaleString() }), document.createTextNode(' today'));
+            summary.append(week, today);
+        }
+        if (apps) {
+            apps.replaceChildren();
+            (data.top_apps || []).forEach(app => {
+                apps.append(el('span', { className: 'app-pill', textContent: `${prettyAppName(app.name)} · ${app.dictations}` }));
+            });
+            if ((data.top_apps || []).length) apps.prepend(el('span', { className: 'setting-help', textContent: 'Most used in:' }));
+        }
+    }
+
+    function milestoneValue(milestone, data) {
+        if (milestone.metric === 'sessions') return Number(data.sessions || 0);
+        if (milestone.metric === 'words') return Number(data.total_words || 0);
+        return Math.max(Number(data.best_streak || 0), Number(data.streak || 0));
+    }
+
+    function renderMilestones(data) {
+        const box = document.getElementById('milestones');
+        if (!box) return;
+        box.replaceChildren();
+        let unlocked = 0;
+        let next = null;
+        MILESTONES.forEach(milestone => {
+            const value = milestoneValue(milestone, data);
+            const done = value >= milestone.target;
+            if (done) unlocked += 1;
+            else {
+                const progress = value / milestone.target;
+                if (!next || progress > next.progress) next = { milestone, value, progress };
+            }
+            const badge = el('div', { className: `badge${done ? '' : ' locked'}`, title: done ? `Unlocked: ${milestone.name}` : `Locked: ${milestone.name}` });
+            badge.append(el('span', { className: 'badge-icon', textContent: milestone.icon }), el('span', { className: 'badge-name', textContent: milestone.name }));
+            box.append(badge);
+        });
+        const count = document.getElementById('milestone-count');
+        if (count) count.textContent = `${unlocked} of ${MILESTONES.length} unlocked`;
+        const nextBox = document.getElementById('next-milestone');
+        if (!nextBox) return;
+        nextBox.hidden = !next;
+        if (next) {
+            document.getElementById('next-milestone-label').textContent = `Next: ${next.milestone.name}`;
+            document.getElementById('next-milestone-value').textContent = `${Number(next.value).toLocaleString()} / ${Number(next.milestone.target).toLocaleString()}`;
+            document.getElementById('next-milestone-fill').style.width = `${Math.min(100, Math.round(next.progress * 100))}%`;
+        }
+    }
+
+    function renderChecklist() {
+        const list = document.getElementById('setup-checklist');
+        if (!list || !lastConfig) return;
+        const config = lastConfig;
+        const insights = lastInsights || {};
+        const ownWords = [config.custom_vocabulary, config.text_replacements, config.voice_snippets].some(value => String(value || '').trim());
+        const items = [
+            { done: Number(insights.sessions || 0) > 0, text: 'Try your first dictation', page: 'guide', action: 'Show me' },
+            { done: Boolean(config.use_local_llm) || Boolean(config.api_key_configured), text: 'Set up AI: your Groq key or Local AI', page: 'settings-ai', action: 'Set up' },
+            { done: Boolean(config.main_dictation_ai), text: 'Turn on AI Polish', page: 'settings-ai', action: 'Turn on' },
+            { done: ownWords, text: 'Add your own words or snippets', page: 'settings-words', action: 'Add' },
+            { done: Array.isArray(config.writing_profiles) && config.writing_profiles.length > 0, text: 'Create a writing profile for an app', page: 'settings-ai', action: 'Create' },
+            { done: Boolean(config.run_at_startup), text: IS_WINDOWS ? 'Start VoiceFlow with Windows' : 'Start VoiceFlow when you sign in', page: 'settings-app', action: 'Turn on' }
+        ];
+        list.replaceChildren();
+        items.forEach(item => {
+            const row = el('li', { className: item.done ? 'done' : '' });
+            const circle = el('span', { className: 'check-circle' });
+            circle.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+            row.append(circle, el('span', { className: 'check-text', textContent: item.text }));
+            if (!item.done) {
+                const go = el('button', { className: 'btn-ghost', type: 'button', textContent: `${item.action} →` });
+                go.dataset.go = item.page;
+                row.append(go);
+            }
+            list.append(row);
+        });
+        const done = items.filter(item => item.done).length;
+        const text = document.getElementById('setup-progress-text');
+        if (text) text.textContent = done === items.length ? 'All done. You are ready to go! 🎉' : `${done} of ${items.length} done`;
+        const fill = document.getElementById('setup-progress-fill');
+        if (fill) fill.style.width = `${Math.round((done / items.length) * 100)}%`;
+    }
+
+    function renderHomeHints() {
+        if (!lastConfig) return;
+        if (homeAiToggle) homeAiToggle.checked = Boolean(lastConfig.main_dictation_ai);
+        if (homeEngineSelect && lastConfig.transcription_engine) homeEngineSelect.value = lastConfig.transcription_engine;
+        if (homeTriggerSelect && lastConfig.dictation_trigger_mode) homeTriggerSelect.value = lastConfig.dictation_trigger_mode;
+        if (!homeAiHint) return;
+        let hint = '';
+        let page = 'settings-dictation';
+        if (lastConfig.transcription_engine === 'groq' && !lastConfig.api_key_configured) {
+            hint = 'Add your own Groq key to use Cloud Whisper. ';
+        } else if (lastConfig.main_dictation_ai && !lastConfig.use_local_llm && !lastConfig.api_key_configured) {
+            hint = 'AI Polish needs your own Groq key or Local AI. ';
+            page = 'settings-ai';
+        }
+        homeAiHint.replaceChildren();
+        homeAiHint.hidden = !hint;
+        if (hint) {
+            homeAiHint.append(document.createTextNode(hint));
+            const setup = el('button', { className: 'link-btn', type: 'button', textContent: 'Set it up' });
+            setup.dataset.go = page;
+            homeAiHint.append(setup, document.createTextNode('.'));
+        }
+    }
+
+    function renderRecent() {
+        const list = document.getElementById('recent-list');
+        const empty = document.getElementById('recent-empty');
+        if (!list) return;
+        const items = historyData.filter(item => item.status === 'completed' && historyItemText(item)).slice(0, 3);
+        list.replaceChildren();
+        if (empty) empty.hidden = items.length > 0;
+        items.forEach(item => {
+            const row = el('div', { className: 'recent-item' });
+            const body = el('div', { className: 'recent-item-body' });
+            const app = item.metadata && item.metadata.process_name ? ` · ${prettyAppName(item.metadata.process_name)}` : '';
+            body.append(
+                el('div', { className: 'recent-item-text', textContent: historyItemText(item) }),
+                el('div', { className: 'recent-item-meta', textContent: `${formatHistoryDate(item.created_at)}${app}` })
+            );
+            const copy = el('button', { className: 'icon-btn', type: 'button', title: 'Copy' });
+            copy.setAttribute('aria-label', 'Copy this transcript');
+            copy.innerHTML = '<svg><use href="#i-copy"/></svg>';
+            copy.addEventListener('click', async () => {
+                showToast(await copyText(historyItemText(item)) ? 'Copied' : 'Could not copy');
+            });
+            row.append(body, copy);
+            list.append(row);
+        });
+    }
+
+    function showTip(index) {
+        const text = document.getElementById('tip-text');
+        if (!text) return;
+        tipIndex = (index + TIPS.length) % TIPS.length;
+        text.textContent = TIPS[tipIndex];
+    }
+
+    function bindHome() {
+        const start = new Date(new Date().getFullYear(), 0, 0);
+        showTip(Math.floor((Date.now() - start) / 86400000));
+        const next = document.getElementById('tip-next');
+        if (next) next.addEventListener('click', () => showTip(tipIndex + 1));
+
+        if (homeAiToggle) {
+            homeAiToggle.addEventListener('change', async () => {
+                const value = homeAiToggle.checked;
+                if (await quickSave({ main_dictation_ai: value }, value ? 'AI Polish is on' : 'AI Polish is off')) {
+                    if (mainDictationAiToggle) mainDictationAiToggle.checked = value;
+                } else {
+                    homeAiToggle.checked = !value;
+                }
+            });
+        }
+        if (homeEngineSelect) {
+            homeEngineSelect.addEventListener('change', async () => {
+                const value = homeEngineSelect.value;
+                if (await quickSave({ transcription_engine: value }, value === 'local' ? 'Using Local Whisper' : 'Using Cloud Whisper')) {
+                    if (transcriptionEngineSelect) transcriptionEngineSelect.value = value;
+                    renderHomeHints();
+                } else if (lastConfig) {
+                    homeEngineSelect.value = lastConfig.transcription_engine;
+                }
+            });
+        }
+        if (homeTriggerSelect) {
+            homeTriggerSelect.addEventListener('change', async () => {
+                const value = homeTriggerSelect.value;
+                if (await quickSave({ dictation_trigger_mode: value }, value === 'hold' ? 'Hold to talk' : 'Press to start, press again to stop')) {
+                    if (triggerModeSelect) triggerModeSelect.value = value;
+                } else if (lastConfig) {
+                    homeTriggerSelect.value = lastConfig.dictation_trigger_mode;
+                }
+            });
+        }
+
+        document.querySelectorAll('[data-theme-choice]').forEach(button => {
+            button.addEventListener('click', () => {
+                applyLook(button.dataset.themeChoice, null);
+                quickSave({ ui_theme: button.dataset.themeChoice });
+            });
+        });
+        document.querySelectorAll('[data-accent-choice]').forEach(button => {
+            button.addEventListener('click', () => {
+                applyLook(null, button.dataset.accentChoice);
+                quickSave({ ui_accent: button.dataset.accentChoice });
+            });
+        });
+        applyLook(null, null);
+
+        document.querySelectorAll('.share-copy').forEach(button => {
+            button.addEventListener('click', async () => {
+                const message = `I type with my voice in any app using VoiceFlow. It's free and private: ${WEBSITE_URL}`;
+                showToast(await copyText(message) ? 'Invite copied. Paste it in a chat or email!' : 'Could not copy');
+            });
+        });
+        ['check-updates-btn', 'about-check-updates'].forEach(id => {
+            const button = document.getElementById(id);
+            if (button) button.addEventListener('click', () => checkAppUpdates(true));
+        });
+
     }
 
     function formatHotkey(keys) {
@@ -461,12 +934,24 @@
                     apiKey.value = data.api_key;
                 }
                 apiKeyConfigured = Boolean(data.api_key_configured);
-                if (apiKeyConfigured && apiKey) apiKey.placeholder = 'Saved securely — enter a new key to replace it';
+                if (apiKey) apiKey.placeholder = apiKeyConfigured ? 'Key saved — enter a new key to replace it' : 'gsk_...';
+                if (clearApiKey) clearApiKey.hidden = !apiKeyConfigured;
+
                 if (data.run_at_startup !== undefined && startupToggle) {
                     startupToggle.checked = data.run_at_startup;
                 }
                 if (data.use_local_llm !== undefined && localLlmToggle) {
                     localLlmToggle.checked = data.use_local_llm;
+                }
+                if (localAiProvider && data.local_ai_provider) {
+                    localAiProvider.value = data.local_ai_provider;
+                    localAiUrl.value = data.local_ai_url || '';
+                    localAiModel.value = data.local_ai_model || '';
+                    localAiKey.value = '';
+                    localAiKey.placeholder = data.local_ai_api_key_configured
+                        ? 'Saved (enter a new key to replace it)'
+                        : 'Leave empty for Ollama and LM Studio';
+                    updateLocalAiUi();
                 }
                 if (data.transcription_engine !== undefined && transcriptionEngineSelect) {
                     transcriptionEngineSelect.value = data.transcription_engine;
@@ -509,7 +994,7 @@
                 }
                 if (data.context_prompt !== undefined && contextPrompt) {
                     contextPrompt.value = data.context_prompt;
-                    
+
                     if (resetContextPromptBtn) {
                         resetContextPromptBtn.onclick = function(e) {
                             e.preventDefault();
@@ -529,6 +1014,11 @@
                 if (onboardingModal && data.onboarding_complete === false) {
                     onboardingModal.hidden = false;
                 }
+                // A copy: the profile editor changes profilesData before it is saved.
+                lastConfig = Object.assign({}, data, { writing_profiles: (data.writing_profiles || []).slice() });
+                applyLook(data.ui_theme, data.ui_accent);
+                renderHomeHints();
+                renderChecklist();
             })
             .catch(() => {});
     }
@@ -609,7 +1099,7 @@
         }
 
         const configPayload = {
-                key1: k1, key2: k2, 
+                key1: k1, key2: k2,
                 context_key1: ck1,
                 context_key2: ck2,
                 run_at_startup: runAtStartup,
@@ -633,6 +1123,13 @@
         };
         if (key) configPayload.api_key = key;
 
+        if (localAiProvider) {
+            configPayload.local_ai_provider = localAiProvider.value;
+            configPayload.local_ai_url = localAiUrl.value.trim();
+            configPayload.local_ai_model = localAiModel.value.trim();
+            if (localAiKey.value.trim()) configPayload.local_ai_api_key = localAiKey.value.trim();
+        }
+
         apiFetch('/api/config', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -644,13 +1141,15 @@
                 if (key) {
                     apiKeyConfigured = true;
                     apiKey.value = '';
-                    apiKey.placeholder = 'Saved securely — enter a new key to replace it';
+                    apiKey.placeholder = 'Key saved — enter a new key to replace it';
                 }
+
                 updateHotkeyLabels([k1, k2]);
                 updateContextHotkeyLabels([ck1, ck2]);
                 // The server normalizes app names; show exactly what was saved.
                 loadHotkeyConfig();
-                showToast('Settings successfully applied!');
+                clearDirty();
+                showToast('Settings saved');
             } else {
                 showToast(data.error || 'Failed to update settings');
             }
@@ -677,26 +1176,59 @@
         }, 1000);
     }
 
+    const STATUS_TEXT = {
+        listening: ['listening', 'Listening...', 'Listening… let go when you are done'],
+        processing: ['processing', 'Processing...', 'Turning your voice into text…'],
+        ai_edit: ['ai_edit', 'AI Polish...', 'Polishing with AI…'],
+        loading_model: ['loading', 'Loading model...', 'Loading the speech model…']
+    };
+
     function updateStatusUI(status) {
-        statusDot.className = 'status-dot';
-        if (status === 'listening') {
-            statusDot.classList.add('listening');
-            statusText.textContent = 'Listening...';
-        } else if (status === 'processing') {
-            statusDot.classList.add('processing');
-            statusText.textContent = 'Processing...';
-        } else if (status === 'ai_edit') {
-            statusDot.classList.add('ai_edit');
-            statusText.textContent = 'AI Polish...';
-        } else if (status === 'loading_model') {
-            statusDot.classList.add('loading');
-            statusText.textContent = 'Loading AI model...';
-        } else {
-            statusText.textContent = 'Ready';
-        }
+        const [dotClass, label, headline] = STATUS_TEXT[status] || ['', 'Ready', ''];
+        statusDot.className = `status-dot${dotClass ? ' ' + dotClass : ''}`;
+        statusText.textContent = label;
+        document.body.dataset.status = STATUS_TEXT[status] ? status : 'idle';
+        if (homeGreeting) homeGreeting.textContent = headline || `${greeting()}! Ready when you are.`;
     }
 
     function bindEvents() {
+        async function saveOwnKey() {
+            const key = apiKey ? apiKey.value.trim() : '';
+            if (!key) {
+                showToast('Paste your Groq API key first');
+                if (apiKey) apiKey.focus();
+                return;
+            }
+            if (saveApiKey) saveApiKey.disabled = true;
+            try {
+                const response = await apiFetch('/api/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ api_key: key })
+                });
+                const data = await response.json();
+                if (!response.ok || !data.ok) throw new Error(data.error || 'Could not save key');
+                apiKeyConfigured = true;
+                apiKey.value = '';
+                apiKey.placeholder = 'Key saved — enter a new key to replace it';
+                if (clearApiKey) clearApiKey.hidden = false;
+                if (lastConfig) lastConfig.api_key_configured = true;
+                renderHomeHints();
+                renderChecklist();
+                showToast('Groq key saved for cloud speech and AI');
+            } catch (error) {
+                showToast(error.message || 'Could not save key');
+            } finally {
+                if (saveApiKey) saveApiKey.disabled = false;
+            }
+        }
+        if (saveApiKey) saveApiKey.addEventListener('click', saveOwnKey);
+        if (apiKey) apiKey.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                saveOwnKey();
+            }
+        });
         hotkeySave.addEventListener('click', saveHotkeyConfig);
 
         if (historyRefresh) historyRefresh.addEventListener('click', loadHistory);
@@ -718,14 +1250,25 @@
                     apiKeyConfigured = false;
                     apiKey.value = '';
                     apiKey.placeholder = 'gsk_...';
+                    clearApiKey.hidden = true;
+                    if (lastConfig) lastConfig.api_key_configured = false;
+                    renderHomeHints();
+                    renderChecklist();
                     showToast('Saved API key removed');
                 } catch (error) {
                     showToast(error.message || 'Could not remove key');
                 }
             });
         }
+
+        if (localLlmToggle) localLlmToggle.addEventListener('change', updateLocalAiUi);
+        if (localAiProvider) localAiProvider.addEventListener('change', updateLocalAiUi);
+        if (localAiFind) localAiFind.addEventListener('click', findLocalModels);
+        if (localAiTest) localAiTest.addEventListener('click', testLocalAi);
+
         let micStream = null;
         let micAnimId = null;
+        let micAudioContext = null;
 
         function setWizardStep(stepNumber) {
             document.querySelectorAll('.wizard-step').forEach(s => s.style.display = 'none');
@@ -753,9 +1296,9 @@
             try {
                 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
                     micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                    const source = audioCtx.createMediaStreamSource(micStream);
-                    const analyser = audioCtx.createAnalyser();
+                    micAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const source = micAudioContext.createMediaStreamSource(micStream);
+                    const analyser = micAudioContext.createAnalyser();
                     analyser.fftSize = 256;
                     source.connect(analyser);
 
@@ -781,12 +1324,13 @@
                     }
                     pollMic();
                 } else {
-                    if (label) label.textContent = 'Microphone ready for Windows dictation.';
-                    fill.style.width = '35%';
+                    if (label) label.textContent = 'This window cannot test the microphone. Continue to try dictation, or check your system microphone settings.';
+                    fill.style.width = '0%';
                 }
             } catch (e) {
-                if (label) label.textContent = 'Microphone ready for Windows dictation.';
-                fill.style.width = '35%';
+                stopMicTest();
+                if (label) label.textContent = 'Microphone test unavailable. Check microphone permission and your input device, then try dictation.';
+                fill.style.width = '0%';
             }
         }
 
@@ -799,10 +1343,22 @@
                 micStream.getTracks().forEach(t => t.stop());
                 micStream = null;
             }
+            if (micAudioContext) {
+                micAudioContext.close().catch(() => {});
+                micAudioContext = null;
+            }
             const fill = document.getElementById('mic-meter-fill');
             if (fill) fill.style.width = '0%';
             const icon = document.getElementById('mic-icon-wrapper');
             if (icon) icon.classList.remove('active');
+        }
+
+        const showTourButton = document.getElementById('show-tour-btn');
+        if (showTourButton && onboardingModal) {
+            showTourButton.addEventListener('click', () => {
+                onboardingModal.hidden = false;
+                setWizardStep(1);
+            });
         }
 
         const next1 = document.getElementById('wizard-next-1');
@@ -980,7 +1536,7 @@
                 }
             });
         }
-        
+
         if (historyList) {
             historyList.addEventListener('input', event => {
                 if (event.target.classList.contains('history-edit')) editingDraft = event.target.value;
@@ -998,6 +1554,7 @@
                     instructions: ''
                 });
                 renderProfiles();
+                markDirty('settings-ai');
                 loadOpenApps();
                 const names = profilesContainer.querySelectorAll('.preset-title-input');
                 if (names.length) names[names.length - 1].select();
@@ -1022,6 +1579,7 @@
                 if (event.target.closest('.profile-remove')) {
                     profilesData.splice(Number(card.dataset.idx), 1);
                     renderProfiles();
+                    markDirty('settings-ai');
                     return;
                 }
 
@@ -1029,6 +1587,7 @@
                 if (chipRemove) {
                     profile.apps = profile.apps.filter(app => app !== chipRemove.dataset.app);
                     renderProfiles();
+                    markDirty('settings-ai');
                     return;
                 }
 
@@ -1047,6 +1606,7 @@
                     }
                     profile.apps.push(app);
                     renderProfiles();
+                    markDirty('settings-ai');
                 }
             });
         }
@@ -1181,6 +1741,81 @@
         }
     }
 
+    // ----------------------------------------------------------------- Local AI
+
+    function updateLocalAiUi() {
+        if (!localAiBlock) return;
+        localAiBlock.hidden = !(localLlmToggle && localLlmToggle.checked);
+        localAiUrl.placeholder = LOCAL_AI_DEFAULT_URLS[localAiProvider.value] || '';
+        localAiModel.placeholder = localAiProvider.value === 'ollama' ? 'llama3' : 'the model loaded in your AI program';
+    }
+
+    function localAiPayload() {
+        const payload = { provider: localAiProvider.value, url: localAiUrl.value.trim(), model: localAiModel.value.trim() };
+        if (localAiKey.value.trim()) payload.api_key = localAiKey.value.trim();
+        return payload;
+    }
+
+    function setLocalAiStatus(text, tone) {
+        localAiStatus.textContent = text;
+        localAiStatus.className = `setting-help ${tone || ''}`;
+    }
+
+    async function postLocalAi(path) {
+        const response = await apiFetch(path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(localAiPayload())
+        });
+        return response.json();
+    }
+
+    async function findLocalModels() {
+        setLocalAiStatus('Looking for models…');
+        try {
+            const data = await postLocalAi('/api/local_ai/models');
+            if (!data.ok) return setLocalAiStatus(data.error || 'Could not reach the local AI program', 'error');
+            localAiModels.innerHTML = '';
+            data.models.forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                localAiModels.appendChild(option);
+            });
+            if (!data.models.length) return setLocalAiStatus('Connected, but no models are installed yet. Download one in your AI program.', 'error');
+            if (!localAiModel.value.trim() || !data.models.includes(localAiModel.value.trim())) {
+                localAiModel.value = data.models[0];
+                markDirty('settings-ai');
+            }
+            setLocalAiStatus(`Found ${data.models.length} model${data.models.length === 1 ? '' : 's'}: ${data.models.slice(0, 6).join(', ')}${data.models.length > 6 ? '…' : ''}. Pick one, then press Apply Settings.`, 'ok');
+        } catch (error) {
+            setLocalAiStatus('Could not reach the local AI program', 'error');
+        }
+    }
+
+    async function testLocalAi() {
+        setLocalAiStatus('Testing… (the first answer can take a while while the model loads)');
+        try {
+            const data = await postLocalAi('/api/local_ai/test');
+            if (!data.ok) return setLocalAiStatus(data.error || 'The test failed', 'error');
+            setLocalAiStatus(`It works! The model answered in ${data.seconds} s. Press Apply Settings to save.`, 'ok');
+        } catch (error) {
+            setLocalAiStatus('The test failed', 'error');
+        }
+    }
+
+    // ------------------------------------------------------------- updates
+
+    function showUpdateBanner(version, url) {
+        const banner = document.getElementById('update-banner');
+        const versionSpan = document.getElementById('update-version');
+        const link = document.getElementById('update-link');
+        if (banner && versionSpan && link) {
+            versionSpan.textContent = version;
+            link.href = url || 'https://github.com/HafizMuhammadShah42895/VoiceFlow/releases';
+            banner.style.display = 'block';
+        }
+    }
+
     function checkAppUpdates(manual = false) {
         if (manual) showToast('Checking for updates…');
         apiFetch('/api/check_update')
@@ -1192,14 +1827,7 @@
                     showToast(`VoiceFlow ${data.current_version} is up to date`);
                 }
                 if (data && data.ok && data.update_available) {
-                    const banner = document.getElementById('update-banner');
-                    const versionSpan = document.getElementById('update-version');
-                    const link = document.getElementById('update-link');
-                    if (banner && versionSpan && link) {
-                        versionSpan.textContent = data.latest_version;
-                        link.href = data.release_url || 'https://github.com/HafizMuhammadShah42895/VoiceFlow/releases';
-                        banner.style.display = 'block';
-                    }
+                    showUpdateBanner(data.latest_version, data.release_url);
                 }
             })
             .catch(() => {

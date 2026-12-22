@@ -1,4 +1,4 @@
-"""Speech-to-text transcription service supporting local Faster-Whisper and Groq Whisper."""
+"""Speech-to-text: local Faster-Whisper or Groq Whisper with the user's own key."""
 
 import os
 import tempfile
@@ -25,13 +25,29 @@ def _build_prompt(custom_vocabulary: str) -> str:
 
 
 class TranscriptionService:
-    """Provides speech-to-text transcription via local Faster-Whisper or Groq cloud."""
+    """Provides speech-to-text transcription via local Faster-Whisper or a cloud service."""
 
-    def __init__(self, on_status: Optional[Callable[[str], None]] = None):
+    def __init__(
+        self,
+        on_status: Optional[Callable[[str], None]] = None,
+        on_error: Optional[Callable[[str], None]] = None,
+    ):
         self.on_status = on_status
+        self.on_error = on_error
         self.whisper_model = None
         self._model_lock = threading.Lock()
         self._last_load_failure = 0.0
+        self._local = threading.local()
+
+    @property
+    def last_error(self) -> str:
+        """Why the last cloud transcription on this thread failed ("" if it did not)."""
+        return getattr(self._local, "error", "")
+
+    def _fail(self, message: str, short: str) -> None:
+        self._local.error = message
+        if self.on_error:
+            self.on_error(short)
 
     def get_whisper_model(self):
         with self._model_lock:
@@ -55,8 +71,16 @@ class TranscriptionService:
             return self.whisper_model
 
     def _transcribe_groq(self, filepath: str, api_key: str, language: str, custom_vocabulary: str) -> Optional[str]:
+        """Cloud transcription directly through Groq with the user's own key."""
+        self._local.error = ""
         if not api_key:
-            log("API key missing. Cannot use Groq for transcription.")
+            log("API key missing. Cannot use cloud transcription.")
+            self._fail(
+                "The Cloud speech engine needs your own Groq API key. "
+                "Add a Groq key in Settings > Dictation, "
+                "or choose Local Whisper.",
+                "No cloud key: add one in Settings",
+            )
             return None
         try:
             from groq import Groq
@@ -73,11 +97,23 @@ class TranscriptionService:
                 kwargs["language"] = language
 
             log("Transcribing with Groq Whisper...")
-            transcription = Groq(api_key=api_key).audio.transcriptions.create(**kwargs)
+            with Groq(api_key=api_key) as client:
+                transcription = client.audio.transcriptions.create(**kwargs)
             log("Transcription received from Groq")
             return transcription.strip()
-        except Exception as e:
-            log(f"Groq transcription error: {e}")
+        except Exception as error:
+            status = getattr(error, "status_code", None)
+            if status in (401, 403):
+                message = "Groq rejected the API key. Check it in Settings, or choose Local Whisper."
+                short = "Groq API key rejected"
+            elif status == 429:
+                message = "Your Groq usage limit was reached. Try again later, or choose Local Whisper."
+                short = "Groq usage limit reached"
+            else:
+                message = "Groq could not transcribe this recording. Check your connection and API key, or choose Local Whisper."
+                short = "Groq transcription failed"
+            log(short)
+            self._fail(message, short)
             return None
 
     def _transcribe_local(self, audio, language: str, custom_vocabulary: str, vad_filter: bool) -> Optional[str]:
@@ -110,6 +146,7 @@ class TranscriptionService:
         language: str = "auto",
         custom_vocabulary: str = "",
     ) -> Optional[str]:
+        self._local.error = ""
         if not raw_bytes:
             return None
 
@@ -142,6 +179,7 @@ class TranscriptionService:
         language: str = "auto",
         custom_vocabulary: str = "",
     ) -> Optional[str]:
+        self._local.error = ""
         if not filepath or not os.path.exists(filepath):
             return None
 

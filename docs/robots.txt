@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hafizmuhammadshah42895.github.io/VoiceFlow/sitemap.xml

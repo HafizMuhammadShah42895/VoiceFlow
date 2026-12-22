@@ -1,10 +1,9 @@
 """LLM integration for text polishing, writing styles, and contextual rewrite."""
 
-import json
 import re
-import urllib.request
 from typing import Callable, Optional
 
+from voiceflow_core import local_ai
 from voiceflow_core.safe_logging import log
 
 DEFAULT_PROMPT = (
@@ -82,13 +81,16 @@ def looks_like_an_answer(original: str, output: str) -> bool:
     return produced > 2 * said + 25
 
 
+NO_AI_ENGINE = "Add your Groq API key in Settings or enable Local AI"
 GROQ_CHAT_MODEL = "openai/gpt-oss-20b"
-OLLAMA_CHAT_URL = "http://localhost:11434/api/chat"
-OLLAMA_CHAT_MODEL = "llama3"
 
 
 class LLMService:
-    """Manages AI Polish, Smart Replies, and Custom Presets via Groq or Ollama."""
+    """AI Polish, Voice Edit, Grammar fix and Smart Reply.
+
+    Every feature runs either on a local AI program (Ollama, LM Studio, ...)
+    or directly through Groq using the user's own API key.
+    """
 
     @staticmethod
     def _chat(
@@ -98,60 +100,59 @@ class LLMService:
         use_local_llm: bool,
         temperature: float,
         on_error: Optional[Callable[[str], None]] = None,
+        local_ai_config: Optional[local_ai.LocalAIConfig] = None,
     ) -> Optional[str]:
-        """Send one chat completion to Ollama or Groq. Returns None on failure."""
+        """Send one chat request to local AI or Groq. Returns None on failure."""
         if use_local_llm:
-            log("Sending to Local Ollama LLM...")
+            config = local_ai_config or local_ai.LocalAIConfig()
+            log(f"Sending to local AI ({config.provider})...")
             try:
-                payload = {
-                    "model": OLLAMA_CHAT_MODEL,
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": user_text},
-                    ],
-                    "stream": False,
-                    "options": {"temperature": temperature},
-                }
-                req = urllib.request.Request(
-                    OLLAMA_CHAT_URL,
-                    data=json.dumps(payload).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
-                )
-                with urllib.request.urlopen(req, timeout=120) as response:
-                    res_data = json.loads(response.read().decode("utf-8"))
+                result = local_ai.chat(config, system_prompt, user_text, temperature)
                 log("Local AI response received.")
-                return res_data.get("message", {}).get("content", "").strip()
-            except Exception as e:
-                log(f"Local Ollama API Error: {e}")
+                return result
+            except local_ai.LocalAIError as e:
+                log(f"Local AI error: {e.short}")
                 if on_error:
-                    on_error("Ollama is offline")
+                    on_error(e.short)
                 return None
 
         if not api_key:
-            log("API key missing. Skipping AI request.")
+            log("No AI engine: add a Groq key or enable Local AI.")
             if on_error:
-                on_error("Groq API key missing")
+                on_error(NO_AI_ENGINE)
             return None
 
         try:
             from groq import Groq
 
-            client = Groq(api_key=api_key)
-            log("Sending to Groq LLM...")
-            response = client.chat.completions.create(
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_text},
-                ],
-                model=GROQ_CHAT_MODEL,
-                temperature=temperature,
-            )
-            log("Groq response received.")
-            return (response.choices[0].message.content or "").strip()
-        except Exception as e:
-            log(f"Groq API Error: {e}")
+            log("Sending to Groq AI...")
+            with Groq(api_key=api_key) as client:
+                response = client.chat.completions.create(
+                    model=GROQ_CHAT_MODEL,
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_text},
+                    ],
+                    temperature=temperature,
+                )
+            result = (response.choices[0].message.content or "").strip()
+            if not result:
+                raise ValueError("Empty AI response")
+            log("Groq AI response received.")
+            return result
+        except Exception as error:
+            # SDK errors can contain submitted text or credentials: expose only
+            # a safe, actionable summary, never the raw provider response.
+            status = getattr(error, "status_code", None)
+            if status in (401, 403):
+                message = "Groq rejected the API key; check it in Settings"
+            elif status == 429:
+                message = "Groq usage limit reached; try later or use Local AI"
+            else:
+                message = "Groq AI failed; check your connection and API key, or use Local AI"
+            log(message)
             if on_error:
-                on_error("Groq API error")
+                on_error(message)
             return None
 
     @staticmethod
@@ -161,8 +162,9 @@ class LLMService:
         api_key: str = "",
         use_local_llm: bool = False,
         on_error: Optional[Callable[[str], None]] = None,
+        local_ai_config: Optional[local_ai.LocalAIConfig] = None,
     ) -> Optional[str]:
-        result = LLMService._chat(prompt, text, api_key, use_local_llm, 0.0, on_error)
+        result = LLMService._chat(prompt, text, api_key, use_local_llm, 0.0, on_error, local_ai_config)
         return clean_model_output(result) if result else result
 
     @staticmethod
@@ -177,6 +179,7 @@ class LLMService:
         app_instruction: str = "",
         use_local_llm: bool = False,
         on_error: Optional[Callable[[str], None]] = None,
+        local_ai_config: Optional[local_ai.LocalAIConfig] = None,
     ) -> str:
         """Polish dictated text. Falls back to the unpolished text on any failure."""
         if not is_context_recording and not main_dictation_ai:
@@ -193,7 +196,9 @@ class LLMService:
             system_prompt = f"{POLISH_RULES}\nCleanup instructions: {DEFAULT_DICTATION_PROMPT}\nWriting style: {style}{app_rules}"
             user_prompt = dictation
 
-        edited_text = LLMService._chat(system_prompt, user_prompt, api_key, use_local_llm, 0.3, on_error)
+        edited_text = LLMService._chat(
+            system_prompt, user_prompt, api_key, use_local_llm, 0.3, on_error, local_ai_config
+        )
         edited_text = clean_model_output(edited_text or "", text)
         if not edited_text:
             return text

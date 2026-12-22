@@ -1,5 +1,7 @@
 """Safe clipboard manipulation and text typing simulation."""
 
+import os
+import shutil
 import sys
 import threading
 import time
@@ -24,26 +26,61 @@ def set_clipboard_host(host: Optional[Callable[[Callable[[Any], Any]], Any]]) ->
     _clipboard_host = host
 
 
+def _linux_clipboard_backend() -> Optional[str]:
+    """Pick a pyperclip backend that works while another app is focused, or None for Tk.
+
+    pyperclip's own Linux fallbacks (GTK through gi, Qt) fail silently on Wayland
+    when VoiceFlow is not the focused window: the copy is ignored without an error,
+    so the previous clipboard was pasted instead of the transcript.
+    """
+    has_wl_clipboard = linux_input.is_wayland() and bool(shutil.which("wl-copy") and shutil.which("wl-paste"))
+    # GNOME has no data-control protocol, so wl-copy has to take focus for a moment
+    # and the paste can land in the wrong window. Xwayland's clipboard is bridged
+    # to Wayland apps without that, so prefer it there.
+    if has_wl_clipboard and not linux_input.is_gnome():
+        return "wl-clipboard"
+    if os.environ.get("DISPLAY"):
+        for tool in ("xclip", "xsel"):
+            if shutil.which(tool):
+                return tool
+        return None
+    return "wl-clipboard" if has_wl_clipboard else None
+
+
+def _pyperclip():
+    """Return pyperclip set to a backend that works from background threads, or None."""
+    import pyperclip
+
+    if sys.platform.startswith("linux"):
+        backend = _linux_clipboard_backend()
+        if backend is None:
+            return None
+        pyperclip.set_clipboard(backend)
+    return pyperclip
+
+
 def safe_clipboard_get() -> str:
     """Retrieve clipboard text reliably across Windows, macOS, and Linux."""
     try:
-        import pyperclip
-        return pyperclip.paste()
+        clip = _pyperclip()
+        if clip is not None:
+            return clip.paste()
     except Exception:
-        if _clipboard_host is not None:
-            try:
-                return _clipboard_host(lambda root: root.clipboard_get()) or ""
-            except Exception:
-                return ""
+        pass
+    if _clipboard_host is not None:
         try:
-            import tkinter as tk
-            root = tk.Tk()
-            root.withdraw()
-            result = root.clipboard_get()
-            root.destroy()
-            return result
+            return _clipboard_host(lambda root: root.clipboard_get()) or ""
         except Exception:
             return ""
+    try:
+        import tkinter as tk
+        root = tk.Tk()
+        root.withdraw()
+        result = root.clipboard_get()
+        root.destroy()
+        return result
+    except Exception:
+        return ""
 
 
 def safe_clipboard_set(text: str) -> bool:
@@ -51,32 +88,38 @@ def safe_clipboard_set(text: str) -> bool:
     if not isinstance(text, str):
         return False
     try:
-        import pyperclip
-        pyperclip.copy(text)
-        return True
+        clip = _pyperclip()
+        if clip is not None:
+            clip.copy(text)
+            return True
     except Exception:
-        if _clipboard_host is not None:
-            try:
-                def _set(root):
-                    root.clipboard_clear()
-                    root.clipboard_append(text)
-                    root.update_idletasks()
-
-                _clipboard_host(_set)
-                return True
-            except Exception:
-                return False
+        pass
+    if _clipboard_host is not None:
         try:
-            import tkinter as tk
-            root = tk.Tk()
-            root.withdraw()
-            root.clipboard_clear()
-            root.clipboard_append(text)
-            root.update()
-            root.destroy()
+            def _set(root):
+                if sys.platform.startswith("linux"):
+                    # Tk does not re-announce a clipboard it already owns, so Wayland
+                    # apps kept pasting the previous text. Give up ownership first.
+                    root.tk.call("selection", "clear", "-selection", "CLIPBOARD")
+                root.clipboard_clear()
+                root.clipboard_append(text)
+                root.update_idletasks()
+
+            _clipboard_host(_set)
             return True
         except Exception:
             return False
+    try:
+        import tkinter as tk
+        root = tk.Tk()
+        root.withdraw()
+        root.clipboard_clear()
+        root.clipboard_append(text)
+        root.update()
+        root.destroy()
+        return True
+    except Exception:
+        return False
 
 
 def clipboard_sequence_number() -> Optional[int]:

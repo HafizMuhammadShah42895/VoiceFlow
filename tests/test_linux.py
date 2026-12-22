@@ -1,5 +1,6 @@
 """Linux / Wayland behaviour. Most tests simulate Linux so they also run on Windows."""
 
+import contextlib
 import os
 import sys
 import unittest
@@ -26,7 +27,7 @@ class LinuxAppDetectionTests(unittest.TestCase):
             self.assertFalse(AppContext(process_name="kitty", category="terminal").allows_selection_capture)
             self.assertTrue(AppContext(process_name="gedit").allows_selection_capture)
         with mock.patch.object(app_context.sys, "platform", "darwin"):
-            self.assertTrue(AppContext().allows_selection_capture)
+            self.assertFalse(AppContext().allows_selection_capture)
 
     def test_hyprland_active_window(self):
         env = {"HYPRLAND_INSTANCE_SIGNATURE": "abc", "XDG_SESSION_TYPE": "wayland"}
@@ -62,9 +63,10 @@ class LinuxAppDetectionTests(unittest.TestCase):
 
 
 class LinuxPlatformIssueTests(unittest.TestCase):
-    def issues(self, keyboards=True, uinput=True, compositor=False, tools=True):
+    def issues(self, keyboards=True, uinput=True, compositor=False, tools=True, gnome=True):
         with mock.patch.object(linux_input, "is_linux", return_value=True), \
                 mock.patch.object(linux_input, "is_wayland", return_value=True), \
+                mock.patch.object(linux_input, "is_gnome", return_value=gnome), \
                 mock.patch.object(linux_input, "evdev", object()), \
                 mock.patch.object(linux_input, "keyboards_readable", return_value=keyboards), \
                 mock.patch.object(linux_input, "uinput_writable", return_value=uinput), \
@@ -86,10 +88,47 @@ class LinuxPlatformIssueTests(unittest.TestCase):
     def test_gnome_wayland_notes_limited_app_detection_and_clipboard_tool(self):
         issues = self.issues(tools=False)
         self.assertEqual(set(issues), {"wayland_app_detection", "clipboard_tool"})
+        # wl-copy would have to steal focus on GNOME, so suggest the X11 tool there.
+        self.assertEqual(issues["clipboard_tool"]["commands"], ["sudo apt install xclip"])
+        other = self.issues(tools=False, gnome=False)
+        self.assertEqual(other["clipboard_tool"]["commands"], ["sudo apt install wl-clipboard"])
 
     def test_no_issues_reported_off_linux(self):
         with mock.patch.object(linux_input, "is_linux", return_value=False):
             self.assertEqual(linux_input.detect_platform_issues(), [])
+
+
+class FakeTkRoot:
+    """Stands in for the overlay's long-lived Tk window."""
+
+    def __init__(self, store: dict):
+        self.store = store
+        self.tk = mock.Mock()
+
+    def clipboard_clear(self):
+        self.store.clear()
+
+    def clipboard_append(self, text):
+        self.store["text"] = text
+
+    def update_idletasks(self):
+        pass
+
+    def clipboard_get(self):
+        return self.store["text"]
+
+
+@contextlib.contextmanager
+def linux_desktop(gnome, tools, display=True):
+    """Simulate a Wayland desktop with the given clipboard tools installed."""
+    with mock.patch.object(clipboard.sys, "platform", "linux"), \
+            mock.patch.object(linux_input, "is_wayland", return_value=True), \
+            mock.patch.object(linux_input, "is_gnome", return_value=gnome), \
+            mock.patch("shutil.which", side_effect=lambda name: f"/usr/bin/{name}" if name in tools else None), \
+            mock.patch.dict(os.environ, {"DISPLAY": ":0"}):
+        if not display:
+            del os.environ["DISPLAY"]
+        yield
 
 
 class LinuxClipboardTests(unittest.TestCase):
@@ -105,30 +144,50 @@ class LinuxClipboardTests(unittest.TestCase):
 
     def test_clipboard_falls_back_to_long_lived_window(self):
         store = {}
-
-        class FakeRoot:
-            def clipboard_clear(self):
-                store.clear()
-
-            def clipboard_append(self, text):
-                store["text"] = text
-
-            def update_idletasks(self):
-                pass
-
-            def clipboard_get(self):
-                return store["text"]
-
         broken = mock.MagicMock()
         broken.copy.side_effect = RuntimeError("no xclip")
         broken.paste.side_effect = RuntimeError("no xclip")
-        clipboard.set_clipboard_host(lambda func: func(FakeRoot()))
+        clipboard.set_clipboard_host(lambda func: func(FakeTkRoot(store)))
         try:
             with mock.patch.dict(sys.modules, {"pyperclip": broken}):
                 self.assertTrue(clipboard.safe_clipboard_set("dictated text"))
                 self.assertEqual(clipboard.safe_clipboard_get(), "dictated text")
         finally:
             clipboard.set_clipboard_host(None)
+
+    def test_gnome_wayland_does_not_trust_pyperclip_gtk_backend(self):
+        # pyperclip's GTK/Qt copy returns normally on Wayland, but GNOME ignores it while
+        # another app is focused, so the old clipboard was pasted instead of the transcript.
+        root = FakeTkRoot({})
+        silently_ignored = mock.MagicMock()
+        clipboard.set_clipboard_host(lambda func: func(root))
+        try:
+            with mock.patch.dict(sys.modules, {"pyperclip": silently_ignored}), \
+                    linux_desktop(gnome=True, tools=()):
+                self.assertTrue(clipboard.safe_clipboard_set("dictated text"))
+                self.assertEqual(clipboard.safe_clipboard_get(), "dictated text")
+            silently_ignored.copy.assert_not_called()
+            silently_ignored.paste.assert_not_called()
+            # Ownership is given up first so Wayland apps see the new text, not the last one.
+            root.tk.call.assert_called_once_with("selection", "clear", "-selection", "CLIPBOARD")
+        finally:
+            clipboard.set_clipboard_host(None)
+
+    def test_clipboard_backend_works_while_another_app_is_focused(self):
+        wl = {"wl-copy", "wl-paste"}
+        cases = [
+            # gnome, tools on PATH, X display, expected pyperclip backend (None = Tk window)
+            (True, wl | {"xclip"}, True, "xclip"),
+            (True, wl, True, None),
+            (True, wl, False, "wl-clipboard"),
+            (False, wl | {"xclip"}, True, "wl-clipboard"),
+            (False, {"xsel"}, True, "xsel"),
+            (False, set(), False, None),
+        ]
+        for gnome, tools, display, expected in cases:
+            with self.subTest(gnome=gnome, tools=sorted(tools), display=display), \
+                    linux_desktop(gnome, tools, display):
+                self.assertEqual(clipboard._linux_clipboard_backend(), expected)
 
 
 class CredentialStoreAvailabilityTests(unittest.TestCase):

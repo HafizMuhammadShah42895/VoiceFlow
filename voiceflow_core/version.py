@@ -1,6 +1,6 @@
 import re
 
-APP_VERSION = "3.2.1"
+APP_VERSION = "3.3.0"
 
 
 def parse_version(value: str) -> tuple[int, ...]:

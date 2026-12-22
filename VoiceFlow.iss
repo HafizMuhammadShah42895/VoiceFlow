@@ -1,7 +1,7 @@
 [Setup]
 AppName=VoiceFlow
 ; Keep in sync with voiceflow_core/version.py (CI fails if they differ).
-AppVersion=3.2.1
+AppVersion=3.3.0
 AppPublisher=Waliq
 DefaultDirName={autopf}\VoiceFlow
 DefaultGroupName=VoiceFlow
@@ -12,6 +12,11 @@ SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile=app.ico
+; Signed builds: scripts\sign_release.ps1 runs "ISCC /DSIGN /Scertum=..." (see that script).
+#ifdef SIGN
+SignTool=certum
+SignedUninstaller=yes
+#endif
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

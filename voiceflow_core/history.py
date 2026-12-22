@@ -309,6 +309,69 @@ class DictationHistory:
             "sessions": len(rows),
         }
 
+    def insights(self, days: int = 7, now: Optional[datetime] = None) -> dict[str, Any]:
+        """Words per day (local time), the dictation streak and the most-used apps.
+
+        Everything is computed from the history on this computer; nothing is sent anywhere.
+        """
+        now = (now or datetime.now(timezone.utc)).astimezone()
+        with self._connection() as connection:
+            rows = connection.execute(
+                "SELECT created_at, final_text, raw_text, metadata_json FROM dictations WHERE status = ?",
+                (DictationStatus.COMPLETED.value,),
+            ).fetchall()
+
+        words_per_day: dict = {}
+        dictations_per_day: dict = {}
+        apps: dict[str, int] = {}
+        for row in rows:
+            try:
+                day = datetime.fromisoformat(row["created_at"]).astimezone(now.tzinfo).date()
+            except (TypeError, ValueError):
+                continue
+            words = len((row["final_text"] or row["raw_text"] or "").split())
+            words_per_day[day] = words_per_day.get(day, 0) + words
+            dictations_per_day[day] = dictations_per_day.get(day, 0) + 1
+            try:
+                metadata = json.loads(row["metadata_json"] or "{}")
+            except ValueError:
+                metadata = {}
+            app = metadata.get("process_name") if isinstance(metadata, dict) else None
+            if isinstance(app, str) and app.strip():
+                apps[app.strip()] = apps.get(app.strip(), 0) + 1
+
+        today = now.date()
+        series = []
+        for offset in range(max(1, days) - 1, -1, -1):
+            day = today - timedelta(days=offset)
+            series.append({"date": day.isoformat(), "words": words_per_day.get(day, 0),
+                           "dictations": dictations_per_day.get(day, 0)})
+
+        # The streak stays alive until the end of today, so start from yesterday if today is still empty.
+        streak = 0
+        day = today if dictations_per_day.get(today) else today - timedelta(days=1)
+        while dictations_per_day.get(day):
+            streak += 1
+            day -= timedelta(days=1)
+
+        best_streak = run = 0
+        previous = None
+        for day in sorted(dictations_per_day):
+            run = run + 1 if previous is not None and day - previous == timedelta(days=1) else 1
+            best_streak = max(best_streak, run)
+            previous = day
+
+        top_apps = sorted(apps.items(), key=lambda item: (-item[1], item[0]))[:3]
+        return {
+            "days": series,
+            "today_words": words_per_day.get(today, 0),
+            "period_words": sum(entry["words"] for entry in series),
+            "streak": streak,
+            "best_streak": best_streak,
+            "active_days": len(dictations_per_day),
+            "top_apps": [{"name": name, "dictations": count} for name, count in top_apps],
+        }
+
     def recover_interrupted(self) -> int:
         """Mark jobs left mid-pipeline by a crash as recoverable failures."""
         nonterminal = tuple(

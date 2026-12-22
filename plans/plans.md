@@ -1,3 +1,7 @@
+> Historical planning notes: paid subscriptions and hosted-account launch work below are deferred.
+> The current app is fully free with personal Groq keys or local engines.
+> Follow [the README](../README.md) and [free-release validation](../doc/YOUR_STEPS.md) for the current state.
+
 # VoiceFlow — Engineering Roadmap & Multi-Agent Progress Tracker
 
 > **Context:** This document serves as the single source of truth for ongoing development across different AI coding agents (**Antigravity** and **Codex**).  
@@ -22,10 +26,10 @@ _Last reviewed against the code: 2026-10-01 (branch `fix/review-findings`)._
 [PARTLY DONE] — 1 phase
   🟡 PARTLY  Step 4: Phase 5 — Voice Edit
              Done: voice edit on selected text, undo (tray menu), skipped in terminals/code editors/Excel
-             Left: password-field protection
+             Password fields: done in 3.3.0 for standard Windows password boxes (browsers can't be detected)
 
 [LEFT — NOT STARTED] — 4 phases
-  ⏳ TODO  Step 7: Phase 9 — Accounts, Cloud AI Proxy & Payments (Auth, Stripe, Quota & Zero-Retention Proxy)
+  🟡 BUILT Step 7: Phase 9 — Accounts, Cloud AI Proxy & Payments (code done in 3.3.0 + voiceflow-cloud; launch steps left: doc/YOUR_STEPS.md)
   ⏳ TODO  Step 8: Phase 10 — Cross-Device Synchronization (Offline-First Sync for Vocabulary, Snippets & Profiles)
   ⏳ TODO  Step 9: Phase 11 — Team Features (Workspaces, Shared Dictionaries, Centralized Billing & Roles)
   ⏳ TODO  Step 10: Phase 12 — Mobile Apps (Native iOS Keyboard Extension & Android Input Method Editor)
@@ -178,8 +182,11 @@ _Last reviewed against the code: 2026-10-01 (branch `fix/review-findings`)._
 
 ---
 
-### 📌 Step 7: Phase 9 — Accounts, Cloud AI Proxy & Payments — ⏳ LEFT (not started)
-**Status:** Not started.
+### 📌 Step 7: Phase 9 — Accounts, Cloud AI Proxy & Payments — 🟡 BUILT, NOT LAUNCHED
+**Status:** Code done (18 Oct 2026). The server is the private `voiceflow-cloud` project (Flask, PostgreSQL,
+Lemon Squeezy instead of Stripe, emailed login links instead of passwords, keys instead of accounts in the app).
+The app side is in 3.3.0 (`voiceflow_core/cloud.py`, the VoiceFlow Pro card). What is left needs the owner's
+accounts: see `doc/YOUR_STEPS.md`. The original design notes below are kept for reference.
 
 **Goal in Simple Terms:** Eliminate the requirement for users to get their own Groq API keys. Users sign up with an email, subscribe (e.g., $10/mo via Stripe), and VoiceFlow’s secure cloud backend handles cloud transcription and AI Polish automatically.
 

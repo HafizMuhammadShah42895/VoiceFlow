@@ -56,6 +56,7 @@ from voiceflow_core import (
     suggest_replacements,
     type_or_paste,
 )
+from voiceflow_core import local_ai
 
 CONFIG_FILE = os.environ.get("VOICEFLOW_CONFIG_FILE", os.path.expanduser("~/.voiceflow_config.json"))
 # Lifetime usage counters. Kept separate from history so that deleting or
@@ -70,6 +71,10 @@ CHOICE_SETTINGS = {
     "dictation_trigger_mode": {"hold", "toggle"},
     "transcription_engine": {"local", "groq"},
     "writing_style": set(WRITING_STYLE_PROMPTS),
+    "local_ai_provider": set(local_ai.PROVIDERS),
+    # Look of the dashboard window only.
+    "ui_theme": {"dark", "light", "system"},
+    "ui_accent": {"violet", "blue", "teal", "pink", "amber"},
 }
 
 
@@ -150,6 +155,23 @@ def _as_number(value: Any, name: str, minimum: float) -> float:
     return max(minimum, number)
 
 
+def _groq_key(value: Any) -> str:
+    key = _as_text(value, "API key", 512).strip()
+    if key.startswith(("vf_live_", "vf_test_")):
+        raise ValueError("Use your own Groq API key from console.groq.com, or enable Local AI.")
+    return key
+
+
+def _local_ai_url(value: Any) -> str:
+    url = _as_text(value, "Local AI address", 300).strip().rstrip("/")
+    if url and not local_ai.is_local_address(url):
+        raise ValueError(
+            "Local AI must run on this computer or your local network (for example http://localhost:11434). "
+            "For cloud AI, add your Groq API key in Settings."
+        )
+    return url
+
+
 def _hotkey_pair(key1: Any, key2: Any, name: str) -> frozenset:
     keys = []
     for key in (key1, key2):
@@ -203,6 +225,10 @@ class DictationAgent:
         self.main_dictation_ai = False
         self.run_at_startup = False
         self.use_local_llm = False
+        self.local_ai_provider = local_ai.DEFAULT_PROVIDER
+        self.local_ai_url = ""
+        self.local_ai_model = local_ai.DEFAULT_MODEL
+        self.local_ai_api_key = ""
         self.dictation_language = "auto"
         self.transcription_engine = "local"
         self.custom_vocabulary = ""
@@ -218,6 +244,8 @@ class DictationAgent:
         self.silence_timeout_seconds = 3.0
         self.silence_threshold = 0.01
         self.writing_profiles: list[dict] = []
+        self.ui_theme = "dark"
+        self.ui_accent = "violet"
         self._recording_lock = threading.RLock()
         self._config_lock = threading.RLock()
         self._analytics_lock = threading.Lock()
@@ -247,7 +275,9 @@ class DictationAgent:
         # Core service sub-modules
         self.overlay = FloatingOverlay()
         self.audio = AudioCapture(sample_rate=16000, chunk_size=1024)
-        self.transcriber = TranscriptionService(on_status=self.overlay.show_notification)
+        self.transcriber = TranscriptionService(
+            on_status=self.overlay.show_notification, on_error=self.overlay.show_error
+        )
         self._listener = None
         self._running = False
 
@@ -293,7 +323,13 @@ class DictationAgent:
         if "history_retention_days" in data:
             attempt("history_retention_days", lambda: int(_as_number(data["history_retention_days"], "History retention", 0)))
         if "api_key" in data:
-            attempt("api_key", lambda: _as_text(data["api_key"], "API key", 512).strip())
+            attempt("api_key", lambda: _groq_key(data["api_key"]))
+        if "local_ai_url" in data:
+            attempt("local_ai_url", lambda: _local_ai_url(data["local_ai_url"]))
+        if "local_ai_model" in data:
+            attempt("local_ai_model", lambda: _as_text(data["local_ai_model"], "Local AI model", 200).strip())
+        if "local_ai_api_key" in data:
+            attempt("local_ai_api_key", lambda: _as_text(data["local_ai_api_key"], "Local AI key", 300).strip())
 
         hotkey = parsed.get("hotkey", frozenset(self.hotkey))
         context_hotkey = parsed.get("context_hotkey", frozenset(self.context_hotkey))
@@ -383,6 +419,10 @@ class DictationAgent:
                 "main_dictation_ai": self.main_dictation_ai,
                 "run_at_startup": self.run_at_startup,
                 "use_local_llm": self.use_local_llm,
+                "local_ai_provider": self.local_ai_provider,
+                "local_ai_url": self.local_ai_url,
+                "local_ai_model": self.local_ai_model,
+                "local_ai_api_key": self.local_ai_api_key,
                 "transcription_engine": self.transcription_engine,
                 "custom_vocabulary": self.custom_vocabulary,
                 "writing_style": self.writing_style,
@@ -398,6 +438,8 @@ class DictationAgent:
                 "silence_timeout_seconds": self.silence_timeout_seconds,
                 "silence_threshold": self.silence_threshold,
                 "writing_profiles": self.writing_profiles,
+                "ui_theme": self.ui_theme,
+                "ui_accent": self.ui_accent,
             }
             if self.api_key and not self._api_key_in_keyring:
                 # Without a working OS credential store the key would otherwise be lost on restart.
@@ -421,6 +463,14 @@ class DictationAgent:
         if self.credential_store.available:
             return self.credential_store.delete_api_key()
         return False
+
+    def local_ai_config(self) -> local_ai.LocalAIConfig:
+        return local_ai.LocalAIConfig(
+            provider=self.local_ai_provider,
+            url=self.local_ai_url,
+            model=self.local_ai_model,
+            api_key=self.local_ai_api_key,
+        )
 
     # ----------------------------------------------------------------- lifecycle
 
@@ -540,6 +590,14 @@ class DictationAgent:
         with self._recording_lock:
             if self.is_recording or self.status != "idle":
                 return
+            # Always identify the target app: it decides whether probing for a
+            # selection is safe, and never record into a password box (the words
+            # would be saved in History and may be sent to the cloud).
+            app_context = get_foreground_app_context()
+            if app_context.in_password_field:
+                log("Dictation skipped: the cursor is in a password field.")
+                self.overlay.show_notification("Dictation is off in password fields")
+                return
             self._is_context_recording = context
             self.is_recording = True
             self._stop_requested = False
@@ -548,10 +606,8 @@ class DictationAgent:
             self.overlay.set_state("listening")
             _play_sound("start")
 
-            # Always identify the target app: it decides whether probing for a
-            # selection is safe. It only shapes the AI prompt when app-aware
-            # formatting is enabled.
-            self._active_app_context = get_foreground_app_context()
+            # The app only shapes the AI prompt when app-aware formatting is enabled.
+            self._active_app_context = app_context
             self._active_profile = profile_for_app(self.writing_profiles, self._active_app_context.process_name)
             metadata = {}
             if self.app_aware_formatting:
@@ -719,9 +775,13 @@ class DictationAgent:
                 voice_edit_selection = selection["text"]
 
                 if not raw_text or not raw_text.strip():
-                    log("No speech detected.")
+                    cloud_error = self.transcriber.last_error
+                    log("Cloud transcription failed." if cloud_error else "No speech detected.")
                     if history_id:
-                        self.history.fail(history_id, "No speech was detected.", code="no_speech")
+                        if cloud_error:
+                            self.history.fail(history_id, cloud_error, code="cloud_error")
+                        else:
+                            self.history.fail(history_id, "No speech was detected.", code="no_speech")
                     return
 
                 text = raw_text.strip()
@@ -781,6 +841,7 @@ class DictationAgent:
                         app_instruction=writing["instruction"],
                         use_local_llm=self.use_local_llm,
                         on_error=self.overlay.show_error,
+                        local_ai_config=self.local_ai_config(),
                     )
                 elif history_id:
                     self.history.transition(history_id, DictationStatus.PASTING, raw_text=text)
@@ -874,6 +935,7 @@ class DictationAgent:
             api_key=self.api_key,
             use_local_llm=self.use_local_llm,
             on_error=self.overlay.show_error,
+            local_ai_config=self.local_ai_config(),
         )
 
     def _remember_edit(self, original_text: str, edited_text: str, app_context: Any) -> None:
@@ -925,6 +987,9 @@ class DictationAgent:
         try:
             self._wait_for_hotkey_release()
             app_context = get_foreground_app_context()
+            if app_context.in_password_field:
+                self.overlay.show_notification("AI edits are off in password fields")
+                return
             if app_context.category == "terminal":
                 # Ctrl+C would interrupt the running command instead of copying.
                 self.overlay.show_notification("AI presets are not available in terminals")
@@ -942,6 +1007,7 @@ class DictationAgent:
                 api_key=self.api_key,
                 use_local_llm=self.use_local_llm,
                 on_error=self.overlay.show_error,
+                local_ai_config=self.local_ai_config(),
             )
             if not new_text:
                 log("AI Edit aborted: no rewritten text.")
@@ -983,7 +1049,7 @@ class DictationAgent:
                 self._update_analytics(text)
                 return text.strip()
             if history_id:
-                self.history.fail(history_id, "File transcription returned no text.")
+                self.history.fail(history_id, self.transcriber.last_error or "File transcription returned no text.")
             return None
         except Exception as e:
             log(f"File transcription failed: {e}")
@@ -1046,7 +1112,9 @@ class DictationAgent:
                 self.history.discard_recovery_audio(item["audio_path"])
                 self._update_analytics(final_text)
                 return self.history.complete(job_id, final_text, raw_text=final_text, audio_path="")
-            self.history.fail(job_id, "Retry transcription returned empty text.", code="retry_empty")
+            self.history.fail(
+                job_id, self.transcriber.last_error or "Retry transcription returned empty text.", code="retry_empty"
+            )
             return self.history.get(job_id)
         except Exception as e:
             self.history.fail(job_id, f"Retry error: {e}", code="retry_failed")
@@ -1117,6 +1185,17 @@ class DictationAgent:
         with self._analytics_lock:
             return self._read_analytics()
 
+    def get_insights(self) -> dict[str, Any]:
+        """Lifetime totals plus this week's activity, for the Home page."""
+        try:
+            insights = self.history.insights(days=7)
+        except Exception as e:
+            log(f"Failed to read insights: {e}")
+            insights = {"days": [], "today_words": 0, "period_words": 0, "streak": 0, "best_streak": 0,
+                        "active_days": 0, "top_apps": []}
+        insights.update(self.get_analytics())
+        return insights
+
     def _update_analytics(self, text: str) -> None:
         if not text:
             return
@@ -1132,6 +1211,7 @@ class DictationAgent:
     # ------------------------------------------------------------------- startup
 
     def set_startup(self, enabled: bool) -> None:
+        previous = self.run_at_startup
         self.run_at_startup = enabled
         if getattr(sys, "frozen", False):
             command = f'"{sys.executable}"'
@@ -1163,6 +1243,15 @@ class DictationAgent:
                 winreg.CloseKey(key)
             except Exception as e:
                 log(f"Failed to update Windows startup registry: {e}")
+        elif sys.platform == "darwin":
+            from voiceflow_core.macos_startup import set_login_startup
+
+            try:
+                set_login_startup(enabled, sys.executable, sys.argv[0], getattr(sys, "frozen", False))
+                log("Updated macOS login startup.")
+            except OSError:
+                self.run_at_startup = previous
+                raise ValueError("Could not update macOS login startup. Check access to your Library/LaunchAgents folder.") from None
         elif sys.platform.startswith("linux"):
             try:
                 autostart_dir = os.path.expanduser("~/.config/autostart")
@@ -1210,6 +1299,11 @@ Comment=AI Dictation Everywhere
             "main_dictation_ai": self.main_dictation_ai,
             "run_at_startup": self.run_at_startup,
             "use_local_llm": self.use_local_llm,
+            "local_ai_provider": self.local_ai_provider,
+            "local_ai_url": self.local_ai_url,
+            "local_ai_url_default": local_ai.normalize_url(self.local_ai_provider, ""),
+            "local_ai_model": self.local_ai_model,
+            "local_ai_api_key_configured": bool(self.local_ai_api_key),
             "transcription_engine": self.transcription_engine,
             "custom_vocabulary": self.custom_vocabulary,
             "writing_style": self.writing_style,
@@ -1226,4 +1320,6 @@ Comment=AI Dictation Everywhere
             "silence_threshold": self.silence_threshold,
             "writing_profiles": self.writing_profiles,
             "platform_issues": self.platform_issues,
+            "ui_theme": self.ui_theme,
+            "ui_accent": self.ui_accent,
         }
