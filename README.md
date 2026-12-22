@@ -4,7 +4,7 @@ VoiceFlow is a free desktop dictation app for Windows, Linux and macOS that turn
 application. Hold the global dictation shortcut, speak, and release to paste the
 transcript into the focused app.
 
-## Version 3.3.0
+## Version 3.3.0 (updated source; testing in progress)
 
 - Global push-to-talk dictation (default: **Alt + Shift**)
 - Local Faster-Whisper or Cloud Whisper transcription with your own Groq API key
@@ -103,7 +103,10 @@ The dashboard shows these commands (with a Copy button) whenever the setup is
 missing. Being in the `input` group lets your user's programs read keyboard
 input, which is what makes global shortcuts possible on Wayland.
 
-Install `xclip` on GNOME Wayland or X11 (`sudo apt install xclip`). On KDE, Sway or Hyprland Wayland, install `wl-clipboard`. The GNOME clipboard fix from v3.2.2 is preserved.
+Install `xclip` on GNOME Wayland or X11 (`sudo apt install xclip`). On KDE,
+Sway or Hyprland Wayland, install `wl-clipboard`. On GNOME, VoiceFlow uses
+the X11 clipboard because `wl-copy` can take focus from the app you are dictating
+into. The GNOME clipboard fix from v3.2.2 is preserved.
 
 What works where:
 
