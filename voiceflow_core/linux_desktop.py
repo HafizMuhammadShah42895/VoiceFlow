@@ -147,8 +147,11 @@ def install_desktop_entry(base_dir: str, *, data_home: Path | None = None,
     _atomic_write(desktop, desktop_entry_content(command, str(icon)).encode('utf-8'))
     legacy = apps / 'VoiceFlow.desktop'
     if _owned_launcher(legacy):
-        # Keep the old entry recoverable, outside the .desktop extension GNOME scans.
-        legacy.replace(apps / 'VoiceFlow.desktop.disabled')
+        # On case-insensitive filesystems this spelling can alias the canonical
+        # file just written. Never retire the new launcher through that alias.
+        if not legacy.samefile(desktop):
+            # Keep a distinct old entry recoverable, outside GNOME's scan.
+            legacy.replace(apps / 'VoiceFlow.desktop.disabled')
         if user_install:
             migrate_gnome_favorite()
     return desktop

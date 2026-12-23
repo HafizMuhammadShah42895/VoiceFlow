@@ -156,7 +156,9 @@ class ApiTests(unittest.TestCase):
             self.assertIn('Terminal=false', entry)
             self.assertIn('StartupWMClass=VoiceFlow', entry)
             self.assertTrue((icons / "voiceflow.png").is_file())
-            self.assertFalse((apps / "VoiceFlow.desktop").exists())
+            # Check stored filenames; exists() also matches different casing on
+            # the default Windows/macOS filesystems used by native CI.
+            self.assertNotIn("VoiceFlow.desktop", [path.name for path in apps.iterdir()])
 
     def test_api_rejects_requests_without_token(self):
         response = self.client.post("/api/history/latest/paste", base_url=self.base_url)
