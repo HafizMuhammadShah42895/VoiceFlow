@@ -35,3 +35,10 @@ scratch/
 *.sqlite-*
 *.sqlite3-*
 recordings/
+
+# Private dashboard dependencies, local bindings and build output
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+admin/wrangler.local.jsonc

@@ -217,3 +217,13 @@ code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; background:#2
 @media (prefers-reduced-motion:reduce) {
     html { scroll-behavior:auto; } *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }.reveal-enter { opacity:1; transform:none; }.hero-studio { transform:none; }
 }
+/* Download form: loaded only after a visitor chooses an installer. */
+.download-dialog{background:#111b21;color:#edf4f6;border:1px solid #345047;border-radius:18px;padding:30px;width:min(560px,calc(100% - 28px));max-height:90vh;overflow:auto;box-shadow:0 28px 100px #0008}
+.download-dialog::backdrop{background:#050b10d9;backdrop-filter:blur(7px)}
+.download-dialog h2{font-size:26px;line-height:1.2;margin:12px 26px 15px 0}.download-form-intro{font-size:14px;color:#b4c3cb;margin-bottom:18px}
+.download-dialog-close{position:absolute;right:16px;top:12px;border:0;background:transparent;color:#c4d3da;font:28px system-ui;cursor:pointer;min-width:42px;min-height:42px;border-radius:8px}
+.download-dialog-close:focus-visible,.download-dialog a:focus-visible{outline:2px solid #95efd3;outline-offset:3px}
+.download-dialog iframe{border:0;width:100%;height:min(52vh,430px);min-height:260px;border-radius:10px;background:#fff}
+.download-form-note{font-size:12px;line-height:1.7;color:#a8bbc5;margin:14px 0 0}.download-form-note a{color:#95efd3;text-decoration:underline;text-underline-offset:3px}.download-form-note summary{cursor:pointer}
+.download-ready-stage p{margin:22px 0}.download-ready-stage .btn-cta{display:inline-flex;max-width:100%;white-space:normal}.download-dialog [hidden]{display:none!important}
+@media(max-width:400px){.download-dialog{padding:24px 18px}.download-dialog h2{font-size:23px}}

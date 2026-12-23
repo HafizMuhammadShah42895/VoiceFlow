@@ -1,4 +1,4 @@
-"""Core services shared by the VoiceFlow desktop app and its UI."""
+"""Core services shared by the VoiceFlow Desk desktop app and its UI."""
 
 from .audio import AudioCapture
 from .app_context import APP_RULES, AppContext, focus_window, get_foreground_app_context, list_open_apps

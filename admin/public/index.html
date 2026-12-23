@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#0b1115">
+  <title>VoiceFlow Desk · Private dashboard</title>
+  <link rel="icon" href="voiceflow-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="dashboard.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to dashboard</a>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="VoiceFlow Desk dashboard"><img src="voiceflow-icon.svg" width="36" height="36" alt=""><span>VoiceFlow Desk <small>CONTROL ROOM</small></span></a>
+    <div class="account"><span class="badge">Private dashboard</span><span id="owner">Checking sign-in…</span><a href="/cdn-cgi/access/logout">Sign out ↗</a></div>
+  </header>
+  <main id="main">
+    <p id="preview-notice" class="notice" hidden>Local preview · All numbers and email addresses are sample data. No live accounts are connected.</p>
+    <div id="session-error" class="notice error" role="alert" hidden></div>
+    <div class="intro"><div><p class="eyebrow">VOICEFLOW DESK / OVERVIEW</p><h1>Your launch,<br><span>in focus.</span></h1><p class="muted">A clear view of your audience and download requests.</p></div><a class="site-link" href="https://hafizmuhammadshah42895.github.io/VoiceFlow/" target="_blank" rel="noopener noreferrer">View your website <span aria-hidden="true">↗</span></a></div>
+    <section aria-label="Date range" class="toolbar">
+      <form id="range-form">
+        <label for="period">Show</label><select id="period" name="period"><option value="today">Today</option><option value="7d" selected>Last 7 days</option><option value="30d">Last 30 days</option><option value="custom">Custom dates</option></select>
+        <span id="custom-dates" hidden><label for="from">From</label><input type="date" id="from" name="from"><label for="to">To</label><input type="date" id="to" name="to"><button type="submit">Apply</button></span>
+        <span class="muted zone">All dates in UTC</span>
+      </form>
+      <button id="refresh" class="secondary" type="button">↻ Refresh</button>
+    </section>
+    <p id="range-error" class="notice error" role="alert" hidden></p>
+    <section class="metrics" aria-label="Key metrics">
+      <article class="metric"><p>Visits <span class="metric-mark">↗</span></p><strong id="visits">—</strong><small>Estimated visits to your website</small></article>
+      <article class="metric"><p>Page views <span class="metric-mark">◫</span></p><strong id="pageviews">—</strong><small>Pages viewed, including repeat views</small></article>
+      <article class="metric mint"><p>Download requests <span class="metric-mark">↓</span></p><strong id="requests">—</strong><small>Completed email form submissions</small></article>
+      <article class="metric"><p>Distinct email addresses <span class="metric-mark">@</span></p><strong id="emails">—</strong><small>Addresses in the loaded requests</small></article>
+    </section>
+    <div class="sources"><p id="analytics-status" role="status">Visitor statistics: waiting</p><p id="tally-status" role="status">Email requests: waiting</p></div>
+    <div class="overview-grid">
+      <section class="panel activity" aria-labelledby="activity-title">
+        <div class="panel-heading"><div><p class="eyebrow">THE BIG PICTURE</p><h2 id="activity-title">Activity over time</h2></div><div class="segmented" role="group" aria-label="Chart metric"><button type="button" data-chart="visits" aria-pressed="true">Visits</button><button type="button" data-chart="requests" aria-pressed="false">Requests</button></div></div>
+        <div id="chart" class="chart" aria-live="polite"><p class="empty">Choose a date range to load activity.</p></div>
+        <details class="chart-data"><summary>View daily numbers</summary><div class="table-scroll"><table><caption class="sr-only">Daily activity in UTC</caption><thead><tr><th scope="col">Date</th><th scope="col">Visits</th><th scope="col">Requests</th></tr></thead><tbody id="daily-rows"></tbody></table></div></details>
+      </section>
+      <section class="panel" aria-labelledby="platform-title"><div class="panel-heading"><div><p class="eyebrow">WHERE THEY DOWNLOAD</p><h2 id="platform-title">By platform</h2></div><span class="icon-circle" aria-hidden="true">↓</span></div><div id="platforms" class="platforms"><p class="empty">Waiting for email requests.</p></div><p class="footnote">Form selections show intent, not completed downloads or installations.</p></section>
+    </div>
+    <section class="panel requests-panel" aria-labelledby="requests-title">
+      <div class="panel-heading"><div><p class="eyebrow">PEOPLE BEHIND THE NUMBERS</p><h2 id="requests-title">Email requests</h2></div><button id="export" class="secondary" type="button" disabled>Export CSV ↗</button></div>
+      <div class="requests-tools"><label for="search">Search emails<input id="search" type="search" placeholder="Find an email address…" autocomplete="off" spellcheck="false"></label><label for="platform-filter">Platform<select id="platform-filter"><option value="all">All platforms</option><option>Windows</option><option>Linux</option><option>macOS</option><option>Unknown</option></select></label><p id="request-count" class="muted" aria-live="polite">No data loaded</p></div>
+      <p id="partial-notice" class="notice" hidden></p>
+      <div class="table-scroll"><table><caption class="sr-only">Submitted emails and their selected download platforms</caption><thead><tr><th scope="col">Email address</th><th scope="col">Platform</th><th scope="col">Requested (UTC)</th></tr></thead><tbody id="email-rows"><tr><td colspan="3" class="empty">Your requests will appear here.</td></tr></tbody></table></div>
+      <div class="table-footer"><p class="footnote">Emails stay private. A submitted address is not proof of ownership or consent to marketing.</p><div><button id="previous" type="button" class="secondary" disabled>← Previous</button><span id="page-label">Page 1</span><button id="next" type="button" class="secondary" disabled>Next →</button><button id="load-more" type="button" hidden>Load more requests</button></div></div>
+    </section>
+    <div class="breakdowns"><section class="panel"><div class="panel-heading"><div><p class="eyebrow">WHAT GETS ATTENTION</p><h2>Popular pages</h2></div></div><div id="top-pages" class="rankings"><p class="empty">Waiting for visitor statistics.</p></div></section><section class="panel"><div class="panel-heading"><div><p class="eyebrow">HOW THEY FIND YOU</p><h2>Traffic sources</h2></div></div><div id="referrers" class="rankings"><p class="empty">Waiting for visitor statistics.</p></div></section></div>
+    <footer><p>VoiceFlow Desk <span>·</span> Private dashboard</p><p id="updated">No live data loaded</p></footer>
+  </main>
+</body>
+</html>

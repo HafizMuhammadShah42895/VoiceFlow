@@ -2,7 +2,7 @@
 
 Wayland does not let one app see keys typed into another app, and it ignores
 X11 fake key presses (what pynput's and pyautogui's X11 backends use). The
-kernel input layer works everywhere, so on Wayland VoiceFlow:
+kernel input layer works everywhere, so on Wayland VoiceFlow Desk:
 
 * reads keyboards from ``/dev/input/event*`` with ``evdev`` (global shortcuts), and
 * sends Ctrl+C / Ctrl+V / Ctrl+Z through a ``/dev/uinput`` virtual keyboard.
@@ -31,7 +31,7 @@ except Exception:  # pragma: no cover - evdev is absent on Windows/macOS
     evdev = None
     ecodes = None
 
-VIRTUAL_KEYBOARD_NAME = "VoiceFlow virtual keyboard"
+VIRTUAL_KEYBOARD_NAME = "VoiceFlow Desk virtual keyboard"
 DEVICE_RESCAN_SECONDS = 3.0
 
 SETUP_COMMANDS = [
@@ -308,14 +308,14 @@ def detect_platform_issues() -> list[dict]:
             if not keyboards_readable():
                 missing.append("read the keyboard (so your shortcut works in every app)")
             if not uinput_writable():
-                missing.append("use a virtual keyboard (so VoiceFlow can paste into Wayland apps)")
+                missing.append("use a virtual keyboard (so VoiceFlow Desk can paste into Wayland apps)")
             if missing:
                 issues.append({
                     "id": "wayland_input_access",
                     "level": "warning",
                     "title": "One-time Linux setup needed for Wayland",
                     "detail": (
-                        "Wayland blocks apps from seeing or sending keys for other apps, so VoiceFlow needs "
+                        "Wayland blocks apps from seeing or sending keys for other apps, so VoiceFlow Desk needs "
                         "permission to " + " and to ".join(missing) + ". Run these commands, then log out and back in. "
                         "Note: members of the 'input' group can read all keyboard input."
                     ),
@@ -334,7 +334,7 @@ def detect_platform_issues() -> list[dict]:
                 "commands": [],
             })
 
-    # On GNOME, wl-copy has to steal focus, so VoiceFlow uses the X11 clipboard there.
+    # On GNOME, wl-copy has to steal focus, so VoiceFlow Desk uses the X11 clipboard there.
     use_wl_clipboard = wayland and not is_gnome()
     clipboard_tool = "wl-copy" if use_wl_clipboard else "xclip"
     if not (shutil.which(clipboard_tool) or shutil.which("xsel") or shutil.which("xclip")):
@@ -342,7 +342,7 @@ def detect_platform_issues() -> list[dict]:
             "id": "clipboard_tool",
             "level": "info",
             "title": "Install a clipboard helper for the most reliable pasting",
-            "detail": "VoiceFlow has a built-in fallback, but the standard clipboard tool is more reliable.",
+            "detail": "VoiceFlow Desk has a built-in fallback, but the standard clipboard tool is more reliable.",
             "commands": ["sudo apt install wl-clipboard" if use_wl_clipboard else "sudo apt install xclip"],
         })
     return issues

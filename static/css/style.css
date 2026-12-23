@@ -1,4 +1,4 @@
-/* VoiceFlow dashboard
+/* VoiceFlow Desk dashboard
    Themes: <html data-theme="dark|light|system" data-accent="violet|blue|teal|pink|amber">.
    Layout: an icon rail for compact windows, a full sidebar from 1000 px.
    Motion is finite except active recording/processing feedback; reduced motion is supported. */
@@ -721,7 +721,7 @@ body.has-apply-bar .toast { bottom: 76px; }
 [data-theme="light"] { --brand-text: #187260; }
 @media (prefers-color-scheme: light) { [data-theme="system"] { --brand-text: #187260; } }
 [data-accent="teal"] { --accent-rgb: 97, 220, 197; --accent: #61dcc5; --accent-light: #8ff0cf; --accent-solid: #127569; --on-accent: #fff; }
-.logo-text { line-height: 1.15; letter-spacing: -.55px; font-weight: 650; }
+.logo-text { line-height: 1.15; letter-spacing: -.55px; font-weight: 650; font-size: 17px; white-space: nowrap; }
 .logo-caption { display: block; margin-top: 5px; color: var(--muted); font-size: 9px; letter-spacing: .04em; font-weight: 400; }
 .workspace-label { display: block; color: var(--muted); font-size: 9px; font-weight: 600; letter-spacing: .17em; margin-bottom: 5px; }
 .top-header { background: var(--bg); }

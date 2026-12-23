@@ -2,13 +2,13 @@ import PyInstaller.__main__
 import os
 import sys
 
-print("Building VoiceFlow...")
+print("Building VoiceFlow Desk...")
 
 if sys.platform == 'darwin':
     # Ship a real app bundle with microphone permission metadata and Keychain
     # support. A bare executable loses those macOS integrations.
     PyInstaller.__main__.run(['packaging/voiceflow_macos.spec', '--noconfirm', '--clean'])
-    print("Build complete: dist/VoiceFlow.app")
+    print("Build complete: dist/VoiceFlow Desk.app")
     sys.exit(0)
 
 # Use the correct path separator for the current OS (; for Windows, : for Mac/Linux)

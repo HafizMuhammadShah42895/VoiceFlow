@@ -1,4 +1,4 @@
-"""Export the shared VoiceFlow identity for web and native applications.
+"""Export the shared VoiceFlow Desk identity for web and native applications.
 
 Run ``python icon_gen.py`` with Pillow installed to regenerate native icons and
 compatibility filenames from the committed PNG masters. After editing the SVGs,

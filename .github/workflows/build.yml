@@ -1,4 +1,4 @@
-name: Build VoiceFlow
+name: Build VoiceFlow Desk
 
 # Pushes and pull requests build and test only. A release is published only when
 # a version tag (e.g. v3.1.1) is pushed, and that tag must match APP_VERSION so
@@ -124,7 +124,7 @@ jobs:
 
     - name: Package macOS application
       if: matrix.os == 'macos-latest'
-      run: ditto -c -k --sequesterRsrc --keepParent dist/VoiceFlow.app dist/VoiceFlow_Mac.zip
+      run: ditto -c -k --sequesterRsrc --keepParent "dist/VoiceFlow Desk.app" dist/VoiceFlow_Mac.zip
 
     - name: Compile Inno Setup (Windows Only)
       if: matrix.os == 'windows-latest'
@@ -190,7 +190,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: "VoiceFlow ${{ github.ref_name }}"
+          name: "VoiceFlow Desk ${{ github.ref_name }}"
           body: "This release is automatically compiled and uploaded by GitHub Actions."
           files: release_assets/*
           make_latest: true

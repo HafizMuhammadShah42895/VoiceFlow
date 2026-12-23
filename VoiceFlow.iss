@@ -1,10 +1,14 @@
 [Setup]
-AppName=VoiceFlow
+; Keep the original ID and install directory so upgrades reuse existing installs.
+AppId=VoiceFlow
+AppName=VoiceFlow Desk
 ; Keep in sync with voiceflow_core/version.py (CI fails if they differ).
 AppVersion=3.3.0
-AppPublisher=Waliq
+AppPublisher=Hafiz Muhammad
+AppPublisherURL=https://hafizmuhammadshah42895.github.io/hafizmuhammad.dev/
+AppSupportURL=https://hafizmuhammadshah42895.github.io/VoiceFlow/help.html
 DefaultDirName={autopf}\VoiceFlow
-DefaultGroupName=VoiceFlow
+DefaultGroupName=VoiceFlow Desk
 OutputDir=dist
 OutputBaseFilename=VoiceFlow_Setup
 Compression=lzma2
@@ -26,8 +30,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "dist\VoiceFlow.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\VoiceFlow"; Filename: "{app}\VoiceFlow.exe"
-Name: "{autodesktop}\VoiceFlow"; Filename: "{app}\VoiceFlow.exe"; Tasks: desktopicon
+Name: "{group}\VoiceFlow Desk"; Filename: "{app}\VoiceFlow.exe"
+Name: "{autodesktop}\VoiceFlow Desk"; Filename: "{app}\VoiceFlow.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\VoiceFlow.exe"; Description: "{cm:LaunchProgram,VoiceFlow}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\VoiceFlow.exe"; Description: "{cm:LaunchProgram,VoiceFlow Desk}"; Flags: nowait postinstall skipifsilent

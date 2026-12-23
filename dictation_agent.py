@@ -814,7 +814,7 @@ class DictationAgent:
                         self.history.discard_recovery_audio(recovery_audio_path)
                         self.history.fail(
                             history_id,
-                            "VoiceFlow could not paste the edited text.",
+                            "VoiceFlow Desk could not paste the edited text.",
                             code="voice_edit_paste_failed",
                             raw_text=text,
                             final_text=edited_text,
@@ -863,7 +863,7 @@ class DictationAgent:
                         self.history.discard_recovery_audio(recovery_audio_path)
                         self.history.fail(
                             history_id,
-                            "The transcript was saved, but VoiceFlow could not copy or paste it.",
+                            "The transcript was saved, but VoiceFlow Desk could not copy or paste it.",
                             code="paste_failed",
                             final_text=text,
                             audio_path="",
@@ -1264,7 +1264,7 @@ Exec={command}
 Hidden=false
 NoDisplay=false
 X-GNOME-Autostart-enabled=true
-Name=VoiceFlow
+Name=VoiceFlow Desk
 Comment=AI Dictation Everywhere
 """
                     with open(desktop_file, "w") as f:

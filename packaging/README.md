@@ -21,7 +21,7 @@ newer Linux host is not labelled compatible with an older one. It stages the app
 dependencies, including xclip. It needs no root privileges to build. There are
 no post-install scripts, input-group changes or automatic permission grants.
 Users install through their graphical package installer or
-`sudo apt install ./VoiceFlow_Linux_amd64.deb` and launch VoiceFlow normally.
+`sudo apt install ./VoiceFlow_Linux_amd64.deb` and launch VoiceFlow Desk normally.
 Uninstall with the package manager; personal settings/history remain in the home
 directory. The separate Wayland input step remains an explicit user decision.
 
@@ -35,14 +35,14 @@ the existing portable executable. Test the normal fallback too.
 
 ## macOS
 
-`python build.py` uses `voiceflow_macos.spec` and creates `dist/VoiceFlow.app`.
+`python build.py` uses `voiceflow_macos.spec` and creates `dist/VoiceFlow Desk.app`.
 CI uses `ditto --keepParent` to preserve the app bundle inside
 `VoiceFlow_Mac.zip`. Keep microphone metadata and native permissions support.
 Signing/notarization, minimum OS support and borrowed-Mac validation remain
 release checks. CI currently targets Apple Silicon, not universal Intel/arm64.
 
 The published v3.2.2 ZIP was inspected: it contains only an arm64 executable
-called `VoiceFlow`, with no `.app` bundle. The website explains this legacy
+called `VoiceFlow Desk`, with no `.app` bundle. The website explains this legacy
 layout separately rather than telling users to drag a nonexistent app to
 Applications. Publish the new native bundle only after Mac validation.
 

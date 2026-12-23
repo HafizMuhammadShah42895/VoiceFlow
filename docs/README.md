@@ -1,5 +1,12 @@
 # Website and guide video
 
+The private owner dashboard is a separate Cloudflare Worker in [`../admin/`](../admin/README.md).
+Its credentials and email submissions never belong in this public site. The
+optional Tally download form is implemented in `downloads.js`, disabled in
+`site-config.js` until the draft form is published and tested. See the dashboard
+README for the exact form fields and activation steps. The public analytics beacon
+token is configured; statistics begin when the website changes are deployed.
+
 This folder is the public GitHub Pages website. Keep it in the app repository.
 Preview from the repository root:
 
@@ -32,7 +39,7 @@ with JavaScript disabled too.
 
 The portfolio is highlighted in the main navigation, home-page introduction,
 developer section and shared footer. LinkedIn, the developer's GitHub profile and both other products
-are direct links, separate from the VoiceFlow source repository and bug tracker.
+are direct links, separate from the VoiceFlow Desk source repository and bug tracker.
 Their destinations were read from the supplied portfolio on 23 December 2026:
 
 - Portfolio: https://hafizmuhammadshah42895.github.io/hafizmuhammad.dev/

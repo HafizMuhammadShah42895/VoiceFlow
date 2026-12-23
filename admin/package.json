@@ -1,0 +1,22 @@
+{
+  "name": "voiceflow-admin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test --test-isolation=none test/*.test.mjs",
+    "preview": "node scripts/preview.mjs",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "deploy": "node scripts/check-config.mjs && wrangler deploy",
+    "check-config": "node scripts/check-config.mjs"
+  },
+  "dependencies": {
+    "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

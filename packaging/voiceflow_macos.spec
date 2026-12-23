@@ -35,13 +35,15 @@ exe = EXE(
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='VoiceFlow')
 app = BUNDLE(
     coll,
-    name='VoiceFlow.app',
+    name='VoiceFlow Desk.app',
     icon=str(root / 'static/img/voiceflow.icns'),
     bundle_identifier='io.github.hafizmuhammadshah42895.voiceflow',
     info_plist={
+        'CFBundleName': 'VoiceFlow Desk',
+        'CFBundleDisplayName': 'VoiceFlow Desk',
         'CFBundleShortVersionString': version,
         'CFBundleVersion': version,
         'NSHighResolutionCapable': True,
-        'NSMicrophoneUsageDescription': 'VoiceFlow records your voice when you start dictation.',
+        'NSMicrophoneUsageDescription': 'VoiceFlow Desk records your voice when you start dictation.',
     },
 )

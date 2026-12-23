@@ -100,7 +100,7 @@ class SystemTray:
                 return "⏸ Pause Dictation"
 
             menu = pystray.Menu(
-                pystray.MenuItem("VoiceFlow Dashboard", _handle_open, default=True),
+                pystray.MenuItem("VoiceFlow Desk Dashboard", _handle_open, default=True),
                 pystray.MenuItem(_pause_text, _handle_pause),
                 pystray.Menu.SEPARATOR,
                 pystray.MenuItem("Copy Last Transcript", _handle_copy_last),
@@ -109,14 +109,14 @@ class SystemTray:
                 pystray.Menu.SEPARATOR,
                 pystray.MenuItem("Check for Updates", _handle_check_updates),
                 pystray.Menu.SEPARATOR,
-                pystray.MenuItem("Quit VoiceFlow", _handle_quit),
+                pystray.MenuItem("Quit VoiceFlow Desk", _handle_quit),
             )
 
             options = {}
             if sys.platform == "darwin":
                 from AppKit import NSApplication
                 options["darwin_nsapplication"] = NSApplication.sharedApplication()
-            self._icon = pystray.Icon("VoiceFlow", image, "VoiceFlow (Running)", menu, **options)
+            self._icon = pystray.Icon("VoiceFlow", image, "VoiceFlow Desk (Running)", menu, **options)
             if sys.platform == "darwin":
                 # pywebview drives the Cocoa main loop; a second loop in a worker
                 # thread is unsupported by AppKit.

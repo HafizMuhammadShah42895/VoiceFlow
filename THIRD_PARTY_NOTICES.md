@@ -1,15 +1,15 @@
 # Third-party notices
 
-VoiceFlow is released under the MIT License (see `LICENSE`). The Windows and Linux
+VoiceFlow Desk is released under the MIT License (see `LICENSE`). The Windows and Linux
 builds bundle the open-source packages below, each under its own license. Their source
 code is available at the links shown.
 
 Notes:
-- **pynput** and **pystray** are LGPL-3.0. VoiceFlow uses them unmodified, and its full
+- **pynput** and **pystray** are LGPL-3.0. VoiceFlow Desk uses them unmodified, and its full
   source code is public, so you can replace them with your own versions.
 - **certifi** is MPL-2.0 (unmodified).
 - The Linux build also bundles **PyQt5 / PyQtWebEngine** (GPL-3.0) for its window. That is
-  allowed because VoiceFlow's source code is public under the MIT License, which is
+  allowed because VoiceFlow Desk's source code is public under the MIT License, which is
   GPL-compatible.
 - The Python interpreter itself is under the Python Software Foundation License.
 - The Whisper speech model ("base", downloaded on first use) is MIT-licensed by OpenAI and

@@ -113,9 +113,9 @@ def _request(config: LocalAIConfig, method: str, path: str, timeout: float, **kw
     try:
         data = response.json()
     except ValueError:
-        raise LocalAIError(f"{name} sent an answer VoiceFlow could not read.", "Local AI error") from None
+        raise LocalAIError(f"{name} sent an answer VoiceFlow Desk could not read.", "Local AI error") from None
     if not isinstance(data, dict):
-        raise LocalAIError(f"{name} sent an answer VoiceFlow could not read.", "Local AI error")
+        raise LocalAIError(f"{name} sent an answer VoiceFlow Desk could not read.", "Local AI error")
     return data
 
 

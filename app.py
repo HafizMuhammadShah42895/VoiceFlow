@@ -15,6 +15,7 @@ from flask import Flask, render_template, jsonify, request
 from dictation_agent import DictationAgent, safe_clipboard_set
 from voiceflow_core import SingleInstance, SystemTray, APP_VERSION, is_newer_version
 from voiceflow_core import local_ai
+from voiceflow_core.linux_desktop import configure_linux_identity, install_desktop_entry
 
 if getattr(sys, 'frozen', False):
     base_dir = sys._MEIPASS
@@ -235,7 +236,7 @@ def copy_history_item(job_id):
 def paste_history_item(job_id):
     if agent.paste_history_item(job_id):
         return jsonify({'ok': True})
-    return jsonify({'ok': False, 'error': 'VoiceFlow could not paste this transcript'}), 409
+    return jsonify({'ok': False, 'error': 'VoiceFlow Desk could not paste this transcript'}), 409
 
 @app.route('/api/history/<job_id>/retry', methods=['POST'])
 def retry_history_item(job_id):
@@ -307,7 +308,7 @@ def remove_instance_file():
 
 
 def show_running_instance():
-    """Ask the already-running VoiceFlow to show its window. Returns True on success."""
+    """Ask the already-running VoiceFlow Desk to show its window. Returns True on success."""
     import urllib.request
     try:
         with open(INSTANCE_FILE, encoding='utf-8') as f:
@@ -325,46 +326,13 @@ def show_running_instance():
 
 
 def install_linux_desktop_entry():
-    """Create/refresh the application-menu shortcut on Linux desktops."""
-    import shutil
-    # The Debian package owns its launcher; avoid a duplicate per-user entry.
-    if (getattr(sys, 'frozen', False)
-            and os.path.realpath(sys.executable) == '/opt/voiceflow/VoiceFlow'
-            and os.path.isfile('/usr/share/applications/voiceflow.desktop')):
-        return
-    apps_dir = os.path.expanduser('~/.local/share/applications')
-    icons_dir = os.path.expanduser('~/.local/share/icons')
-    os.makedirs(apps_dir, exist_ok=True)
-    os.makedirs(icons_dir, exist_ok=True)
-
-    desktop_file = os.path.join(apps_dir, 'VoiceFlow.desktop')
-    icon_dest = os.path.join(icons_dir, 'voiceflow_icon.png')
-
-    icon_src = os.path.join(base_dir, 'static', 'img', 'logo_final.png')
-    if os.path.exists(icon_src):
-        shutil.copy2(icon_src, icon_dest)
-
-    if getattr(sys, 'frozen', False):
-        exec_line = f'"{os.path.abspath(sys.executable)}"'
-    else:
-        # Each argument is quoted separately; quoting both together makes the
-        # launcher look for a single executable named "python app.py".
-        exec_line = f'"{sys.executable}" "{os.path.abspath(sys.argv[0])}"'
-
-    content = f"""[Desktop Entry]
-Type=Application
-Name=VoiceFlow
-Comment=AI Dictation Everywhere
-Exec={exec_line}
-Icon={icon_dest}
-Terminal=false
-Categories=Utility;
-"""
-    with open(desktop_file, 'w') as f:
-        f.write(content)
+    """Use the same desktop ID and window class as the Debian package."""
+    return install_desktop_entry(base_dir, script=os.path.join(base_dir, 'app.py'))
 
 
 if __name__ == '__main__':
+    # Set identity before pywebview constructs Qt/GTK applications or windows.
+    configure_linux_identity()
     import threading
     import multiprocessing
     import webview
@@ -374,9 +342,9 @@ if __name__ == '__main__':
     # Phase 1: Single Instance Mutex Protection
     single_instance = SingleInstance("VoiceFlow_SingleInstance_Mutex")
     if single_instance.is_running:
-        print("[VoiceFlow] Another instance is already running. Bringing it to focus.")
+        print("[VoiceFlow Desk] Another instance is already running. Bringing it to focus.")
         if not show_running_instance():
-            single_instance.focus_existing_window("VoiceFlow Dashboard")
+            single_instance.focus_existing_window("VoiceFlow Desk Dashboard")
         sys.exit(0)
 
     agent.start()
@@ -404,7 +372,7 @@ if __name__ == '__main__':
                 self._main_window.hide()
             if not self._mini_window:
                 self._mini_window = webview.create_window(
-                    'VoiceFlow Mini',
+                    'VoiceFlow Desk Mini',
                     f'{base_url}/mini',
                     width=220,
                     height=120,
@@ -441,7 +409,7 @@ if __name__ == '__main__':
     api = Api()
 
     main_window = webview.create_window(
-        'VoiceFlow Dashboard',
+        'VoiceFlow Desk Dashboard',
         base_url,
         width=600,
         height=750,

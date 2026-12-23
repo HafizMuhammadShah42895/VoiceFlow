@@ -391,7 +391,7 @@ class DictationHistory:
                     DictationStatus.FAILED.value,
                     _utc_now(),
                     "interrupted",
-                    "VoiceFlow closed before this dictation finished. Retry is available when audio was recovered.",
+                    "VoiceFlow Desk closed before this dictation finished. Retry is available when audio was recovered.",
                     *nonterminal,
                 ),
             )

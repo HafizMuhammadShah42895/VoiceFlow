@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Help – How to Use VoiceFlow</title>
-    <meta name="description" content="How to install and use VoiceFlow: keyboard shortcuts, your own Groq API key, local AI, and fixes for common problems on Windows, Linux and macOS.">
-    <meta property="og:title" content="Help – How to Use VoiceFlow">
+    <title>Help – How to Use VoiceFlow Desk</title>
+    <meta name="description" content="How to install and use VoiceFlow Desk: keyboard shortcuts, your own Groq API key, local AI, and fixes for common problems on Windows, Linux and macOS.">
+    <meta property="og:title" content="Help – How to Use VoiceFlow Desk">
     <meta property="og:description" content="Getting started, keyboard shortcuts, your own API key, local AI and troubleshooting.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://hafizmuhammadshah42895.github.io/VoiceFlow/assets/voiceflow-social.png">
@@ -19,6 +19,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="site-config.js" defer></script>
+    <script src="downloads.js" defer></script>
     <script src="site.js" defer></script>
 </head>
 <body>
@@ -30,9 +31,9 @@
     </div>
 
     <header>
-        <a class="logo" href="index.html" aria-label="VoiceFlow home">
+        <a class="logo" href="index.html" aria-label="VoiceFlow Desk home">
             <img src="assets/voiceflow-icon.svg" alt="" width="38" height="38">
-            <span>VoiceFlow</span>
+            <span>VoiceFlow Desk</span>
         </a>
         <nav id="site-nav" aria-label="Main">
             <a href="index.html#features">Features</a>
@@ -46,7 +47,7 @@
     <main id="main">
         <section class="hero page-hero">
             <h1>Download. Set up. <span class="gradient-text">Start talking.</span></h1>
-            <p>Choose Windows, Linux or Mac below. Follow the steps for your computer, then try your first sentence. Every VoiceFlow feature is free.</p>
+            <p>Choose Windows, Linux or Mac below. Follow the steps for your computer, then try your first sentence. Every VoiceFlow Desk feature is free.</p>
             <nav class="toc" aria-label="On this page">
                 <a href="#windows">Windows</a>
                 <a href="#linux">Linux</a>
@@ -69,16 +70,16 @@
                 <a href="#linux"><strong>Linux</strong><span>Ubuntu 24.04+ · x86-64</span></a>
                 <a href="#macos"><strong>Mac</strong><span>Apple Silicon · Preview</span></a>
             </div>
-            <p class="setup-note">You do not need a VoiceFlow account or subscription. Local speech is available without an API key. Cloud speech and AI use your own provider account; its limits and charges are separate.</p>
+            <p class="setup-note">You do not need a VoiceFlow Desk account or subscription. Local speech is available without an API key. Cloud speech and AI use your own provider account; its limits and charges are separate.</p>
         </section>
 
         <section id="windows" class="section-container narrow setup-section">
             <div class="section-header"><h2>Set up on <span class="gradient-text">Windows</span></h2><p>Windows 10 or 11 on a 64-bit Intel/AMD computer.</p></div>
             <a class="btn-primary-outline setup-download" href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases/latest/download/VoiceFlow_Setup.exe">Download for Windows</a>
             <ol class="steps">
-                <li><h3>Run the installer</h3><p>Open <strong>VoiceFlow_Setup.exe</strong> from Downloads. Follow the installer, then open VoiceFlow from the Start menu. If Windows asks to install it, check that it is the VoiceFlow installer you downloaded.</p></li>
+                <li><h3>Run the installer</h3><p>Open <strong>VoiceFlow_Setup.exe</strong> from Downloads. Follow the installer, then open VoiceFlow Desk from the Start menu. If Windows asks to install it, check that it is the VoiceFlow Desk installer you downloaded.</p></li>
                 <li><h3>Allow your microphone</h3><p>In Windows <strong>Settings → Privacy &amp; security → Microphone</strong>, enable microphone access and <strong>Let desktop apps access your microphone</strong>. On Windows 10, look under <strong>Privacy → Microphone</strong>. Choose your microphone in Sound settings.</p></li>
-                <li><h3>Try your first sentence</h3><p>Open VoiceFlow and follow its welcome tour, then use the <a href="#first-dictation">first dictation steps</a>. Closing the window keeps it running; its tray menu near the clock lets you reopen or quit it.</p></li>
+                <li><h3>Try your first sentence</h3><p>Open VoiceFlow Desk and follow its welcome tour, then use the <a href="#first-dictation">first dictation steps</a>. Closing the window keeps it running; its tray menu near the clock lets you reopen or quit it.</p></li>
             </ol>
             <details class="faq-item"><summary>Windows shows “Windows protected your PC”</summary><div class="faq-body"><p>Check that the file came from <a href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases">our official GitHub releases</a>. If you trust that download and Windows offers it, choose <strong>More info → Run anyway</strong>. Unsigned or low-reputation downloads can show this warning. Do not turn off Windows security for all apps. On a managed work computer, ask your administrator.</p></div></details>
         </section>
@@ -88,7 +89,7 @@
             <a class="btn-primary-outline setup-download" href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases/latest/download/VoiceFlow_Linux" data-linux-download>Download for Linux</a>
             <p class="setup-note" data-linux-format>Portable executable for Ubuntu 24.04+; other distributions need compatible runtime libraries.</p>
             <div class="setup-callout" data-deb-ready hidden>
-                <h3>Ubuntu / Debian installer</h3><p>Open the downloaded <strong>.deb</strong> with your package installer and choose <strong>Install</strong>. It adds VoiceFlow to your applications and installs its declared runtime dependencies. Enter your computer’s login password if the package installer asks. Open VoiceFlow normally afterward.</p>
+                <h3>Ubuntu / Debian installer</h3><p>Open the downloaded <strong>.deb</strong> with your package installer and choose <strong>Install</strong>. It adds VoiceFlow Desk to your applications and installs its declared runtime dependencies. Enter your computer’s login password if the package installer asks. Open VoiceFlow Desk normally afterward.</p>
                 <p>If your desktop has no graphical package installer, open a terminal in the download folder:</p>
                 <div class="command-box"><pre><code>sudo apt install ./VoiceFlow_Linux_amd64.deb</code></pre><button type="button" data-copy-command>Copy command</button></div>
                 <p>Wayland permissions, if needed, are still your choice in the section below. The installer does not grant keyboard access.</p>
@@ -99,15 +100,15 @@
                 <li><h3>Keep the file in a permanent folder</h3><p>Move <strong>VoiceFlow_Linux</strong> out of Downloads if you regularly clear that folder. For example, create an Applications folder in your Home folder. Keep the file there so its app shortcut continues to work.</p></li>
                 <li><h3>Allow the file to run</h3><p>Right-click the file → <strong>Properties</strong> → <strong>Permissions</strong>. Enable <strong>Executable as Program</strong> or <strong>Allow executing file as program</strong>, depending on your desktop. Open the file. A browser download does not keep Linux’s execute permission.</p><details class="setup-alternative"><summary>Prefer a terminal, or the file manager will not open it?</summary><p>Open a terminal in the folder containing the file and run:</p><div class="command-box"><pre><code>chmod u+x VoiceFlow_Linux
 ./VoiceFlow_Linux</code></pre><button type="button" data-copy-command>Copy commands</button></div><p>The first command grants your user permission to run this file. The second opens the app. No sudo is needed to launch VoiceFlow.</p></details></li>
-                <li><h3>Choose your microphone and try dictation</h3><p>Choose the input in your desktop’s <strong>Sound settings</strong>. VoiceFlow uses that default device; it has no separate microphone picker. Follow the welcome tour and the <a href="#first-dictation">first dictation steps</a>. After the first launch, you can find VoiceFlow in your applications menu; keep the executable in that permanent folder.</p></li>
+                <li><h3>Choose your microphone and try dictation</h3><p>Choose the input in your desktop’s <strong>Sound settings</strong>. VoiceFlow Desk uses that default device; it has no separate microphone picker. Follow the welcome tour and the <a href="#first-dictation">first dictation steps</a>. After the first launch, you can find VoiceFlow Desk in your applications menu; keep the executable in that permanent folder.</p></li>
             </ol>
-            <details class="faq-item" id="linux-clipboard"><summary>Only if pasting fails: install a clipboard helper</summary><div class="faq-body"><p>The app has a clipboard fallback. If pasting is unreliable or Home asks for a helper, install one small desktop tool once. On <strong>Ubuntu/Debian with GNOME or X11</strong>:</p><div class="command-box"><pre><code>sudo apt install xclip</code></pre><button type="button" data-copy-command>Copy command</button></div><p>On <strong>KDE, Sway or Hyprland using Wayland</strong>, use:</p><div class="command-box"><pre><code>sudo apt install wl-clipboard</code></pre><button type="button" data-copy-command>Copy command</button></div><p>These apt commands are for Ubuntu/Debian. On other distributions, install the same helper with your distribution’s package manager. GNOME uses xclip to avoid a clipboard focus problem. Restart VoiceFlow afterward.</p></div></details>
-            <details class="faq-item" id="wayland"><summary>Only on Wayland: allow global shortcuts and typing</summary><div class="faq-body"><p>If VoiceFlow’s Home page shows <strong>One-time Linux setup needed for Wayland</strong>, your desktop is blocking apps from reading or sending keys in other apps. <strong>Skip these commands on X11</strong> or when Home reports no missing input permissions.</p><p><strong>Understand the permission:</strong> joining the input group lets programs running as your user read keyboard devices, including keys typed in other apps. Continue only if you accept that access. VoiceFlow cannot silently remove this desktop restriction. An X11 session, if your desktop offers one, is an alternative.</p><p>Copy the setup commands shown in the app, or use the same commands here:</p>
+            <details class="faq-item" id="linux-clipboard"><summary>Only if pasting fails: install a clipboard helper</summary><div class="faq-body"><p>The app has a clipboard fallback. If pasting is unreliable or Home asks for a helper, install one small desktop tool once. On <strong>Ubuntu/Debian with GNOME or X11</strong>:</p><div class="command-box"><pre><code>sudo apt install xclip</code></pre><button type="button" data-copy-command>Copy command</button></div><p>On <strong>KDE, Sway or Hyprland using Wayland</strong>, use:</p><div class="command-box"><pre><code>sudo apt install wl-clipboard</code></pre><button type="button" data-copy-command>Copy command</button></div><p>These apt commands are for Ubuntu/Debian. On other distributions, install the same helper with your distribution’s package manager. GNOME uses xclip to avoid a clipboard focus problem. Restart VoiceFlow Desk afterward.</p></div></details>
+            <details class="faq-item" id="wayland"><summary>Only on Wayland: allow global shortcuts and typing</summary><div class="faq-body"><p>If VoiceFlow Desk’s Home page shows <strong>One-time Linux setup needed for Wayland</strong>, your desktop is blocking apps from reading or sending keys in other apps. <strong>Skip these commands on X11</strong> or when Home reports no missing input permissions.</p><p><strong>Understand the permission:</strong> joining the input group lets programs running as your user read keyboard devices, including keys typed in other apps. Continue only if you accept that access. VoiceFlow Desk cannot silently remove this desktop restriction. An X11 session, if your desktop offers one, is an alternative.</p><p>Copy the setup commands shown in the app, or use the same commands here:</p>
                 <div class="command-box"><pre><code>sudo usermod -aG input "$USER"
 echo 'KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"' | sudo tee /etc/udev/rules.d/99-voiceflow-uinput.rules
 echo uinput | sudo tee /etc/modules-load.d/voiceflow-uinput.conf
 sudo modprobe uinput &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</code></pre><button type="button" data-copy-command>Copy setup commands</button></div>
-                <p>When sudo asks, enter your <strong>computer’s login password</strong> in the terminal. Characters will not appear while typing. Then <strong>log out of your desktop and log back in</strong>; restarting just the app does not activate new group membership. Open VoiceFlow as your normal user, never with sudo.</p>
+                <p>When sudo asks, enter your <strong>computer’s login password</strong> in the terminal. Characters will not appear while typing. Then <strong>log out of your desktop and log back in</strong>; restarting just the app does not activate new group membership. Open VoiceFlow Desk as your normal user, never with sudo.</p>
                 <p>On a managed computer, ask your administrator instead of changing device permissions yourself.</p>
             </div></details>
             <div class="table-wrap"><table class="data-table"><caption>Linux desktop support</caption><thead><tr><th scope="col">Your desktop session</th><th scope="col">Dictation / shortcuts / paste</th><th scope="col">Per-app profiles and voice edit</th></tr></thead><tbody><tr><th scope="row">X11</th><td>Supported</td><td>Supported</td></tr><tr><th scope="row">Sway / Hyprland Wayland</th><td>After input setup</td><td>Supported with compositor tools</td></tr><tr><th scope="row">GNOME / KDE Wayland</th><td>After input setup</td><td>Unavailable: focused app is not exposed</td></tr></tbody></table></div>
@@ -119,12 +120,12 @@ sudo modprobe uinput &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; s
             <div class="section-header"><h2>Set up on <span class="gradient-text">Mac</span></h2><p>Preview for Apple Silicon (M-series). An Intel Mac build is not available. Real-Mac compatibility testing is still in progress.</p></div>
             <a class="btn-primary-outline setup-download" href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases/latest/download/VoiceFlow_Mac.zip">Download for Mac · Preview</a>
             <ol class="steps">
-                <li><h3>Unzip the download</h3><p>Open <strong>VoiceFlow_Mac.zip</strong>. If it contains <strong>VoiceFlow.app</strong>, move the app into Applications and open it. <strong>If you see only a file named VoiceFlow</strong>, you have the older standalone build; use the legacy instructions below.</p></li>
+                <li><h3>Unzip the download</h3><p>Open <strong>VoiceFlow_Mac.zip</strong>. If it contains <strong>VoiceFlow Desk.app</strong> (or the earlier <strong>VoiceFlow.app</strong>), move the app into Applications and open it. <strong>If you see only a file named VoiceFlow Desk</strong>, you have the older standalone build; use the legacy instructions below.</p></li>
                 <li><h3>Approve this app if macOS asks</h3><p>Download only from our official releases. If macOS blocks an unidentified developer and you trust this download, first try opening it, then look in <strong>System Settings → Privacy &amp; Security</strong> for <strong>Open Anyway</strong>. Do not disable Gatekeeper for all apps. If your Mac reports malware, do not bypass that warning. <a href="https://support.apple.com/en-us/102445">Apple’s explanation</a>.</p></li>
-                <li><h3>Allow microphone and keyboard control</h3><p>Under <strong>System Settings → Privacy &amp; Security</strong>, allow the app under <strong>Microphone</strong> and <strong>Accessibility</strong>. Allow <strong>Input Monitoring</strong> if prompted. The older standalone build may show Terminal or Python as the permission target. Restart VoiceFlow after changing permissions.</p></li>
+                <li><h3>Allow microphone and keyboard control</h3><p>Under <strong>System Settings → Privacy &amp; Security</strong>, allow the app under <strong>Microphone</strong> and <strong>Accessibility</strong>. Allow <strong>Input Monitoring</strong> if prompted. The older standalone build may show Terminal or Python as the permission target. Restart VoiceFlow Desk after changing permissions.</p></li>
                 <li><h3>Try dictation</h3><p>Use the <a href="#first-dictation">first dictation steps</a>. Alt is labelled <strong>Option (⌥)</strong> on a Mac, so the default dictation shortcut is Option+Shift. Use <strong>Command+V</strong> for manual paste.</p></li>
             </ol>
-            <details class="faq-item" id="mac-legacy"><summary>The ZIP contains “VoiceFlow”, not “VoiceFlow.app”</summary><div class="faq-body"><p>The older Mac release contains a standalone Apple Silicon executable rather than the newer app bundle. Keep it in a permanent folder and open Terminal in that folder:</p><div class="command-box"><pre><code>chmod u+x VoiceFlow
+            <details class="faq-item" id="mac-legacy"><summary>The ZIP contains “VoiceFlow Desk”, not “VoiceFlow.app”</summary><div class="faq-body"><p>The older Mac release contains a standalone Apple Silicon executable rather than the newer app bundle. Keep it in a permanent folder and open Terminal in that folder:</p><div class="command-box"><pre><code>chmod u+x VoiceFlow Desk
 ./VoiceFlow</code></pre><button type="button" data-copy-command>Copy launch commands</button></div><p>Follow any per-app security approval and permissions above. If the preview will not start or cannot request microphone access on your Mac, <a href="#contact">report it</a>; the next native app bundle still needs real-Mac validation. Do not install Linux packages or disable macOS security to work around it.</p></div></details>
         </section>
 
@@ -133,12 +134,12 @@ sudo modprobe uinput &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; s
             <ol class="steps">
                 <li><h3>Choose local or cloud speech</h3><p>In Settings, choose <strong>Local Whisper</strong> to process speech on this computer. Keep an internet connection for the first model download; subsequent local transcription can work offline. Or choose <strong>Cloud Whisper</strong> and save your own Groq key. In newer versions these controls are under <strong>Settings → Dictation</strong>. Apply your settings.</p></li>
                 <li><h3>Hold, speak and release</h3><p>Click in a text editor or browser field. Hold <strong>Alt+Shift</strong> (Option+Shift on Mac), speak a short sentence and release. Check the inserted text and History. Press <strong>Escape</strong> to cancel. To press once to start and again to stop, choose <strong>Toggle</strong> as the dictation mode.</p></li>
-                <li><h3>Add AI when you want it</h3><p>Dictation does not need AI Polish. For AI writing, <a href="#ai-setup">save your own Groq key or connect Local AI</a>, then enable AI Polish, Grammar fix or Smart Reply. No VoiceFlow account, paid activation or quota is required.</p></li>
+                <li><h3>Add AI when you want it</h3><p>Dictation does not need AI Polish. For AI writing, <a href="#ai-setup">save your own Groq key or connect Local AI</a>, then enable AI Polish, Grammar fix or Smart Reply. No VoiceFlow Desk account, paid activation or quota is required.</p></li>
             </ol>
-            <p class="setup-note">Before relying on it, test your microphone, shortcuts and paste in your own apps. Quit and reopen VoiceFlow once to check that your settings and History are kept.</p>
+            <p class="setup-note">Before relying on it, test your microphone, shortcuts and paste in your own apps. Quit and reopen VoiceFlow Desk once to check that your settings and History are kept.</p>
         </section>
 
-        <section id="guide" class="section-container narrow" data-video data-video-title="VoiceFlow video guide" hidden>
+        <section id="guide" class="section-container narrow" data-video data-video-title="VoiceFlow Desk video guide" hidden>
             <div class="section-header"><h2>Watch the <span class="gradient-text">video guide</span></h2><p>Follow the written platform instructions above for the latest permissions and installation steps.</p></div>
             <div class="video-frame" data-video-frame></div>
         </section>
@@ -176,7 +177,7 @@ sudo modprobe uinput &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; s
                         </tr>
                         <tr>
                             <th scope="row">Copy a message, then hold <span class="keys"><kbd>Ctrl</kbd> + <kbd>Shift</kbd></span></th>
-                            <td><strong>Smart Reply.</strong> Say your answer, and VoiceFlow writes a full, polite reply.</td>
+                            <td><strong>Smart Reply.</strong> Say your answer, and VoiceFlow Desk writes a full, polite reply.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -188,7 +189,7 @@ sudo modprobe uinput &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; s
         <section id="ai-setup" class="section-container narrow">
             <div class="section-header">
                 <h2>One key for <span class="gradient-text">speech and AI</span></h2>
-                <p>No VoiceFlow account, subscription or feature unlock is needed.</p>
+                <p>No VoiceFlow Desk account, subscription or feature unlock is needed.</p>
             </div>
             <div class="prose">
                 <ol>
@@ -197,7 +198,7 @@ sudo modprobe uinput &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; s
                     <li>Select <strong>Cloud Whisper</strong> for cloud speech, or keep <strong>Local Whisper</strong> if you want speech processed on this computer.</li>
                     <li>For AI using the same key, leave <strong>Use Local AI</strong> off in <strong>Settings → AI &amp; Writing</strong>. Turn on <strong>AI Polish</strong> if you want to polish each dictation. Voice Edit, Grammar fix, Smart Reply and your AI presets use the same key.</li>
                 </ol>
-                <p>VoiceFlow adds no usage quota. Groq may apply rate limits, availability restrictions or charges to your account. A chat-app subscription is separate from an API key. Direct cloud support currently uses Groq; keys from other cloud providers cannot be used in this field.</p>
+                <p>VoiceFlow Desk adds no usage quota. Groq may apply rate limits, availability restrictions or charges to your account. A chat-app subscription is separate from an API key. Direct cloud support currently uses Groq; keys from other cloud providers cannot be used in this field.</p>
                 <h3 id="local-ai">Use local speech and AI</h3>
                 <ol>
                     <li>Choose <strong>Local Whisper</strong> as your speech engine. The speech model downloads on first use.</li>
@@ -245,13 +246,13 @@ sudo modprobe uinput &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; s
                 <details class="faq-item">
                     <summary>The first local transcription is slow</summary>
                     <div class="faq-body">
-                        <p>The first time you use Local Whisper, VoiceFlow downloads the speech model. This happens only once. After that, local transcription is much faster.</p>
+                        <p>The first time you use Local Whisper, VoiceFlow Desk downloads the speech model. This happens only once. After that, local transcription is much faster.</p>
                     </div>
                 </details>
                 <details class="faq-item" id="macos-permissions">
                     <summary>macOS: microphone, shortcuts or pasting do not work</summary>
                     <div class="faq-body">
-                        <p>Open <strong>System Settings → Privacy &amp; Security</strong>. Allow VoiceFlow under <strong>Microphone</strong> and <strong>Accessibility</strong>, and enable <strong>Input Monitoring</strong> if prompted. If you run from source, these permissions may belong to Terminal or Python instead. Restart VoiceFlow after changing permissions.</p>
+                        <p>Open <strong>System Settings → Privacy &amp; Security</strong>. Allow VoiceFlow Desk under <strong>Microphone</strong> and <strong>Accessibility</strong>, and enable <strong>Input Monitoring</strong> if prompted. If you run from source, these permissions may belong to Terminal or Python instead. Restart VoiceFlow Desk after changing permissions.</p>
                         <p>The default shortcuts use Option (Alt) and Control. Change them in Settings if another app uses the same combination. Use Command + V when pasting manually.</p>
                     </div>
                 </details>
@@ -276,7 +277,7 @@ sudo modprobe uinput &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; s
             <div class="card-grid two-col">
                 <div class="info-card">
                     <h3>Questions &amp; suggestions</h3>
-                    <p>Need setup help or have an idea for VoiceFlow? Email Hafiz Muhammad.</p>
+                    <p>Need setup help or have an idea for VoiceFlow Desk? Email Hafiz Muhammad.</p>
                     <p><a class="text-link contact-email" data-support-email href="mailto:hafiz.muhammad.dev1@gmail.com">hafiz.muhammad.dev1@gmail.com</a></p>
                 </div>
                 <div class="info-card">
@@ -290,9 +291,9 @@ sudo modprobe uinput &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; s
     <footer class="site-footer">
         <div class="footer-inner">
             <div class="footer-brand">
-                <a class="logo" href="index.html" aria-label="VoiceFlow home">
+                <a class="logo" href="index.html" aria-label="VoiceFlow Desk home">
                     <img src="assets/voiceflow-icon.svg" alt="" width="38" height="38">
-                    <span>VoiceFlow</span>
+                    <span>VoiceFlow Desk</span>
                 </a>
                 <p>Free, open-source dictation for Windows, Linux and macOS. Hold Alt + Shift, speak, and your words are typed in any app.</p>
                 <a class="footer-portfolio" href="https://hafizmuhammadshah42895.github.io/hafizmuhammad.dev/" target="_blank" rel="noopener noreferrer">
@@ -331,7 +332,7 @@ sudo modprobe uinput &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; s
             <a href="https://maptoleads.app/" target="_blank" rel="noopener noreferrer">MapToLeads <span aria-hidden="true">↗</span></a>
             <a href="https://invitesyou.me/" target="_blank" rel="noopener noreferrer">InvitesYou <span aria-hidden="true">↗</span></a>
         </nav>
-        <p class="footer-copy">&copy; 2026 Hafiz Muhammad. VoiceFlow is free, open-source software (MIT License).</p>
+        <p class="footer-copy">&copy; 2026 Hafiz Muhammad. VoiceFlow Desk is free, open-source software (MIT License).</p>
     </footer>
 </body>
 </html>

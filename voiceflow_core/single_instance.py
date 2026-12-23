@@ -7,7 +7,7 @@ ERROR_ALREADY_EXISTS = 183
 
 
 class SingleInstance:
-    """Ensures only a single instance of VoiceFlow runs at any time."""
+    """Ensures only a single instance of VoiceFlow Desk runs at any time."""
 
     def __init__(self, app_id: str = "VoiceFlow_App_Mutex"):
         self.app_id = app_id
@@ -57,13 +57,16 @@ class SingleInstance:
                 pass
             self._lock_file = None
 
-    def focus_existing_window(self, window_title: str = "VoiceFlow Dashboard") -> bool:
-        """Attempt to bring the already running VoiceFlow window to the foreground."""
+    def focus_existing_window(self, window_title: str = "VoiceFlow Desk Dashboard") -> bool:
+        """Attempt to bring the already running VoiceFlow Desk window to the foreground."""
         if sys.platform == "win32":
             try:
                 import ctypes
                 user32 = ctypes.windll.user32
                 hwnd = user32.FindWindowW(None, window_title)
+                if not hwnd:
+                    # A previous version may still be running during an upgrade.
+                    hwnd = user32.FindWindowW(None, "VoiceFlow Dashboard")
                 if hwnd:
                     # 9 = SW_RESTORE
                     user32.ShowWindow(hwnd, 9)

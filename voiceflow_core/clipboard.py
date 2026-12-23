@@ -30,7 +30,7 @@ def _linux_clipboard_backend() -> Optional[str]:
     """Pick a pyperclip backend that works while another app is focused, or None for Tk.
 
     pyperclip's own Linux fallbacks (GTK through gi, Qt) fail silently on Wayland
-    when VoiceFlow is not the focused window: the copy is ignored without an error,
+    when VoiceFlow Desk is not the focused window: the copy is ignored without an error,
     so the previous clipboard was pasted instead of the transcript.
     """
     has_wl_clipboard = linux_input.is_wayland() and bool(shutil.which("wl-copy") and shutil.which("wl-paste"))
@@ -154,7 +154,7 @@ def send_shortcut(key: str, shift: bool = False) -> None:
     """Send Ctrl(+Shift)+<key> (Cmd on macOS) to the focused application.
 
     On Wayland X11 fake key presses never reach native apps, so the kernel
-    virtual keyboard is used when VoiceFlow has permission for it.
+    virtual keyboard is used when VoiceFlow Desk has permission for it.
     """
     if linux_input.should_use_virtual_keyboard():
         linux_input.send_shortcut(key, shift=shift)

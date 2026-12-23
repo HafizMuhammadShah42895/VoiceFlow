@@ -147,9 +147,9 @@
             if (active) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
         });
-        if (pageTitle) pageTitle.textContent = page.dataset.title || 'VoiceFlow';
+        if (pageTitle) pageTitle.textContent = page.dataset.title || 'VoiceFlow Desk';
         if (pageSubtitle) pageSubtitle.textContent = page.dataset.subtitle || '';
-        document.title = name === 'home' ? 'VoiceFlow' : `${page.dataset.title} · VoiceFlow`;
+        document.title = name === 'home' ? 'VoiceFlow Desk' : `${page.dataset.title} · VoiceFlow Desk`;
         const isSettings = page.dataset.settings === 'true';
         if (applyBar) applyBar.hidden = !isSettings;
         document.body.classList.toggle('has-apply-bar', isSettings);
@@ -584,16 +584,16 @@
 
     const TIPS = [
         'Hold your shortcut, speak, then let go. Your words appear where the cursor is, in any app.',
-        'Select text, hold your dictation shortcut and say "make this shorter" or "translate to Spanish". VoiceFlow rewrites it.',
+        'Select text, hold your dictation shortcut and say "make this shorter" or "translate to Spanish". VoiceFlow Desk rewrites it.',
         'Select any text and press Ctrl + Space to fix its grammar instantly, without saying anything.',
-        'Copy a message, then hold your Smart Reply shortcut and say what you want to answer. VoiceFlow writes the reply.',
+        'Copy a message, then hold your Smart Reply shortcut and say what you want to answer. VoiceFlow Desk writes the reply.',
         'Say a voice snippet like "my email" on its own to type your full email address. Add snippets in Settings → Words & Snippets.',
-        'A word keeps coming out wrong? Click Fix on it in History, and VoiceFlow offers to remember the correction.',
+        'A word keeps coming out wrong? Click Fix on it in History, and VoiceFlow Desk offers to remember the correction.',
         'Give Slack a casual style and Outlook a professional one with Writing profiles in Settings → AI & Writing.',
         'Press Esc while recording to cancel. Nothing is typed.',
         'Prefer not to hold keys? Switch to Toggle mode: press once to start and once to stop.',
         'Add names and special words to Custom vocabulary so Whisper spells them right.',
-        'Mini Mode shows a tiny floating window, so you always see when VoiceFlow is listening.',
+        'Mini Mode shows a tiny floating window, so you always see when VoiceFlow Desk is listening.',
         'Long recordings or meetings? Drop the file into Transcribe a File and get the text in minutes.',
         'Every dictation is saved in History, even if pasting fails. You never lose what you said.',
         'Use Local Whisper and Local AI together and nothing ever leaves your computer.'
@@ -753,7 +753,7 @@
             { done: Boolean(config.main_dictation_ai), text: 'Turn on AI Polish', page: 'settings-ai', action: 'Turn on' },
             { done: ownWords, text: 'Add your own words or snippets', page: 'settings-words', action: 'Add' },
             { done: Array.isArray(config.writing_profiles) && config.writing_profiles.length > 0, text: 'Create a writing profile for an app', page: 'settings-ai', action: 'Create' },
-            { done: Boolean(config.run_at_startup), text: IS_WINDOWS ? 'Start VoiceFlow with Windows' : 'Start VoiceFlow when you sign in', page: 'settings-app', action: 'Turn on' }
+            { done: Boolean(config.run_at_startup), text: IS_WINDOWS ? 'Start VoiceFlow Desk with Windows' : 'Start VoiceFlow Desk when you sign in', page: 'settings-app', action: 'Turn on' }
         ];
         list.replaceChildren();
         items.forEach(item => {
@@ -1385,7 +1385,7 @@
                     const data = await response.json();
                     if (!response.ok || !data.ok) throw new Error(data.error || 'Setup failed');
                     onboardingModal.hidden = true;
-                    showToast(`Welcome to VoiceFlow! Hold ${formatHotkey(mainHotkeyKeys)} to dictate anytime.`);
+                    showToast(`Welcome to VoiceFlow Desk! Hold ${formatHotkey(mainHotkeyKeys)} to dictate anytime.`);
                 } catch (error) {
                     showToast(error.message || 'Could not finish setup');
                 }
@@ -1824,7 +1824,7 @@
                 if (manual && (!data || !data.ok)) {
                     showToast('Could not check for updates');
                 } else if (manual && !data.update_available) {
-                    showToast(`VoiceFlow ${data.current_version} is up to date`);
+                    showToast(`VoiceFlow Desk ${data.current_version} is up to date`);
                 }
                 if (data && data.ok && data.update_available) {
                     showUpdateBanner(data.latest_version, data.release_url);

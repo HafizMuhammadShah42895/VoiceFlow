@@ -6,7 +6,7 @@
     <meta name="voiceflow-token" content="{{ api_token }}">
     <meta name="voiceflow-version" content="{{ app_version }}">
     <meta name="voiceflow-website" content="{{ website_url }}">
-    <title>VoiceFlow</title>
+    <title>VoiceFlow Desk</title>
     <link rel="icon" href="/static/img/voiceflow-icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
@@ -64,8 +64,8 @@
         <!-- Sidebar -->
         <aside class="sidebar" aria-label="Main menu">
             <a class="sidebar-logo" href="#home" data-page="home">
-                <img src="/static/img/voiceflow-icon.svg" alt="VoiceFlow">
-                <span class="logo-text">VoiceFlow<span class="logo-caption">Your voice. In flow.</span></span>
+                <img src="/static/img/voiceflow-icon.svg" alt="VoiceFlow Desk">
+                <span class="logo-text">VoiceFlow Desk<span class="logo-caption">Your voice. In flow.</span></span>
             </a>
 
             <nav class="nav-menu">
@@ -85,7 +85,7 @@
                 <div class="nav-group">
                     <div class="nav-heading">Help</div>
                     <a href="#guide" class="nav-item" data-page="guide" data-label="How to Use"><svg><use href="#i-book"/></svg><span class="nav-label">How to Use</span></a>
-                    <a href="#about" class="nav-item" data-page="about" data-label="About VoiceFlow"><svg><use href="#i-info"/></svg><span class="nav-label">About</span></a>
+                    <a href="#about" class="nav-item" data-page="about" data-label="About VoiceFlow Desk"><svg><use href="#i-info"/></svg><span class="nav-label">About</span></a>
                 </div>
             </nav>
 
@@ -188,7 +188,7 @@
                         <section class="card">
                             <div class="card-header">
                                 <svg><use href="#i-check"/></svg>
-                                <div class="card-header-text"><h3>Get the most out of VoiceFlow</h3><p>Small steps that make dictation even better</p></div>
+                                <div class="card-header-text"><h3>Get the most out of VoiceFlow Desk</h3><p>Small steps that make dictation even better</p></div>
                             </div>
                             <div class="progress-label"><span id="setup-progress-text">0 of 6 done</span></div>
                             <div class="progress"><div class="progress-fill" id="setup-progress-fill"></div></div>
@@ -265,8 +265,8 @@
                             <section class="card share-card">
                                 <div class="share-emoji" aria-hidden="true"><svg><use href="#i-gift"/></svg></div>
                                 <div class="share-text">
-                                    <h3>Enjoying VoiceFlow?</h3>
-                                    <p>Share it with a friend or give it a star. It keeps VoiceFlow free for everyone.</p>
+                                    <h3>Enjoying VoiceFlow Desk?</h3>
+                                    <p>Share it with a friend or give it a star. It keeps VoiceFlow Desk free for everyone.</p>
                                     <div class="btn-row" style="margin-top: 10px;">
                                         <button class="btn-secondary share-copy" type="button"><svg><use href="#i-share"/></svg>Copy invite link</button>
                                         <a class="btn-secondary" href="{{ github_url }}" target="_blank"><svg><use href="#i-star"/></svg>Star on GitHub</a>
@@ -295,7 +295,7 @@
                         <div id="history-list" class="history-list" aria-live="polite"></div>
                         <p id="history-empty" class="history-empty"><svg aria-hidden="true"><use href="#i-message"/></svg><strong>A home for your words.</strong><span>Your next dictation will appear here, ready to find, copy or refine.</span></p>
                     </section>
-                    <p class="setting-help" style="text-align: center;">Tip: click <strong>Fix</strong> on a transcript to correct a word. VoiceFlow offers to remember the fix for next time.</p>
+                    <p class="setting-help" style="text-align: center;">Tip: click <strong>Fix</strong> on a transcript to correct a word. VoiceFlow Desk offers to remember the fix for next time.</p>
                 </section>
 
                 <!-- ======================== TRANSCRIBE ========================== -->
@@ -341,7 +341,7 @@
                     <section class="card settings-section">
                         <div class="card-header">
                             <svg><use href="#i-keyboard"/></svg>
-                            <div class="card-header-text"><h3>Shortcuts</h3><p>The keys you hold to talk to VoiceFlow</p></div>
+                            <div class="card-header-text"><h3>Shortcuts</h3><p>The keys you hold to talk to VoiceFlow Desk</p></div>
                         </div>
                         <div class="settings-grid">
                             <div class="setting-item">
@@ -349,7 +349,7 @@
                                     <label for="hotkey-1">Dictation shortcut</label>
                                     <div class="tooltip-container">
                                         <div class="tooltip-icon"><svg><use href="#i-help"/></svg></div>
-                                        <div class="tooltip-text">Use this for normal dictation. If text is selected, VoiceFlow records your instruction and rewrites that selected text instead.</div>
+                                        <div class="tooltip-text">Use this for normal dictation. If text is selected, VoiceFlow Desk records your instruction and rewrites that selected text instead.</div>
                                     </div>
                                 </div>
                                 <div class="hotkey-inputs">
@@ -375,7 +375,7 @@
                                     <label for="context-hotkey-1">Smart Reply shortcut</label>
                                     <div class="tooltip-container">
                                         <div class="tooltip-icon"><svg><use href="#i-help"/></svg></div>
-                                        <div class="tooltip-text">Copy an email or message, then hold this and say what you want to reply. VoiceFlow writes the reply.</div>
+                                        <div class="tooltip-text">Copy an email or message, then hold this and say what you want to reply. VoiceFlow Desk writes the reply.</div>
                                     </div>
                                 </div>
                                 <div class="hotkey-inputs">
@@ -481,7 +481,7 @@
                                     <button id="save-api-key" type="button" class="btn-primary">Save key</button>
                                     <button id="clear-api-key" type="button" class="btn-secondary history-delete">Remove</button>
                                 </div>
-                                <p class="setting-help" id="api-key-help">One key powers Cloud Whisper and every AI feature: AI Polish, Voice Edit, Grammar fix and Smart Reply. <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Create a Groq API key</a>, paste it here, then press <strong>Save key</strong>. No VoiceFlow account or subscription is needed. Groq's own usage limits and pricing apply.</p>
+                                <p class="setting-help" id="api-key-help">One key powers Cloud Whisper and every AI feature: AI Polish, Voice Edit, Grammar fix and Smart Reply. <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Create a Groq API key</a>, paste it here, then press <strong>Save key</strong>. No VoiceFlow Desk account or subscription is needed. Groq's own usage limits and pricing apply.</p>
                                 <p class="setting-help">For cloud speech, choose <strong>Cloud Whisper</strong> above and press <strong>Apply Settings</strong>. For cloud AI, turn off <strong>Use Local AI</strong> in AI &amp; Writing. Your key is saved in your operating-system credential store when available; otherwise it is saved in your local settings file.</p>
                             </div>
                         </div>
@@ -498,7 +498,7 @@
                         </div>
                         <div class="engine-cards" style="margin-bottom: 16px;">
                             <div class="engine-card"><strong>Local AI</strong>Runs on your computer or local network with Ollama, LM Studio, Jan, llama.cpp and others. No cloud API key is needed.</div>
-                            <div class="engine-card"><strong>Your Groq key · cloud</strong>Use every AI feature with your own key. No VoiceFlow subscription. <a href="#settings-dictation" data-page="settings-dictation">Add your API key</a>. Groq's usage limits and pricing apply.</div>
+                            <div class="engine-card"><strong>Your Groq key · cloud</strong>Use every AI feature with your own key. No VoiceFlow Desk subscription. <a href="#settings-dictation" data-page="settings-dictation">Add your API key</a>. Groq's usage limits and pricing apply.</div>
                         </div>
                         <div class="settings-grid">
                             <div class="setting-item full-width">
@@ -624,13 +624,13 @@
                 </section>
 
                 <!-- =================== SETTINGS: WORDS & SNIPPETS =================== -->
-                <section id="page-settings-words" class="page settings-page" data-title="Words &amp; Snippets" data-subtitle="Teach VoiceFlow your names, terms and shortcuts." data-settings="true">
+                <section id="page-settings-words" class="page settings-page" data-title="Words &amp; Snippets" data-subtitle="Teach VoiceFlow Desk your names, terms and shortcuts." data-settings="true">
                     <section class="card settings-section">
                         <div class="card-header">
                             <svg><use href="#i-book"/></svg>
-                            <div class="card-header-text"><h3>Custom vocabulary</h3><p>Names and words VoiceFlow should hear correctly</p></div>
+                            <div class="card-header-text"><h3>Custom vocabulary</h3><p>Names and words VoiceFlow Desk should hear correctly</p></div>
                         </div>
-                        <textarea id="custom-vocabulary" class="input-field" rows="3" placeholder="e.g. VoiceFlow, FastAPI, Hafiz, Kubernetes"></textarea>
+                        <textarea id="custom-vocabulary" class="input-field" rows="3" placeholder="e.g. VoiceFlow Desk, FastAPI, Hafiz, Kubernetes"></textarea>
                         <p class="setting-help" style="margin-top: 8px;">Separate words with commas. Helps Whisper spell people, products and jargon the right way.</p>
                     </section>
 
@@ -639,7 +639,7 @@
                             <svg><use href="#i-edit"/></svg>
                             <div class="card-header-text"><h3>Word replacements</h3><p>Always change one word or phrase into another</p></div>
                         </div>
-                        <textarea id="text-replacements" class="input-field prompt-area" rows="5" placeholder="voice flow => VoiceFlow&#10;open ai => OpenAI"></textarea>
+                        <textarea id="text-replacements" class="input-field prompt-area" rows="5" placeholder="voice flow desk => VoiceFlow Desk&#10;open ai => OpenAI"></textarea>
                         <p class="setting-help" style="margin-top: 8px;">One rule per line: <code>spoken phrase =&gt; replacement</code>. Works without AI.</p>
                     </section>
 
@@ -691,13 +691,13 @@
                         <div class="settings-grid">
                             <div class="setting-item full-width">
                                 <div class="setting-header">
-                                    <label for="startup-toggle">Start VoiceFlow when I sign in</label>
+                                    <label for="startup-toggle">Start VoiceFlow Desk when I sign in</label>
                                     <label class="toggle-switch">
                                         <input type="checkbox" id="startup-toggle">
                                         <span class="toggle-slider"></span>
                                     </label>
                                 </div>
-                                <p class="setting-help">VoiceFlow waits quietly in the tray, ready for your shortcut.</p>
+                                <p class="setting-help">VoiceFlow Desk waits quietly in the tray, ready for your shortcut.</p>
                             </div>
                             <div class="setting-item full-width">
                                 <label for="history-retention-select">Keep transcript history</label>
@@ -715,7 +715,7 @@
                     <section class="card">
                         <div class="card-header">
                             <svg><use href="#i-refresh"/></svg>
-                            <div class="card-header-text"><h3>Updates and welcome tour</h3><p>You have VoiceFlow {{ app_version }}</p></div>
+                            <div class="card-header-text"><h3>Updates and welcome tour</h3><p>You have VoiceFlow Desk {{ app_version }}</p></div>
                         </div>
                         <div class="btn-row">
                             <button class="btn-secondary" type="button" id="check-updates-btn"><svg><use href="#i-refresh"/></svg>Check for updates</button>
@@ -733,11 +733,11 @@
                 </section>
 
                 <!-- ============================ GUIDE ============================ -->
-                <section id="page-guide" class="page" data-title="How to Use" data-subtitle="Everything VoiceFlow can do, step by step.">
+                <section id="page-guide" class="page" data-title="How to Use" data-subtitle="Everything VoiceFlow Desk can do, step by step.">
                     <section class="card guide-video-card">
                         <div class="card-header">
                             <svg aria-hidden="true"><use href="#i-book"/></svg>
-                            <div class="card-header-text"><h3>See VoiceFlow in action</h3><p>Installation, speech setup and everyday writing features.</p></div>
+                            <div class="card-header-text"><h3>See VoiceFlow Desk in action</h3><p>Installation, speech setup and everyday writing features.</p></div>
                         </div>
                         <a class="btn-secondary" href="https://youtu.be/f1uw-dvn6tA" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-globe"/></svg>Watch the video guide on YouTube</a>
                     </section>
@@ -761,7 +761,7 @@
                     <section class="card">
                         <div class="step"><div class="step-num">1</div><p><strong>Dictate anywhere:</strong> Click where you want the text, hold <strong><span class="main-hotkey-label">Alt + Shift</span></strong>, speak, and let go. Your words are typed where the cursor is. Prefer not to hold keys? In <strong>Settings → Dictation</strong>, choose <strong>Toggle</strong>: press once to start and again to stop (it can also stop by itself after a few seconds of silence). Press <strong>Esc</strong> anytime to cancel.</p></div>
                         <div class="step"><div class="step-num">2</div><p><strong>Your history is safe:</strong> Every dictation is saved in <strong>History</strong>, even if pasting fails, so you never lose what you said. Copy, fix, retry or delete any of it. Old items are removed after the time you choose in <strong>Settings → App &amp; Appearance</strong>.</p></div>
-                        <div class="step"><div class="step-num">3</div><p><strong>Tray menu:</strong> VoiceFlow keeps running after you close this window. Use its icon near the clock to open this window, pause dictation, copy or paste your last transcript, undo the last AI edit, or check for updates. On Linux desktops without tray icons, closing the window minimizes it instead.</p></div>
+                        <div class="step"><div class="step-num">3</div><p><strong>Tray menu:</strong> VoiceFlow Desk keeps running after you close this window. Use its icon near the clock to open this window, pause dictation, copy or paste your last transcript, undo the last AI edit, or check for updates. On Linux desktops without tray icons, closing the window minimizes it instead.</p></div>
                         <div class="step"><div class="step-num">4</div><p><strong>Transcribe files:</strong> Open <strong>Transcribe a File</strong> and drop in a recording or video. The text appears there and in History.</p></div>
                     </section>
 
@@ -769,35 +769,35 @@
                     <section class="card">
                         <div class="step"><div class="step-num">1</div><p><strong>AI Polish:</strong> Turn it on in <strong>Settings → AI &amp; Writing</strong> (or on Home) to fix grammar and remove "um", repeats and false starts. It only cleans up your words: if you say a question, you get the question typed, never an answer.</p></div>
                         <div class="step"><div class="step-num">2</div><p><strong>Edit text with your voice:</strong> Select some text, hold <strong><span class="main-hotkey-label">Alt + Shift</span></strong>, and say what to change, like "make this more professional" or "shorten this". Changed your mind? Press <strong>Ctrl + Z</strong>, or use <strong>Undo Last AI Edit</strong> in the tray menu. This is off in terminals, code editors and Excel, where copying has side effects.</p></div>
-                        <div class="step"><div class="step-num">3</div><p><strong>Instant grammar fix:</strong> Select text and press <strong>Ctrl + Space</strong>. VoiceFlow fixes the grammar in place without you saying anything.</p></div>
-                        <div class="step"><div class="step-num">4</div><p><strong>Smart replies:</strong> Copy a message or email you want to answer, then hold <strong><span class="context-hotkey-label">Ctrl + Shift</span></strong> and say what you want to reply. VoiceFlow writes a polished reply.</p></div>
+                        <div class="step"><div class="step-num">3</div><p><strong>Instant grammar fix:</strong> Select text and press <strong>Ctrl + Space</strong>. VoiceFlow Desk fixes the grammar in place without you saying anything.</p></div>
+                        <div class="step"><div class="step-num">4</div><p><strong>Smart replies:</strong> Copy a message or email you want to answer, then hold <strong><span class="context-hotkey-label">Ctrl + Shift</span></strong> and say what you want to reply. VoiceFlow Desk writes a polished reply.</p></div>
                         <div class="step"><div class="step-num">5</div><p><strong>What runs the AI:</strong> <strong>Your own Groq API key</strong> (cloud) or <strong>Local AI</strong> (Ollama, LM Studio and other local servers). All AI features are included free. Add your key in <strong>Settings → Dictation</strong>, or enable <strong>Local AI</strong> in <strong>Settings → AI &amp; Writing</strong>.</p></div>
                     </section>
 
                     <h2 class="section-title">Make it yours</h2>
                     <section class="card">
                         <div class="step"><div class="step-num">1</div><p><strong>A different style for each app:</strong> In <strong>Settings → AI &amp; Writing → Writing profiles</strong>, give apps their own style. For example, short and friendly in Slack, professional in Outlook, or no AI changes in Chrome.</p></div>
-                        <div class="step"><div class="step-num">2</div><p><strong>Teach VoiceFlow your words:</strong> If a word keeps coming out wrong, open <strong>History</strong>, click <strong>Fix</strong>, and correct it. VoiceFlow offers to remember the fix. You can also add names to <strong>Custom vocabulary</strong>, and create <strong>Word replacements</strong> and <strong>Voice snippets</strong> (say "my email" to type your address) in <strong>Settings → Words &amp; Snippets</strong>.</p></div>
+                        <div class="step"><div class="step-num">2</div><p><strong>Teach VoiceFlow Desk your words:</strong> If a word keeps coming out wrong, open <strong>History</strong>, click <strong>Fix</strong>, and correct it. VoiceFlow Desk offers to remember the fix. You can also add names to <strong>Custom vocabulary</strong>, and create <strong>Word replacements</strong> and <strong>Voice snippets</strong> (say "my email" to type your address) in <strong>Settings → Words &amp; Snippets</strong>.</p></div>
                         <div class="step"><div class="step-num">3</div><p><strong>Make it look right:</strong> Choose Dark, Light or Match system, and your favourite accent colour, in <strong>Settings → App &amp; Appearance</strong>.</p></div>
                     </section>
 
                     <h2 class="section-title">If something doesn't work</h2>
                     <section class="card">
                         <div class="step"><div class="step-num">1</div><p><strong>Text isn't typed in an app:</strong> In <strong>Settings → Dictation</strong>, change <strong>How text is typed</strong> to <strong>Copy to clipboard only</strong>, then press Ctrl + V yourself after dictating.</p></div>
-                        <div class="step"><div class="step-num">2</div><p><strong>VoiceFlow can't hear you:</strong> Check your system's microphone permissions and input device. On Windows, allow desktop apps under <strong>Privacy &amp; security → Microphone</strong>. On macOS, allow VoiceFlow under <strong>Privacy &amp; Security → Microphone</strong>, plus <strong>Accessibility</strong> and <strong>Input Monitoring</strong> for shortcuts and pasting. On Linux, check the selected input in Sound settings. Then restart VoiceFlow.</p></div>
-                        <div class="step"><div class="step-num">3</div><p><strong>Linux (Wayland):</strong> Wayland needs a one-time permission so VoiceFlow can hear your shortcut and paste into other apps. If it is missing, a card at the top of <strong>Home</strong> shows the exact commands with a <strong>Copy commands</strong> button. Run them in a terminal, then log out and back in.</p></div>
+                        <div class="step"><div class="step-num">2</div><p><strong>VoiceFlow Desk can't hear you:</strong> Check your system's microphone permissions and input device. On Windows, allow desktop apps under <strong>Privacy &amp; security → Microphone</strong>. On macOS, allow VoiceFlow Desk under <strong>Privacy &amp; Security → Microphone</strong>, plus <strong>Accessibility</strong> and <strong>Input Monitoring</strong> for shortcuts and pasting. On Linux, check the selected input in Sound settings. Then restart VoiceFlow.</p></div>
+                        <div class="step"><div class="step-num">3</div><p><strong>Linux (Wayland):</strong> Wayland needs a one-time permission so VoiceFlow Desk can hear your shortcut and paste into other apps. If it is missing, a card at the top of <strong>Home</strong> shows the exact commands with a <strong>Copy commands</strong> button. Run them in a terminal, then log out and back in.</p></div>
                         <div class="step"><div class="step-num">4</div><p><strong>Updates:</strong> When a new version is out, an <strong>Update</strong> link appears at the bottom of the menu. Download the installer and run it. Your settings, history and keys are kept.</p></div>
                     </section>
 
                 </section>
 
                 <!-- ============================ ABOUT ============================ -->
-                <section id="page-about" class="page" data-title="About VoiceFlow" data-subtitle="What VoiceFlow is, how it works, and who makes it.">
+                <section id="page-about" class="page" data-title="About VoiceFlow Desk" data-subtitle="What VoiceFlow Desk is, how it works, and who makes it.">
                     <section class="card">
                         <div class="about-hero">
                             <img src="/static/img/voiceflow-icon.svg" alt="">
                             <div>
-                                <h2>VoiceFlow</h2>
+                                <h2>VoiceFlow Desk</h2>
                                 <p>Type with your voice in any app. Free, private and open source.</p>
                                 <div class="chips"><span class="chip">Version {{ app_version }}</span><span class="chip">MIT License</span><span class="chip">Windows, Linux &amp; macOS</span></div>
                             </div>
@@ -805,10 +805,10 @@
                     </section>
 
                     <section class="card prose">
-                        <div class="card-header"><svg><use href="#i-info"/></svg><h3>What is VoiceFlow?</h3></div>
-                        <p>VoiceFlow turns your speech into text, right where your cursor is. Emails, chats, documents, browsers, code comments: if you can type there, you can talk there. Most people speak three to four times faster than they type, so VoiceFlow saves you real time every day.</p>
-                        <p>It is more than dictation. VoiceFlow can clean up what you said, rewrite selected text when you tell it how, fix grammar with one shortcut, and write replies to messages you copied. It learns your words, adapts its style to each app, and keeps a safe history of everything you dictated.</p>
-                        <p>VoiceFlow is free and open source. Every feature is available on Windows, Linux and macOS without a VoiceFlow account. Use Local Whisper and an AI server on your own computer for offline processing, or add your own Groq API key for cloud speech and AI.</p>
+                        <div class="card-header"><svg><use href="#i-info"/></svg><h3>What is VoiceFlow Desk?</h3></div>
+                        <p>VoiceFlow Desk turns your speech into text, right where your cursor is. Emails, chats, documents, browsers, code comments: if you can type there, you can talk there. Most people speak three to four times faster than they type, so VoiceFlow Desk saves you real time every day.</p>
+                        <p>It is more than dictation. VoiceFlow Desk can clean up what you said, rewrite selected text when you tell it how, fix grammar with one shortcut, and write replies to messages you copied. It learns your words, adapts its style to each app, and keeps a safe history of everything you dictated.</p>
+                        <p>VoiceFlow Desk is free and open source. Every feature is available on Windows, Linux and macOS without a VoiceFlow Desk account. Use Local Whisper and an AI server on your own computer for offline processing, or add your own Groq API key for cloud speech and AI.</p>
                     </section>
 
                     <section class="card">
@@ -822,7 +822,7 @@
                     </section>
 
                     <section class="card">
-                        <div class="card-header"><svg><use href="#i-sparkles"/></svg><h3>Everything VoiceFlow can do</h3></div>
+                        <div class="card-header"><svg><use href="#i-sparkles"/></svg><h3>Everything VoiceFlow Desk can do</h3></div>
                         <div class="feature-grid">
                             <div class="feature"><svg class="card-icon"><use href="#i-mic"/></svg><div><h4>Dictate anywhere</h4><p>Any app that takes typing.</p></div></div>
                             <div class="feature"><svg class="card-icon"><use href="#i-sparkles"/></svg><div><h4>AI Polish</h4><p>Removes "um", repeats and fixes grammar.</p></div></div>
@@ -843,7 +843,7 @@
                         <div class="card-header"><svg><use href="#i-shield"/></svg><h3>Your privacy</h3></div>
                         <p><strong>You decide what leaves your computer.</strong> With the <strong>Local Whisper</strong> speech engine, your voice is turned into text on this computer and your recordings never leave it. Your history, settings and word lists are also stored only on this computer, and you can delete them anytime.</p>
                         <p>Some features use the cloud when you choose them. <strong>Cloud Whisper</strong> sends your recording directly to <strong>Groq</strong> using your own key. When <strong>Local AI</strong> is off, AI features send the relevant text directly to Groq: your dictation, selected text, or the message you copied to reply to.</p>
-                        <p>With <strong>Local AI</strong> on, AI text goes to the local server you configured. That may be this computer or another computer on your local network. VoiceFlow does not route your audio or text through a VoiceFlow account server.</p>
+                        <p>With <strong>Local AI</strong> on, AI text goes to the local server you configured. That may be this computer or another computer on your local network. VoiceFlow Desk does not route your audio or text through a VoiceFlow Desk account server.</p>
                         <p>To keep processing on this computer, use <strong>Local Whisper</strong> and turn on <strong>Use Local AI</strong> with a server running on this computer. Local models may need an internet connection for their first download.</p>
                     </section>
 
@@ -853,7 +853,7 @@
                             <li>A fresh design with a Home page, four settings pages, and Light and Dark themes.</li>
                             <li>Your stats: words, time saved, day streak, a weekly chart and milestones.</li>
                             <li>Free AI features with Local AI: Ollama, LM Studio, Jan, llama.cpp and more.</li>
-                            <li>Your own Groq key now powers cloud speech and every AI feature, with no VoiceFlow subscription.</li>
+                            <li>Your own Groq key now powers cloud speech and every AI feature, with no VoiceFlow Desk subscription.</li>
                             <li>Dictation and AI edits are skipped in password fields.</li>
                         </ul>
                     </section>
@@ -862,7 +862,7 @@
                         <div class="share-emoji" aria-hidden="true"><svg><use href="#i-heart"/></svg></div>
                         <div class="share-text">
                             <h3>Spread the word</h3>
-                            <p>VoiceFlow is made by one developer and grows by word of mouth. A share or a star helps a lot.</p>
+                            <p>VoiceFlow Desk is made by one developer and grows by word of mouth. A share or a star helps a lot.</p>
                             <div class="btn-row" style="margin-top: 10px;">
                                 <button class="btn-secondary share-copy" type="button"><svg><use href="#i-share"/></svg>Copy invite link</button>
                                 <a class="btn-secondary" href="{{ github_url }}" target="_blank"><svg><use href="#i-star"/></svg>Star on GitHub</a>
@@ -883,7 +883,7 @@
                             <a class="link-tile" href="{{ github_url }}/blob/main/THIRD_PARTY_NOTICES.md" target="_blank"><svg><use href="#i-layers"/></svg><span>Third-party notices</span></a>
                         </div>
                     </section>
-                    <p class="about-footer">VoiceFlow {{ app_version }} · Made with care by Hafiz Muhammad · Free and open source</p>
+                    <p class="about-footer">VoiceFlow Desk {{ app_version }} · Made with care by Hafiz Muhammad · Free and open source</p>
                 </section>
 
             </div>
@@ -917,7 +917,7 @@
                     <div><strong>2. Smart Reply (<span class="context-hotkey-label">Ctrl + Shift</span>)</strong><span>Copy a message, then hold the keys and say your answer.</span></div>
                     <div><strong>3. Local-first privacy</strong><span>Your history stays on this computer. The cloud is used only if you choose it.</span></div>
                 </div>
-                <p class="onboarding-note">Every feature is free: no VoiceFlow account or subscription. After this tour, add your own Groq API key in <strong>Settings → Dictation</strong> for cloud speech and AI, or use Local Whisper and Local AI. Groq's own usage limits and pricing apply.</p>
+                <p class="onboarding-note">Every feature is free: no VoiceFlow Desk account or subscription. After this tour, add your own Groq API key in <strong>Settings → Dictation</strong> for cloud speech and AI, or use Local Whisper and Local AI. Groq's own usage limits and pricing apply.</p>
                 <div class="wizard-actions">
                     <button id="wizard-next-1" class="btn-primary" type="button">Next: Test microphone →</button>
                 </div>
@@ -925,7 +925,7 @@
 
             <div id="wizard-step-2" class="wizard-step" style="display: none;">
                 <h2>Microphone test</h2>
-                <p class="subtitle">Speak a few words to check that VoiceFlow can hear you clearly.</p>
+                <p class="subtitle">Speak a few words to check that VoiceFlow Desk can hear you clearly.</p>
                 <div class="mic-test-container">
                     <div class="mic-icon-wrapper" id="mic-icon-wrapper">
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
@@ -949,7 +949,7 @@
                 </div>
                 <div class="wizard-actions dual">
                     <button id="wizard-prev-3" class="btn-secondary" type="button">← Back</button>
-                    <button id="onboarding-finish" class="btn-primary" type="button">Start using VoiceFlow →</button>
+                    <button id="onboarding-finish" class="btn-primary" type="button">Start using VoiceFlow Desk →</button>
                 </div>
             </div>
         </section>

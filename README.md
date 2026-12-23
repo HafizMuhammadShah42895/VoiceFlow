@@ -1,6 +1,6 @@
-# VoiceFlow
+# VoiceFlow Desk
 
-VoiceFlow is a free desktop dictation app for Windows, Linux and macOS that turns speech into text in any
+VoiceFlow Desk is a free desktop dictation app for Windows, Linux and macOS that turns speech into text in any
 application. Hold the global dictation shortcut, speak, and release to paste the
 transcript into the focused app.
 
@@ -10,7 +10,7 @@ transcript into the focused app.
 - Local Faster-Whisper or Cloud Whisper transcription with your own Groq API key
 - Every AI feature (AI Polish, Voice Edit, Grammar fix, Smart Reply and presets) works
   with the same personal Groq key, or with Local AI (Ollama, LM Studio and compatible servers).
-- No VoiceFlow account, subscription, activation key or paid feature gates. Provider limits
+- No VoiceFlow Desk account, subscription, activation key or paid feature gates. Provider limits
   and any provider charges apply to your own account.
 - Optional AI Polish with filler, repetition, stutter, and false-start cleanup
 - Context-aware replies based on explicitly copied clipboard text
@@ -22,7 +22,7 @@ transcript into the focused app.
 - Writing styles, deterministic word replacements, and reusable voice snippets
 - Writing profiles per app: give Slack, Outlook, Chrome, etc. their own style,
   AI Polish on/off, and instructions (pick apps from the ones currently open)
-- Learning from corrections: fix a transcript in History and VoiceFlow offers to
+- Learning from corrections: fix a transcript in History and VoiceFlow Desk offers to
   save the change as a word replacement (e.g. "docker compose" → "docker-compose")
 - Configurable history retention and one-click local-history deletion
 - Groq keys stored in the operating-system credential store when available (local-settings fallback)
@@ -77,7 +77,7 @@ Local AI takes priority for writing features. Only this computer or LAN server a
 are accepted in Local AI settings. Direct cloud integration currently supports Groq;
 ChatGPT/Claude/Gemini subscriptions or their API keys are not Groq keys.
 
-VoiceFlow has no paid service dependency. The separate `voiceflow-cloud` repository is
+VoiceFlow Desk has no paid service dependency. The separate `voiceflow-cloud` repository is
 retained for historical work and is not used by this desktop app.
 
 Run `python scripts/check_launch_ready.py` to check local release configuration and
@@ -89,21 +89,21 @@ For source installs, install PortAudio first (`brew install portaudio` on macOS;
 
 ## macOS setup and build
 
-Allow microphone access and enable VoiceFlow under **System Settings → Privacy & Security →
+Allow microphone access and enable VoiceFlow Desk under **System Settings → Privacy & Security →
 Accessibility** and **Input Monitoring** if prompted, then restart it. Source runs may
 show Python or Terminal as the permission target. These permissions enable recording,
-global shortcuts and pasting; no VoiceFlow account is required.
+global shortcuts and pasting; no VoiceFlow Desk account is required.
 
-`python build.py` on a Mac creates `dist/VoiceFlow.app`, including microphone permission
+`python build.py` on a Mac creates `dist/VoiceFlow Desk.app`, including microphone permission
 metadata, Keychain support, a Cocoa recording indicator and menu-bar integration.
 CI packages the app as `VoiceFlow_Mac.zip`. The build targets the runner's CPU architecture;
 it is not a universal Intel/Apple Silicon binary. Real Mac testing is still required before release.
 
 ## Linux setup
 
-VoiceFlow supports X11 with the system dependencies and a clipboard helper installed. On **Wayland** (the default on Ubuntu,
+VoiceFlow Desk supports X11 with the system dependencies and a clipboard helper installed. On **Wayland** (the default on Ubuntu,
 Fedora and most new distros), apps are not allowed to see keys typed into other
-apps or to send keys to them, so VoiceFlow uses the Linux input devices instead.
+apps or to send keys to them, so VoiceFlow Desk uses the Linux input devices instead.
 Run this once, then log out and back in:
 
 ```bash
@@ -118,7 +118,7 @@ missing. Being in the `input` group lets your user's programs read keyboard
 input, which is what makes global shortcuts possible on Wayland.
 
 Install `xclip` on GNOME Wayland or X11 (`sudo apt install xclip`). On KDE,
-Sway or Hyprland Wayland, install `wl-clipboard`. On GNOME, VoiceFlow uses
+Sway or Hyprland Wayland, install `wl-clipboard`. On GNOME, VoiceFlow Desk uses
 the X11 clipboard because `wl-copy` can take focus from the app you are dictating
 into. The GNOME clipboard fix from v3.2.2 is preserved.
 
@@ -131,7 +131,7 @@ What works where:
 | Writing profiles, app-aware formatting, voice edit | ✅ | ✅ | ❌ the focused app cannot be detected |
 
 On desktops without a tray icon (e.g. GNOME), closing the window minimizes it;
-launching VoiceFlow again brings the running window back.
+launching VoiceFlow Desk again brings the running window back.
 
 ## Test
 
@@ -192,5 +192,5 @@ in-app update check accurate.
 
 ## License
 
-VoiceFlow is free and open-source software under the [MIT License](LICENSE).
+VoiceFlow Desk is free and open-source software under the [MIT License](LICENSE).
 Bundled third-party packages keep their own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "voiceflow-admin",
+  "account_id": "5bc311526f1865dfc3dabf3742a371d6",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "keep_vars": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "observability": { "enabled": false },
+  "vars": {
+    "ADMIN_EMAIL": "hafiz.muhammad.dev1@gmail.com",
+    "CF_ACCESS_TEAM_DOMAIN": "",
+    "CF_ACCESS_AUD": "",
+    "CLOUDFLARE_ACCOUNT_ID": "5bc311526f1865dfc3dabf3742a371d6",
+    "ANALYTICS_HOSTNAME": "hafizmuhammadshah42895.github.io",
+    "ANALYTICS_PATH_PREFIX": "/VoiceFlow",
+    "TALLY_FORM_ID": "o9OlQb"
+  }
+}

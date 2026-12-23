@@ -88,26 +88,23 @@ def package(binary: Path, output: Path | None = None) -> Path:
         copy(ROOT / "THIRD_PARTY_NOTICES.md", "usr/share/doc/voiceflow/THIRD_PARTY_NOTICES.md")
         desktop = stage / "usr/share/applications/voiceflow.desktop"
         desktop.parent.mkdir(parents=True, exist_ok=True)
-        desktop.write_text(
-            "[Desktop Entry]\nType=Application\nName=VoiceFlow\n"
-            "Comment=Free speech dictation\nExec=/opt/voiceflow/VoiceFlow\n"
-            "TryExec=/opt/voiceflow/VoiceFlow\nIcon=voiceflow\nTerminal=false\n"
-            "Categories=Utility;Accessibility;\nStartupWMClass=VoiceFlow\n",
-            encoding="utf-8",
-        )
+        # Load the pure metadata helper without importing GUI/audio services via
+        # voiceflow_core.__init__ on a headless packaging runner.
+        metadata = runpy.run_path(str(ROOT / "voiceflow_core/linux_desktop.py"))
+        desktop.write_text(metadata['desktop_entry_content'](['/opt/voiceflow/VoiceFlow'], 'voiceflow'), encoding="utf-8")
         desktop.chmod(0o644)
         installed_size = sum(p.stat().st_size for p in stage.rglob("*") if p.is_file())
         control = stage / "DEBIAN/control"
         control.parent.mkdir()
         control.write_text(
             f"Package: voiceflow\nVersion: {version}\nArchitecture: {architecture}\n"
-            "Maintainer: Hafiz <hafizmuhammadshah11@gmail.com>\n"
+            "Maintainer: Hafiz Muhammad <hafiz.muhammad.dev1@gmail.com>\n"
             "Section: utils\nPriority: optional\n"
             f"Installed-Size: {(installed_size + 1023) // 1024}\n"
             f"Depends: libc6 (>= {glibc}), {', '.join(DEPENDENCIES)}\n"
             "Recommends: wl-clipboard\n"
             "Homepage: https://hafizmuhammadshah42895.github.io/VoiceFlow/\n"
-            "Description: Free desktop speech dictation and AI writing\n"
+            "Description: VoiceFlow Desk - free speech dictation and AI writing\n"
             " Use local speech recognition or your own Groq key.\n"
             " Wayland keyboard access is an optional, explicit user setup step.\n",
             encoding="utf-8",

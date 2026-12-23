@@ -136,8 +136,8 @@ class ApiTests(unittest.TestCase):
                 mock.patch.object(self.module.sys, "frozen", True, create=True), \
                 mock.patch.object(self.module.sys, "executable", "/opt/voiceflow/VoiceFlow"), \
                 mock.patch.object(self.module.os.path, "realpath", return_value="/opt/voiceflow/VoiceFlow"), \
-                mock.patch.object(self.module.os.path, "isfile", return_value=True), \
-                mock.patch.object(self.module.os.path, "expanduser", return_value=directory):
+                mock.patch("voiceflow_core.linux_desktop.Path.is_file", return_value=True), \
+                mock.patch.dict(self.module.os.environ, {"XDG_DATA_HOME": directory}):
             self.module.install_linux_desktop_entry()
             self.assertEqual(list(Path(directory).iterdir()), [])
 
@@ -147,16 +147,16 @@ class ApiTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="voiceflow launcher ") as directory:
             apps = Path(directory) / "applications"
             icons = Path(directory) / "icons"
-            def user_path(path):
-                return str(apps if path.endswith("applications") else icons)
             with mock.patch.object(self.module.sys, "frozen", False, create=True), \
-                    mock.patch.object(self.module.os.path, "expanduser", side_effect=user_path):
+                    mock.patch.dict(self.module.os.environ, {"XDG_DATA_HOME": directory}):
                 self.module.install_linux_desktop_entry()
-            entry = (apps / "VoiceFlow.desktop").read_text()
+            entry = (apps / "voiceflow.desktop").read_text()
             self.assertIn('Exec="', entry)
             self.assertIn('" "', entry)
             self.assertIn('Terminal=false', entry)
-            self.assertTrue((icons / "voiceflow_icon.png").is_file())
+            self.assertIn('StartupWMClass=VoiceFlow', entry)
+            self.assertTrue((icons / "voiceflow.png").is_file())
+            self.assertFalse((apps / "VoiceFlow.desktop").exists())
 
     def test_api_rejects_requests_without_token(self):
         response = self.client.post("/api/history/latest/paste", base_url=self.base_url)
@@ -188,6 +188,7 @@ class ApiTests(unittest.TestCase):
 
     def test_dashboard_supports_personal_keys_without_subscription_controls(self):
         page = self.client.get("/", base_url=self.base_url).get_data(as_text=True)
+        self.assertIn('<title>VoiceFlow Desk</title>', page)
         self.assertIn('id="api-key"', page)
         self.assertIn("Groq", page)
         for removed in ('id="pro-card"', 'id="voiceflow-key"', 'id="sidebar-pro"', "pricing.html", "VoiceFlow Pro"):

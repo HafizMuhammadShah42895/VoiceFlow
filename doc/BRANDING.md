@@ -1,8 +1,8 @@
-# VoiceFlow identity
+# VoiceFlow Desk identity
 
 The shared mark combines a rounded V with two writing lines. Use the same mark
 for the website, desktop app, tray, installers and channel artwork. Keep the
-product name written as **VoiceFlow**.
+product name written as **VoiceFlow Desk**.
 
 ## Source and exports
 
@@ -52,3 +52,16 @@ updated. Operating systems and browsers may cache an old icon temporarily.
 The separate video project uses the same SVG for editable logo elements. Old
 screenshots and rendered MP4s contain baked-in imagery; they require deliberate
 recapture/rendering. Original video exports are preserved.
+
+## VoiceFlow Desk rename
+
+The public product name is **VoiceFlow Desk**. Keep the existing VF symbol and
+colours. Repository and website URLs, release asset filenames, the Linux desktop
+ID/window class, macOS bundle ID, credential-store service, startup identifiers
+and settings/history locations intentionally retain their original names. They
+are compatibility identifiers, not product display names.
+
+Do not rename those identifiers just to remove an old spelling: existing keys,
+history, app updates and Linux dock pins depend on them. The Mac bundle is now
+`VoiceFlow Desk.app`; its bundle identifier stays unchanged. Windows retains its
+original installer AppId and installation directory for upgrades.

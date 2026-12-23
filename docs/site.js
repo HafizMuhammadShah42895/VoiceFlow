@@ -1,5 +1,5 @@
 /*
- * VoiceFlow website helpers. No frameworks.
+ * VoiceFlow Desk website helpers. No frameworks.
  * Reads window.VOICEFLOW_SITE (from site-config.js) for optional support,
  * guide video and analytics settings. Also adds the mobile menu button.
  */
@@ -18,7 +18,7 @@
       try {
         callback(nodes[i]);
       } catch (err) {
-        if (window.console && console.warn) console.warn('VoiceFlow site:', err);
+        if (window.console && console.warn) console.warn('VoiceFlow Desk site:', err);
       }
     }
   }
@@ -89,7 +89,7 @@
       if (!holder.querySelector('iframe')) {
         var iframe = document.createElement('iframe');
         iframe.setAttribute('src', 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id));
-        iframe.setAttribute('title', section.getAttribute('data-video-title') || 'VoiceFlow video guide');
+        iframe.setAttribute('title', section.getAttribute('data-video-title') || 'VoiceFlow Desk video guide');
         iframe.setAttribute('loading', 'lazy');
         iframe.setAttribute('allow', 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
         iframe.setAttribute('allowfullscreen', '');
@@ -317,7 +317,7 @@
       try {
         steps[i]();
       } catch (err) {
-        if (window.console && console.warn) console.warn('VoiceFlow site:', err);
+        if (window.console && console.warn) console.warn('VoiceFlow Desk site:', err);
       }
     }
   }

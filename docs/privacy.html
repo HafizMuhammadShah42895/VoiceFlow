@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy Policy – VoiceFlow</title>
-    <meta name="description" content="How VoiceFlow handles your data: local history and settings, optional direct Groq requests using your key, and local AI processing.">
-    <meta property="og:title" content="Privacy Policy – VoiceFlow">
+    <title>Privacy Policy – VoiceFlow Desk</title>
+    <meta name="description" content="How VoiceFlow Desk handles your data: local history and settings, optional direct Groq requests using your key, and local AI processing.">
+    <meta property="og:title" content="Privacy Policy – VoiceFlow Desk">
     <meta property="og:description" content="What stays on your computer and what your chosen speech and AI engines send.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://hafizmuhammadshah42895.github.io/VoiceFlow/assets/voiceflow-social.png">
@@ -19,6 +19,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="site-config.js" defer></script>
+    <script src="downloads.js" defer></script>
     <script src="site.js" defer></script>
 </head>
 <body>
@@ -30,9 +31,9 @@
     </div>
 
     <header>
-        <a class="logo" href="index.html" aria-label="VoiceFlow home">
+        <a class="logo" href="index.html" aria-label="VoiceFlow Desk home">
             <img src="assets/voiceflow-icon.svg" alt="" width="38" height="38">
-            <span>VoiceFlow</span>
+            <span>VoiceFlow Desk</span>
         </a>
         <nav id="site-nav" aria-label="Main">
             <a href="index.html#features">Features</a>
@@ -46,21 +47,21 @@
     <main id="main">
         <section class="hero page-hero">
             <h1>Privacy <span class="gradient-text">Policy</span></h1>
-            <p class="legal-updated">Last updated: 23 December 2026</p>
+            <p class="legal-updated">Last updated: 24 December 2026</p>
         </section>
 
         <div class="prose-container">
             <article class="prose">
                 <div class="summary-box">
                     <h2>Your data follows your engine choices</h2>
-                    <p>VoiceFlow is a free desktop app by Hafiz Muhammad. There is no VoiceFlow account or hosted payment service in this version. Your history and settings are stored on your computer.</p>
+                    <p>VoiceFlow Desk is a free desktop app by Hafiz Muhammad. There is no VoiceFlow Desk account or hosted payment service in this version. Your history and settings are stored on your computer.</p>
                 </div>
                 <h2 id="desktop-app">What stays on your computer</h2>
                 <ul>
                     <li>History, settings, word replacements, snippets, writing profiles and AI presets are stored locally. History can be deleted in the app, and its retention period can be changed in Settings.</li>
                     <li>Local Whisper processes recordings on your computer. It downloads a model when needed; after the model is installed, local transcription can work offline.</li>
                     <li>Failed or interrupted recordings can be retained locally for recovery. They are removed after a successful retry or when the associated history item is deleted.</li>
-                    <li>VoiceFlow tries to store your Groq API key in the operating system's credential store. If that store is unavailable, the key is saved in the local settings file. Local AI server settings, including an optional server key, are also saved in that file. Protect your user account and do not share settings files.</li>
+                    <li>VoiceFlow Desk tries to store your Groq API key in the operating system's credential store. If that store is unavailable, the key is saved in the local settings file. Local AI server settings, including an optional server key, are also saved in that file. Protect your user account and do not share settings files.</li>
                 </ul>
                 <h2 id="processing">What is sent when you use speech and AI</h2>
                 <div class="table-wrap">
@@ -76,11 +77,14 @@
                     </table>
                 </div>
                 <p>With <strong>Use Local AI</strong> turned off, AI writing requests go directly to Groq using your key. Groq's data policies apply. With <strong>Use Local AI</strong> turned on, the text goes to the server address you configured on your computer or local network. Run that server on this computer to keep the text here; a network server's operator can process the text you send to it.</p>
-                <p>Speech and AI engines are separate choices. Local Whisper with cloud AI keeps the recording local but sends the transcript for AI processing. Cloud Whisper with Local AI still sends the recording to Groq. VoiceFlow does not route these requests through a VoiceFlow subscription server.</p>
+                <p>Speech and AI engines are separate choices. Local Whisper with cloud AI keeps the recording local but sends the transcript for AI processing. Cloud Whisper with Local AI still sends the recording to Groq. VoiceFlow Desk does not route these requests through a VoiceFlow Desk subscription server.</p>
                 <h2 id="network">Other network requests</h2>
                 <p>The app checks GitHub for updates and downloads speech models when needed. These requests do not include your transcripts or recordings, but the services receive normal connection information such as your IP address.</p>
                 <h2 id="website">This website and support</h2>
-                <p>The site is hosted on GitHub Pages and loads fonts from Google Fonts. These services receive normal web request information. Download pages also request public GitHub release metadata to offer an installer when it is available; that request contains no VoiceFlow settings, keys or transcripts. The site can optionally load Cloudflare Web Analytics if enabled in its configuration. A video, when configured, is embedded from YouTube's privacy-enhanced domain. The current site has no payment checkout or VoiceFlow account login.</p>
+                <p>The site is hosted on GitHub Pages and loads fonts from Google Fonts. These services receive normal web request information. Download pages also request public GitHub release metadata to offer an installer when it is available; that request contains no VoiceFlow Desk settings, keys or transcripts. Cloudflare Web Analytics measures aggregate visits, page views and traffic sources without using analytics cookies. Counts are estimates, and browser settings or blockers can prevent measurement. The tutorial uses YouTube's privacy-enhanced embed domain. The site has no payment checkout or customer account login.</p>
+                <h2 id="download-requests">Download request emails</h2>
+                <p>When the download email form is enabled, it asks for your email address and selected operating system before continuing to a download. The form is hosted by <a href="https://tally.so/privacy">Tally</a>; submitting it sends your answers and submission metadata to Tally. We use these details to record download requests and respond to related support or deletion requests. This does not create a VoiceFlow Desk account or subscribe you to marketing. Any future marketing subscription requires a separate choice.</p>
+                <p>The website does not save your form answers in browser storage or send them to visitor analytics. Submitted emails are available to the developer through Tally and a private dashboard, separate from this public site and its source code. Download request counts describe submitted forms, not successful downloads, verified email ownership or app installations. Public GitHub releases can also be downloaded directly. To request deletion of a submitted email, contact <a href="mailto:hafiz.muhammad.dev1@gmail.com">hafiz.muhammad.dev1@gmail.com</a>. Download emails are not needed to run the installed app.</p>
                 <p>If you contact us through GitHub Issues, your issue is public. Do not post API keys, private recordings or sensitive text. For questions, use <a data-support-email href="mailto:hafiz.muhammad.dev1@gmail.com">hafiz.muhammad.dev1@gmail.com</a>.</p>
             </article>
         </div>
@@ -89,9 +93,9 @@
     <footer class="site-footer">
         <div class="footer-inner">
             <div class="footer-brand">
-                <a class="logo" href="index.html" aria-label="VoiceFlow home">
+                <a class="logo" href="index.html" aria-label="VoiceFlow Desk home">
                     <img src="assets/voiceflow-icon.svg" alt="" width="38" height="38">
-                    <span>VoiceFlow</span>
+                    <span>VoiceFlow Desk</span>
                 </a>
                 <p>Free, open-source dictation for Windows, Linux and macOS. Hold Alt + Shift, speak, and your words are typed in any app.</p>
                 <a class="footer-portfolio" href="https://hafizmuhammadshah42895.github.io/hafizmuhammad.dev/" target="_blank" rel="noopener noreferrer">
@@ -130,7 +134,7 @@
             <a href="https://maptoleads.app/" target="_blank" rel="noopener noreferrer">MapToLeads <span aria-hidden="true">↗</span></a>
             <a href="https://invitesyou.me/" target="_blank" rel="noopener noreferrer">InvitesYou <span aria-hidden="true">↗</span></a>
         </nav>
-        <p class="footer-copy">&copy; 2026 Hafiz Muhammad. VoiceFlow is free, open-source software (MIT License).</p>
+        <p class="footer-copy">&copy; 2026 Hafiz Muhammad. VoiceFlow Desk is free, open-source software (MIT License).</p>
     </footer>
 </body>
 </html>
