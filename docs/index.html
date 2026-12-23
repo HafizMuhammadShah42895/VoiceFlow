@@ -8,10 +8,12 @@
     <meta property="og:title" content="VoiceFlow – Free AI Dictation for Windows, Linux and macOS">
     <meta property="og:description" content="Hold Alt + Shift, speak, and your words are typed in any app. Free and open source. Use local engines or your own Groq API key for speech and AI.">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://hafizmuhammadshah42895.github.io/VoiceFlow/assets/logo_final.png">
-    <meta name="twitter:card" content="summary">
-    <meta name="theme-color" content="#09090b">
-    <link rel="icon" href="assets/logo_icon.jpg">
+    <meta property="og:image" content="https://hafizmuhammadshah42895.github.io/VoiceFlow/assets/voiceflow-social.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#080e13">
+    <link rel="icon" href="assets/voiceflow-icon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="assets/favicon.ico">
+    <link rel="apple-touch-icon" href="assets/voiceflow-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,7 +21,7 @@
     <script src="site-config.js" defer></script>
     <script src="site.js" defer></script>
 </head>
-<body>
+<body class="home-page">
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="background-effects" aria-hidden="true">
         <div class="glow-orb purple"></div>
@@ -29,238 +31,161 @@
 
     <header>
         <a class="logo" href="index.html" aria-label="VoiceFlow home">
-            <img src="assets/logo_icon.jpg" alt="" width="38" height="38">
+            <img src="assets/voiceflow-icon.svg" alt="" width="38" height="38">
             <span>VoiceFlow</span>
         </a>
         <nav id="site-nav" aria-label="Main">
             <a href="#features">Features</a>
-            <a href="#privacy">Privacy</a>
+            <a href="#how-it-works">How it works</a>
             <a href="help.html">Help</a>
+            <a href="https://hafizmuhammadshah42895.github.io/hafizmuhammad.dev/" class="nav-portfolio" target="_blank" rel="noopener noreferrer">My Portfolio <span aria-hidden="true">↗</span></a>
             <a href="#download" class="btn-primary-outline">Download Free</a>
         </nav>
     </header>
 
     <main id="main">
-        <!-- Hero Section -->
-        <section class="hero">
-            <a class="hero-badge" href="help.html#ai-setup">All features free · Bring your own key or run locally</a>
-            <h1>Speak freely. Polish instantly. <br><span class="gradient-text">Type perfectly.</span></h1>
-            <p>VoiceFlow is a desktop app for Windows, Linux and macOS. Hold <strong>Alt + Shift</strong>, speak, and let go. Your words are typed into any app, and AI can fix your grammar too. No copying, no pasting, no switching windows.</p>
-
-            <div class="download-section" id="download">
-                <div class="button-group">
-                    <a href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases/latest/download/VoiceFlow_Setup.exe" class="btn-download windows">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2,22L11,20.8V12H2V22M12,20.7L22,19.3V12H12V20.7M22,4.7L12,3.3V11H22V4.7M11,4.8L2,3.8V11H11V4.8Z"/></svg>
-                        <div>
-                            <span>Download for Windows</span>
-                            <small>Windows 10/11 (.exe)</small>
-                        </div>
-                    </a>
-                    <a href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases/latest/download/VoiceFlow_Linux" class="btn-download linux">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6M12,8A4,4 0 0,0 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12A4,4 0 0,0 12,8Z"/></svg>
-                        <div>
-                            <span>Download for Linux</span>
-                            <small>Standalone App (Binary)</small>
-                        </div>
-                    </a>
-                </div>
-                <p class="github-note">On macOS? <a href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases">See available releases</a> or <a href="https://github.com/HafizMuhammadShah42895/VoiceFlow#run-locally">run from source</a>. See <a href="help.html#macos">macOS setup</a>; this update still needs testing on a real Mac.</p>
-                <p class="github-note">Free &amp; open source · No VoiceFlow account or subscription</p>
+        <section class="hero hero-home" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <a class="hero-badge" href="help.html#ai-setup"><span class="status-dot" aria-hidden="true"></span> Free. Open source. Yours.</a>
+                <h1 id="hero-title">A thought.<br>A voice.<br><span class="gradient-text">Already written.</span></h1>
+                <p>Stay with your ideas. VoiceFlow turns your voice into clear, polished text in the apps you already use.</p>
                 <div class="hero-actions">
-                    <a href="help.html#ai-setup" class="btn-primary-outline btn-lg">Set up speech and AI</a>
+                    <a class="btn-cta" href="#download">Get VoiceFlow <span aria-hidden="true">↗</span></a>
+                    <a class="text-action" href="https://youtu.be/f1uw-dvn6tA" target="_blank" rel="noopener noreferrer">Watch the guide <span aria-hidden="true">↗</span></a>
                 </div>
+                <p class="hero-platforms">Windows <span>·</span> Linux <span>·</span> macOS preview</p>
+                <div class="hero-creator"><span>Made by <strong>Hafiz Muhammad</strong></span><a href="https://hafizmuhammadshah42895.github.io/hafizmuhammad.dev/" target="_blank" rel="noopener noreferrer">Explore my portfolio <span aria-hidden="true">↗</span></a></div>
+            </div>
+            <div class="hero-studio" data-reveal>
+                <div class="studio-topline"><span><span class="studio-symbol" aria-hidden="true">◈</span> VOICEFLOW</span><span class="demo-caption">Interactive preview</span></div>
+                <div class="demo-modes" role="group" aria-label="Preview a VoiceFlow feature" hidden>
+                    <button type="button" data-demo-mode="dictate" aria-pressed="false">Dictate</button>
+                    <button type="button" data-demo-mode="polish" aria-pressed="true">AI Polish</button>
+                    <button type="button" data-demo-mode="reply" aria-pressed="false">Smart Reply</button>
+                </div>
+                <div class="voice-stage">
+                    <div class="voice-orbit" aria-hidden="true"><div class="orbit-ring"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/></svg></div>
+                    <div class="voice-wave" aria-hidden="true"><span style="--bar:14%;--delay:0ms"></span><span style="--bar:22%;--delay:23ms"></span><span style="--bar:30%;--delay:46ms"></span><span style="--bar:19%;--delay:69ms"></span><span style="--bar:42%;--delay:92ms"></span><span style="--bar:28%;--delay:115ms"></span><span style="--bar:55%;--delay:138ms"></span><span style="--bar:40%;--delay:161ms"></span><span style="--bar:66%;--delay:184ms"></span><span style="--bar:48%;--delay:207ms"></span><span style="--bar:78%;--delay:230ms"></span><span style="--bar:55%;--delay:253ms"></span><span style="--bar:88%;--delay:276ms"></span><span style="--bar:63%;--delay:299ms"></span><span style="--bar:98%;--delay:322ms"></span><span style="--bar:76%;--delay:345ms"></span><span style="--bar:58%;--delay:368ms"></span><span style="--bar:82%;--delay:391ms"></span><span style="--bar:67%;--delay:414ms"></span><span style="--bar:95%;--delay:437ms"></span><span style="--bar:72%;--delay:460ms"></span><span style="--bar:100%;--delay:483ms"></span><span style="--bar:64%;--delay:506ms"></span><span style="--bar:84%;--delay:529ms"></span><span style="--bar:56%;--delay:552ms"></span><span style="--bar:75%;--delay:575ms"></span><span style="--bar:92%;--delay:598ms"></span><span style="--bar:60%;--delay:621ms"></span><span style="--bar:82%;--delay:644ms"></span><span style="--bar:48%;--delay:667ms"></span><span style="--bar:70%;--delay:690ms"></span><span style="--bar:50%;--delay:713ms"></span><span style="--bar:61%;--delay:736ms"></span><span style="--bar:38%;--delay:759ms"></span><span style="--bar:55%;--delay:782ms"></span><span style="--bar:30%;--delay:805ms"></span><span style="--bar:42%;--delay:828ms"></span><span style="--bar:24%;--delay:851ms"></span><span style="--bar:35%;--delay:874ms"></span><span style="--bar:20%;--delay:897ms"></span><span style="--bar:28%;--delay:920ms"></span><span style="--bar:14%;--delay:943ms"></span></div>
+                    <p class="demo-source-label" id="demo-source-label">YOU SAY</p>
+                    <p class="demo-source" id="demo-source">“So, um, let’s move the meeting to Friday and, uh, share the designs before then.”</p>
+                </div>
+                <div class="demo-document" aria-live="polite" aria-atomic="true">
+                    <div class="document-heading"><span id="demo-result-label">POLISHED &amp; READY</span><span class="document-check" aria-hidden="true">✓</span></div>
+                    <p id="demo-result">Let’s move the meeting to Friday and share the designs beforehand.</p>
+                    <div class="document-footer"><span id="demo-detail">Your words, a little clearer.</span><button type="button" id="demo-replay" hidden>Replay <span aria-hidden="true">↻</span></button></div>
+                </div>
+                <div class="studio-bottom"><span class="keyboard-hint"><kbd>Alt</kbd> + <kbd>Shift</kbd><span>hold to speak</span></span><span class="demo-example">Illustrative example</span></div>
             </div>
         </section>
 
-        <!-- Video guide (hidden until a YouTube video ID is set in site-config.js) -->
-        <section id="guide" class="section-container" data-video data-video-title="VoiceFlow: the 4-minute guide" hidden>
-            <div class="section-header">
-                <h2>Watch the <span class="gradient-text">4-minute guide</span></h2>
-                <p>See dictation, Voice Edit, Grammar fix and Smart Reply in action.</p>
-            </div>
-            <div class="video-frame" data-video-frame></div>
+        <div class="workflow-strip section-container" aria-label="Works with your workflow">
+            <p>Keep your apps.<br><strong>Find your flow.</strong></p>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Email &amp; messages</span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8M8 16h6"/></svg>Notes &amp; documents</span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>Ideas &amp; code</span>
+        </div>
+
+        <section id="how-it-works" class="section-container process-section">
+            <div class="section-header section-split" data-reveal><div><p class="eyebrow">A lighter way to write</p><h2>Three steps.<br><span class="text-muted">Zero broken flow.</span></h2></div><p>From a passing thought to the right words. Keep your hands free and your focus where it belongs.</p></div>
+            <ol class="process-grid">
+                <li data-reveal><span class="step-index">01 /</span><div class="process-keys"><kbd>Alt</kbd><span>+</span><kbd>Shift</kbd></div><h3>Hold the shortcut.</h3><p>Click where you want to write, then hold Alt + Shift. On Mac, use Option + Shift.</p></li>
+                <li data-reveal><span class="step-index">02 /</span><div class="process-wave" aria-hidden="true"><span style="--bar:14%;--delay:0ms"></span><span style="--bar:22%;--delay:23ms"></span><span style="--bar:30%;--delay:46ms"></span><span style="--bar:19%;--delay:69ms"></span><span style="--bar:42%;--delay:92ms"></span><span style="--bar:28%;--delay:115ms"></span><span style="--bar:55%;--delay:138ms"></span><span style="--bar:40%;--delay:161ms"></span><span style="--bar:66%;--delay:184ms"></span><span style="--bar:48%;--delay:207ms"></span><span style="--bar:78%;--delay:230ms"></span><span style="--bar:55%;--delay:253ms"></span><span style="--bar:88%;--delay:276ms"></span><span style="--bar:63%;--delay:299ms"></span><span style="--bar:98%;--delay:322ms"></span><span style="--bar:76%;--delay:345ms"></span><span style="--bar:58%;--delay:368ms"></span><span style="--bar:82%;--delay:391ms"></span><span style="--bar:67%;--delay:414ms"></span><span style="--bar:95%;--delay:437ms"></span><span style="--bar:72%;--delay:460ms"></span><span style="--bar:100%;--delay:483ms"></span><span style="--bar:64%;--delay:506ms"></span><span style="--bar:84%;--delay:529ms"></span><span style="--bar:56%;--delay:552ms"></span><span style="--bar:75%;--delay:575ms"></span><span style="--bar:92%;--delay:598ms"></span><span style="--bar:60%;--delay:621ms"></span><span style="--bar:82%;--delay:644ms"></span><span style="--bar:48%;--delay:667ms"></span><span style="--bar:70%;--delay:690ms"></span><span style="--bar:50%;--delay:713ms"></span><span style="--bar:61%;--delay:736ms"></span><span style="--bar:38%;--delay:759ms"></span><span style="--bar:55%;--delay:782ms"></span><span style="--bar:30%;--delay:805ms"></span><span style="--bar:42%;--delay:828ms"></span><span style="--bar:24%;--delay:851ms"></span><span style="--bar:35%;--delay:874ms"></span><span style="--bar:20%;--delay:897ms"></span><span style="--bar:28%;--delay:920ms"></span><span style="--bar:14%;--delay:943ms"></span></div><h3>Think out loud.</h3><p>Speak naturally. Add AI Polish when you want cleaner grammar and fewer filler words.</p></li>
+                <li data-reveal><span class="step-index">03 /</span><div class="process-done" aria-hidden="true">Your next great idea.<span>↵</span></div><h3>Let your words land.</h3><p>Release the shortcut. Your text appears where you work, subject to your desktop permissions.</p></li>
+            </ol>
+            <a class="text-action" href="help.html#first-dictation">Your first dictation, step by step <span aria-hidden="true">↗</span></a>
         </section>
 
-        <!-- Use Cases Section -->
-        <section id="use-cases" class="section-container">
-            <div class="section-header">
-                <h2>Made for <span class="gradient-text">people who write a lot</span></h2>
-                <p>VoiceFlow fits into the apps you already use, so you spend less time typing.</p>
-            </div>
-            <div class="use-cases-grid">
-                <div class="use-case-card">
-                    <div class="use-case-icon" aria-hidden="true">👨‍⚕️</div>
-                    <h3>Medical &amp; Legal Professionals</h3>
-                    <p>Dictate notes, letters and documents straight into the software you already use. Add special terms as Word Replacements so they are spelled right every time. Choose Local Whisper to keep recordings on your computer.</p>
-                </div>
-                <div class="use-case-card">
-                    <div class="use-case-icon" aria-hidden="true">💻</div>
-                    <h3>Software Engineers</h3>
-                    <p>Stop typing long PR descriptions and tickets. Hold the shortcut, explain your changes in your own words, and let AI Polish turn them into clear, professional text.</p>
-                </div>
-                <div class="use-case-card">
-                    <div class="use-case-icon" aria-hidden="true">✍️</div>
-                    <h3>Writers &amp; Creators</h3>
-                    <p>Brainstorm out loud straight into Notion or Obsidian. Then select the text and use Voice Edit or your own AI presets to shape your ideas into clear paragraphs.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Detailed Features Section -->
         <section id="features" class="section-container">
-            <div class="section-header">
-                <h2>Everything happens <span class="gradient-text">where you type</span></h2>
-                <p>VoiceFlow works in the background, in the app you are already using. All features are free; permissions and integrations vary by operating system. See the <a href="help.html">setup guide</a>.</p>
+            <div class="section-header" data-reveal><p class="eyebrow">Small shortcuts. Big possibilities.</p><h2>Write at the speed<br><span class="gradient-text">of a good idea.</span></h2><p>Dictation is just the beginning. Every VoiceFlow feature is free.</p></div>
+            <div class="feature-grid">
+                <article class="feature-card feature-polish" data-reveal>
+                    <span class="feature-number">01 — AI WRITING</span><h3>A little polish.<br>A lot more you.</h3><p>Clean up filler words, fix grammar, and shape your tone. Choose natural, concise, professional or casual.</p>
+                    <div class="polish-comparison"><div><span>THE THOUGHT</span><p>“yeah so the server the server crashed cause it ran out of memory”</p></div><div><span>THE WORDS</span><p>The server crashed because it ran out of memory.</p><span class="polish-spark" aria-hidden="true">✧</span></div></div>
+                    <a class="text-action" href="help.html#ai-setup">Choose your AI engine <span aria-hidden="true">↗</span></a>
+                </article>
+                <article class="feature-card" data-reveal><span class="feature-number">02 — VOICE EDIT</span><div class="feature-glyph" aria-hidden="true">Aa<span>↗</span></div><h3>Say the change.</h3><p>Select text and say “make this more polite.” Voice Edit rewrites it in place. Or use a shortcut for a quick grammar fix.</p><span class="feature-footnote">Availability depends on your app and desktop.</span></article>
+                <article class="feature-card" data-reveal><span class="feature-number">03 — SMART REPLY</span><div class="reply-visual" aria-hidden="true"><span>Free on Friday?</span><span>Yes, let’s make it happen. ↗</span></div><h3>The right reply.<br>Without the rewrite.</h3><p>Copy a message, speak your answer, and let Smart Reply turn it into a complete response.</p></article>
+                <article class="feature-card feature-library" data-reveal><span class="feature-number">04 — YOUR WORKSPACE</span><h3>Everything in its place.</h3><div class="workspace-features"><div><span aria-hidden="true">↺</span><strong>Searchable history</strong><p>Find, copy and revisit your words.</p></div><div><span aria-hidden="true">≋</span><strong>File transcription</strong><p>Turn audio and video into text.</p></div><div><span aria-hidden="true">⌘</span><strong>Words &amp; snippets</strong><p>Make names and phrases your own.</p></div></div></article>
+                <article class="feature-card feature-mini" data-reveal><span class="feature-number">05 — MINI MODE</span><h3>A little space<br>for your voice.</h3><p>A compact floating window keeps VoiceFlow close while you focus on your work.</p><div class="mini-preview" aria-hidden="true"><span class="status-dot"></span><span>Ready to listen</span><span class="mini-key">⌥ ⇧</span></div></article>
             </div>
-
-            <div class="feature-showcase left">
-                <div class="feature-text">
-                    <div class="tag">Dictation</div>
-                    <h3>Hold Alt + Shift and speak</h3>
-                    <p>Click where you want the text, in Chrome, Word, Slack or any other app. Hold <strong>Alt + Shift</strong>, speak, and let go. VoiceFlow types your words for you.</p>
-                    <ul class="feature-list">
-                        <li>Works in any app, with no copy and paste</li>
-                        <li>Toggle Mode: press once to start and again to stop. It also stops by itself after a few seconds of silence.</li>
-                        <li>Press <strong>Esc</strong> to cancel</li>
-                        <li>English, Spanish, French, German, Urdu, Hindi and Arabic, plus auto-detect</li>
-                    </ul>
-                </div>
-                <div class="feature-visual">
-                    <div class="mockup-window">
-                        <div class="mockup-header">
-                            <span></span><span></span><span></span>
-                        </div>
-                        <div class="mockup-body">
-                            [Alt+Shift Held] Listening...<br><br>
-                            &gt; "I just finished the deployment, let's review the logs tomorrow."
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="feature-showcase right">
-                <div class="feature-text">
-                    <div class="tag">Edit with your voice</div>
-                    <h3>Voice Edit and Grammar Fix</h3>
-                    <p>Wrote something messy? Select the text, hold <strong>Alt + Shift</strong>, and say what to change, for example "make this more polite". VoiceFlow rewrites it in place. Only want the grammar fixed? Select the text and press <strong>Ctrl + Space</strong>. No speaking needed.</p>
-                    <ul class="feature-list">
-                        <li>The new text replaces the old text, right where it is</li>
-                        <li>Grammar fix with one shortcut, and you can change the shortcut</li>
-                        <li>Add your own AI presets, each with its own shortcut and prompt (for example Translate or Summarize)</li>
-                    </ul>
-                    <p class="feature-note">Voice Edit is not available in terminals, code editors and Excel.</p>
-                </div>
-                <div class="feature-visual">
-                    <div class="mockup-window dark">
-                        <div class="mockup-body text-center">
-                            <span class="ai-badge">✨ Voice Edit</span><br><br>
-                            <span class="mockup-label">Selected:</span> "send me the report now"<br>
-                            <span class="mockup-label">You say:</span> "make this more polite"<br>
-                            ↓<br>
-                            <strong style="color:var(--text-main)">"Could you please send me the report when you have a moment?"</strong>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="feature-showcase left">
-                <div class="feature-text">
-                    <div class="tag">AI Polish &amp; Smart Reply</div>
-                    <h3>Clean text and quick replies</h3>
-                    <p>Turn on <strong>AI Polish</strong> and VoiceFlow removes "um", repeats and false starts, and fixes your grammar. Need to answer a message? Copy it, hold <strong>Ctrl + Shift</strong>, and say your answer. <strong>Smart Reply</strong> writes a full, polite reply for you.</p>
-                    <ul class="feature-list">
-                        <li>Styles: natural, concise, professional or casual</li>
-                        <li>Writing Profiles per app, for example friendly in Slack and professional in Outlook</li>
-                        <li>AI Polish is optional. Turn it on or off at any time.</li>
-                    </ul>
-                </div>
-                <div class="feature-visual">
-                    <div class="mockup-window dark">
-                        <div class="mockup-body text-center">
-                            <span class="ai-badge">✨ AI Polish</span><br><br>
-                            "yeah so basically um the server the server crashed cause it ran out of memory"<br>
-                            ↓<br>
-                            <strong style="color:var(--text-main)">"The server crashed because it ran out of memory."</strong>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="feature-showcase right">
-                <div class="feature-text">
-                    <div class="tag">Useful extras</div>
-                    <h3>Everything else you need</h3>
-                    <p>VoiceFlow is more than live dictation.</p>
-                    <ul class="feature-list">
-                        <li><strong>History:</strong> Search and copy past dictations. Fix a word once and VoiceFlow remembers the fix. Retry recordings that failed.</li>
-                        <li><strong>Word Replacements and Voice Snippets:</strong> Say "my email" and VoiceFlow types your address.</li>
-                        <li><strong>File Transcription:</strong> Drop an audio or video file into the app to turn it into text.</li>
-                        <li><strong>Mini Mode and tray icon:</strong> Use a small floating window. VoiceFlow keeps running near the clock after you close the main window.</li>
-                    </ul>
-                </div>
-                <div class="feature-visual">
-                    <div class="mockup-grid">
-                        <div class="grid-box">History</div>
-                        <div class="grid-box">Voice Snippets</div>
-                        <div class="grid-box">File Transcription</div>
-                        <div class="grid-box">Mini Mode</div>
-                    </div>
-                </div>
-            </div>
+            <p class="section-footnote">Voice Edit is unavailable in terminals, code editors and Excel. Some integrations vary on Wayland. <a href="help.html">See features, shortcuts and platform guidance ↗</a></p>
         </section>
 
-        <!-- Free setup -->
-        <section id="free-setup" class="section-container">
-            <div class="card-grid two-col">
-                <div class="info-card">
-                    <h2>Your key, every feature</h2>
-                    <p>Add your own Groq API key once for Cloud Whisper, AI Polish, Voice Edit, Grammar fix and Smart Reply. VoiceFlow does not charge for access or impose a subscription quota. Your provider's limits and any charges still apply.</p>
-                    <a href="help.html#ai-setup" class="btn-primary-outline">Add your API key</a>
-                </div>
-                <div class="info-card">
-                    <h2>Prefer local processing?</h2>
-                    <p>Use Local Whisper for speech and a local AI server such as Ollama or LM Studio for writing features. After installing the models, you can work offline without an API key.</p>
-                    <a href="help.html#local-ai" class="btn-primary-outline">Set up Local AI</a>
-                </div>
-            </div>
+        <section id="privacy" class="section-container privacy-section">
+            <div class="privacy-intro" data-reveal><p class="eyebrow">Your voice. Your choice.</p><h2>A private space<br>for your <span class="gradient-text">thoughts.</span></h2><p>Choose how your words are processed. Your history stays on your computer, and you decide when cloud services are used.</p><a class="text-action" href="privacy.html">Read our privacy policy <span aria-hidden="true">↗</span></a><div class="privacy-emblem" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 8 82 21v25c0 25-32 45-32 45S18 71 18 46V21z"/><path d="m35 48 11 11 21-25"/></svg><span>LOCAL FIRST.<br>ALWAYS YOUR CHOICE.</span></div></div>
+            <div class="privacy-options" id="free-setup"><article data-reveal><span class="option-tag">ON YOUR COMPUTER</span><h3>Keep it local.</h3><p>Use Local Whisper for speech and a local AI server for writing. After downloading your models, you can work offline without an API key.</p><a class="text-action" href="help.html#local-ai">Set up local processing <span aria-hidden="true">↗</span></a></article><article data-reveal><span class="option-tag option-cloud">WITH YOUR OWN KEY</span><h3>Connect to the cloud.</h3><p>Use your Groq key for cloud speech or AI writing. Requests go directly to your provider. Its limits and any charges apply separately from VoiceFlow.</p><a class="text-action" href="help.html#ai-setup">Set up your API key <span aria-hidden="true">↗</span></a></article><p class="privacy-detail">Local speech and AI are separate settings. To keep both audio and text on this computer, use Local Whisper with an AI server running on this computer.</p></div>
         </section>
 
-        <!-- Privacy Section -->
-        <section id="privacy" class="section-container privacy-banner">
-            <div class="privacy-content">
-                <div class="privacy-icon" aria-hidden="true">🔒</div>
-                <h2>Your voice, your choice</h2>
-                <p class="lead">VoiceFlow can run fully offline. Cloud features are optional, and here is exactly what they send.</p>
-                <div class="privacy-grid privacy-grid-2">
-                    <div class="privacy-card">
-                        <h3>Offline speech with Local Whisper</h3>
-                        <p>Choose <strong>Local Whisper</strong> and your speech is turned into text on your own computer. Your recordings do not leave it.</p>
+        <section id="guide" class="section-container" data-video data-video-title="VoiceFlow video guide" hidden><div class="section-header"><p class="eyebrow">See it in action</p><h2>Your first flow.<br>In a few minutes.</h2><p>Watch the guide, then follow the latest setup instructions for your computer.</p></div><div class="video-frame" data-video-frame></div></section>
+
+        <section id="download" class="section-container download-section" aria-labelledby="download-heading">
+            <div class="download-heading" data-reveal><p class="eyebrow">Make room for your ideas</p><h2 id="download-heading">Your next chapter.<br><span>Starts with your voice.</span></h2><p>Choose your computer. Follow the guide. Find your flow.</p></div>
+                <div class="download-grid">
+                    <div class="download-card">
+                        <a href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases/latest/download/VoiceFlow_Setup.exe" class="btn-download windows">
+                            <span class="os-mark" aria-hidden="true">⊞</span><div><span>Download for Windows</span><small>Windows 10/11 · 64-bit installer</small></div>
+                        </a>
+                        <a class="setup-link" href="help.html#windows">Windows setup guide</a>
                     </div>
-                    <div class="privacy-card">
-                        <h3>Cloud features send only what they need</h3>
-                        <p>Cloud features only send something when you turn them on or use them. The <strong>Cloud Whisper</strong> speech engine sends your recording; with your own Groq key it goes straight to Groq. With Local AI turned off, AI Polish, Voice Edit, Grammar fix and Smart Reply send text directly to Groq using your key: your dictation, the text you selected, or the message you copied.</p>
+                    <div class="download-card">
+                        <a href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases/latest/download/VoiceFlow_Linux" class="btn-download linux" data-linux-download>
+                            <span class="os-mark os-linux" aria-hidden="true">&gt;_</span><div><span>Download for Linux</span><small data-linux-format>Ubuntu 24.04+ · Intel/AMD 64-bit</small></div>
+                        </a>
+                        <a class="setup-link" href="help.html#linux">Linux setup guide</a>
                     </div>
-                    <div class="privacy-card">
-                        <h3>Local history under your control</h3>
-                        <p>History and recovery recordings stay on your computer. Choose how long to keep history, or delete it in the app. Cloud requests go directly to your chosen provider; its data policies apply.</p>
-                    </div>
-                    <div class="privacy-card">
-                        <h3>Fully offline with Local AI</h3>
-                        <p>Use Local Whisper for speech and a <strong>local AI program</strong> (Ollama, LM Studio, Jan, llama.cpp and others) for the AI features. Run the AI server on this computer to keep text here, or choose a server on your local network.</p>
+                    <div class="download-card">
+                        <a href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases/latest/download/VoiceFlow_Mac.zip" class="btn-download macos">
+                            <svg class="os-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M8 21h8m-4-5v5"/></svg><div><span>Download for Mac</span><small>Apple Silicon · Preview (.zip)</small></div>
+                        </a>
+                        <a class="setup-link" href="help.html#macos">Mac setup guide</a>
                     </div>
                 </div>
-                <p class="privacy-footnote">History, settings and word lists are saved only on your computer. <a href="privacy.html">Read the full Privacy Policy</a></p>
-            </div>
-        </section>
+                <p class="download-note">Choose your computer, then follow its setup guide. The downloads include the app’s runtime: no Python, Node.js or Docker installation needed.</p>
+                <p class="github-note">Mac is a preview for Apple Silicon, not Intel. <a href="help.html#macos">Check the Mac instructions</a> before opening it.</p>
+                <p class="github-note">Free &amp; open source · No VoiceFlow account or subscription</p>
 
+            <a class="download-help" href="help.html#getting-started">New here? Start with the installation guide <span aria-hidden="true">↗</span></a>
+        </section>
         <!-- About Section -->
-        <section id="about" class="about-section">
+        <section id="about" class="about-section" aria-labelledby="developer-heading">
             <div class="about-content">
-                <div class="about-avatar" aria-hidden="true"><span>HM</span></div>
-                <div class="about-text">
-                    <h2>About the Developer</h2>
-                    <p>Hi, I'm <strong>Hafiz Muhammad</strong>, an independent software developer. I build tools that help people get more done. I made VoiceFlow to make dictation and AI grammar fixes easy in any app, on Windows, Linux and macOS.</p>
-                    <a href="https://hafizmuhammadshah42895.github.io/hafizmuhammad.dev/" target="_blank" rel="noopener" class="btn-primary-outline">Visit My Portfolio</a>
+                <div class="developer-intro">
+                    <div class="developer-identity">
+                        <div class="about-avatar" aria-hidden="true"><span>HM</span></div>
+                        <div>
+                            <p class="developer-eyebrow">Meet the developer</p>
+                            <h2 id="developer-heading">Hafiz Muhammad</h2>
+                        </div>
+                    </div>
+                    <p>I build tools that help people get more done. I made VoiceFlow to make dictation and AI writing easy on Windows, Linux and macOS.</p>
+                    <nav class="developer-socials" aria-label="Developer profiles">
+                        <a class="developer-social linkedin" href="https://www.linkedin.com/in/hafiz-muhammad-779399247" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+                        <a class="developer-social" href="https://github.com/HafizMuhammadShah42895" target="_blank" rel="noopener noreferrer">GitHub profile <span aria-hidden="true">↗</span></a>
+                    </nav>
+                    <a class="developer-email" data-support-email href="mailto:hafiz.muhammad.dev1@gmail.com">hafiz.muhammad.dev1@gmail.com</a>
+                </div>
+                <a class="portfolio-spotlight" href="https://hafizmuhammadshah42895.github.io/hafizmuhammad.dev/" target="_blank" rel="noopener noreferrer">
+                    <span class="portfolio-label">Explore my work</span>
+                    <strong>Visit my portfolio <span aria-hidden="true">↗</span></strong>
+                    <span class="portfolio-domain">hafizmuhammadshah42895.github.io/<wbr>hafizmuhammad.dev/</span>
+                    <span class="portfolio-caption">My projects, experience &amp; ways to connect</span>
+                </a>
+            </div>
+            <div class="developer-projects" aria-labelledby="more-products-heading">
+                <h3 id="more-products-heading">More products I've built</h3>
+                <div class="developer-project-grid">
+                    <a class="developer-project" href="https://maptoleads.app/" target="_blank" rel="noopener noreferrer">
+                        <span class="project-live">Live product</span>
+                        <h4>MapToLeads <span aria-hidden="true">↗</span></h4>
+                        <p>Find local businesses, match leads with AI, and manage outreach in one place.</p>
+                        <span class="project-domain">Explore maptoleads.app <span aria-hidden="true">→</span></span>
+                    </a>
+                    <a class="developer-project" href="https://invitesyou.me/" target="_blank" rel="noopener noreferrer">
+                        <span class="project-live">Live product</span>
+                        <h4>InvitesYou <span aria-hidden="true">↗</span></h4>
+                        <p>Create online invitations in English and Urdu, share your event, and collect RSVPs.</p>
+                        <span class="project-domain">Explore invitesyou.me <span aria-hidden="true">→</span></span>
+                    </a>
                 </div>
             </div>
         </section>
@@ -270,10 +195,14 @@
         <div class="footer-inner">
             <div class="footer-brand">
                 <a class="logo" href="index.html" aria-label="VoiceFlow home">
-                    <img src="assets/logo_icon.jpg" alt="" width="38" height="38">
+                    <img src="assets/voiceflow-icon.svg" alt="" width="38" height="38">
                     <span>VoiceFlow</span>
                 </a>
                 <p>Free, open-source dictation for Windows, Linux and macOS. Hold Alt + Shift, speak, and your words are typed in any app.</p>
+                <a class="footer-portfolio" href="https://hafizmuhammadshah42895.github.io/hafizmuhammad.dev/" target="_blank" rel="noopener noreferrer">
+                    <span>Developer portfolio</span>
+                    <strong>Hafiz Muhammad <span aria-hidden="true">↗</span></strong>
+                </a>
             </div>
             <nav class="footer-nav" aria-label="Footer">
                 <div>
@@ -294,12 +223,18 @@
                 <div>
                     <h2 class="footer-heading">Contact</h2>
                     <ul>
-                        <li><a data-support-email href="https://github.com/HafizMuhammadShah42895/VoiceFlow/issues">GitHub support</a></li>
+                        <li><a data-support-email href="mailto:hafiz.muhammad.dev1@gmail.com">hafiz.muhammad.dev1@gmail.com</a></li>
                         <li><a href="https://github.com/HafizMuhammadShah42895/VoiceFlow/issues">Report a bug on GitHub</a></li>
                     </ul>
                 </div>
             </nav>
         </div>
+        <nav class="footer-creator-links" aria-label="Developer and projects">
+            <a href="https://www.linkedin.com/in/hafiz-muhammad-779399247" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+            <a href="https://github.com/HafizMuhammadShah42895" target="_blank" rel="noopener noreferrer">GitHub profile <span aria-hidden="true">↗</span></a>
+            <a href="https://maptoleads.app/" target="_blank" rel="noopener noreferrer">MapToLeads <span aria-hidden="true">↗</span></a>
+            <a href="https://invitesyou.me/" target="_blank" rel="noopener noreferrer">InvitesYou <span aria-hidden="true">↗</span></a>
+        </nav>
         <p class="footer-copy">&copy; 2026 Hafiz Muhammad. VoiceFlow is free, open-source software (MIT License).</p>
     </footer>
 </body>

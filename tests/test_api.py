@@ -129,6 +129,35 @@ class ApiTests(unittest.TestCase):
     def delete(self, path, **kwargs):
         return self.request("DELETE", path, **kwargs)
 
+    def test_debian_install_uses_its_package_owned_launcher(self):
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(self.module.sys, "frozen", True, create=True), \
+                mock.patch.object(self.module.sys, "executable", "/opt/voiceflow/VoiceFlow"), \
+                mock.patch.object(self.module.os.path, "realpath", return_value="/opt/voiceflow/VoiceFlow"), \
+                mock.patch.object(self.module.os.path, "isfile", return_value=True), \
+                mock.patch.object(self.module.os.path, "expanduser", return_value=directory):
+            self.module.install_linux_desktop_entry()
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_portable_install_creates_quoted_user_launcher(self):
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory(prefix="voiceflow launcher ") as directory:
+            apps = Path(directory) / "applications"
+            icons = Path(directory) / "icons"
+            def user_path(path):
+                return str(apps if path.endswith("applications") else icons)
+            with mock.patch.object(self.module.sys, "frozen", False, create=True), \
+                    mock.patch.object(self.module.os.path, "expanduser", side_effect=user_path):
+                self.module.install_linux_desktop_entry()
+            entry = (apps / "VoiceFlow.desktop").read_text()
+            self.assertIn('Exec="', entry)
+            self.assertIn('" "', entry)
+            self.assertIn('Terminal=false', entry)
+            self.assertTrue((icons / "voiceflow_icon.png").is_file())
+
     def test_api_rejects_requests_without_token(self):
         response = self.client.post("/api/history/latest/paste", base_url=self.base_url)
         self.assertEqual(response.status_code, 403)

@@ -7,8 +7,7 @@
     <meta name="voiceflow-version" content="{{ app_version }}">
     <meta name="voiceflow-website" content="{{ website_url }}">
     <title>VoiceFlow</title>
-    <link rel="icon" href="/static/img/logo_icon.jpg" type="image/jpeg">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="/static/img/voiceflow-icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body data-status="idle">
@@ -65,12 +64,13 @@
         <!-- Sidebar -->
         <aside class="sidebar" aria-label="Main menu">
             <a class="sidebar-logo" href="#home" data-page="home">
-                <img src="/static/img/logo_icon.jpg" alt="VoiceFlow">
-                <span class="logo-text">VoiceFlow</span>
+                <img src="/static/img/voiceflow-icon.svg" alt="VoiceFlow">
+                <span class="logo-text">VoiceFlow<span class="logo-caption">Your voice. In flow.</span></span>
             </a>
 
             <nav class="nav-menu">
                 <div class="nav-group">
+                    <div class="nav-heading">Workspace</div>
                     <a href="#home" class="nav-item active" data-page="home" data-label="Home"><svg><use href="#i-home"/></svg><span class="nav-label">Home</span></a>
                     <a href="#history" class="nav-item" data-page="history" data-label="History"><svg><use href="#i-history"/></svg><span class="nav-label">History</span></a>
                     <a href="#transcribe" class="nav-item" data-page="transcribe" data-label="Transcribe a File"><svg><use href="#i-file"/></svg><span class="nav-label">Transcribe a File</span></a>
@@ -101,7 +101,8 @@
                     <a href="{{ website_url }}" target="_blank"><svg><use href="#i-globe"/></svg>Official website</a>
                     <a href="{{ developer_url }}" target="_blank"><svg><use href="#i-user"/></svg>About the developer</a>
                 </div>
-                <div class="version">v{{ app_version }}</div>
+                <div class="sidebar-edition"><span class="edition-dot" aria-hidden="true"></span><span>Free &amp; open source</span></div>
+                <div class="version">Version {{ app_version }}</div>
             </div>
         </aside>
 
@@ -109,6 +110,7 @@
         <main class="main-content">
             <header class="top-header">
                 <div class="top-header-titles">
+                    <span class="workspace-label">YOUR WORKSPACE</span>
                     <h1 id="page-title">Home</h1>
                     <p class="subtitle" id="page-subtitle">Your voice, typed anywhere.</p>
                 </div>
@@ -129,16 +131,24 @@
                     <div id="platform-issues" class="platform-issues" aria-live="polite"></div>
 
                     <div class="card home-hero">
-                        <div class="mic-orb" aria-hidden="true"><svg><use href="#i-mic"/></svg></div>
                         <div class="home-hero-text">
+                            <span class="eyebrow">LESS TYPING. MORE FLOW.</span>
                             <h2 id="home-greeting">Ready when you are</h2>
                             <p id="home-status-line">Click where you want text, hold <span class="kbd main-hotkey-label">Alt + Shift</span>, speak, then let go. Press <span class="kbd">Esc</span> to cancel.</p>
                             <div class="btn-row">
-                                <button class="btn-secondary" type="button" data-go="transcribe"><svg><use href="#i-file"/></svg>Transcribe a file</button>
+                                <button class="btn-primary" type="button" data-go="transcribe"><svg><use href="#i-file"/></svg>Transcribe a file</button>
                                 <button class="btn-secondary" type="button" onclick="switchToMini()"><svg><use href="#i-expand"/></svg>Mini Mode</button>
                                 <button class="btn-ghost" type="button" data-go="guide">How it works <svg><use href="#i-arrow"/></svg></button>
                             </div>
                         </div>
+                        <div class="voice-signal" aria-hidden="true">
+                            <div class="signal-ring signal-ring-outer"></div>
+                            <div class="signal-ring signal-ring-inner"></div>
+                            <div class="signal-line"></div>
+                            <div class="mic-orb"><svg><use href="#i-mic"/></svg></div>
+                            <div class="signal-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        </div>
+                        <div class="hero-footnote"><svg><use href="#i-keyboard"/></svg><span>A little shortcut. A lot more possibility.</span></div>
                     </div>
 
                     <div class="stats-grid">
@@ -243,7 +253,7 @@
 
                         <div style="display: flex; flex-direction: column; gap: 16px;">
                             <section class="card tip-card">
-                                <div class="tip-icon" aria-hidden="true">💡</div>
+                                <div class="tip-icon" aria-hidden="true"><svg><use href="#i-zap"/></svg></div>
                                 <div class="tip-body">
                                     <h3>Tip of the day</h3>
                                     <p id="tip-text">Hold your shortcut, speak, then let go. Your words appear where the cursor is.</p>
@@ -253,7 +263,7 @@
                                 </div>
                             </section>
                             <section class="card share-card">
-                                <div class="share-emoji" aria-hidden="true">🎁</div>
+                                <div class="share-emoji" aria-hidden="true"><svg><use href="#i-gift"/></svg></div>
                                 <div class="share-text">
                                     <h3>Enjoying VoiceFlow?</h3>
                                     <p>Share it with a friend or give it a star. It keeps VoiceFlow free for everyone.</p>
@@ -283,7 +293,7 @@
                             <button id="history-clear" class="btn-secondary history-delete" type="button">Clear all</button>
                         </div>
                         <div id="history-list" class="history-list" aria-live="polite"></div>
-                        <p id="history-empty" class="history-empty">No transcripts yet. Your next dictation will appear here.</p>
+                        <p id="history-empty" class="history-empty"><svg aria-hidden="true"><use href="#i-message"/></svg><strong>A home for your words.</strong><span>Your next dictation will appear here, ready to find, copy or refine.</span></p>
                     </section>
                     <p class="setting-help" style="text-align: center;">Tip: click <strong>Fix</strong> on a transcript to correct a word. VoiceFlow offers to remember the fix for next time.</p>
                 </section>
@@ -293,8 +303,9 @@
                     <section class="card drop-zone" id="drop-zone">
                         <div class="drop-content">
                             <div class="drop-icon"><svg><use href="#i-file"/></svg></div>
-                            <h3>Drop an audio or video file here</h3>
-                            <p class="subtitle">Or choose one from your computer. Long files can take a few minutes.</p>
+                            <span class="eyebrow">FROM RECORDING TO WRITING</span>
+                            <h3>Turn recordings into words.</h3>
+                            <p class="subtitle">Drop an audio or video file here, or choose one below. Long files can take a few minutes.</p>
                             <input type="file" id="file-upload" accept="audio/*,video/*,.m4a,.mp4,.mp3,.wav" style="display:none;">
                             <button class="btn-primary" type="button" onclick="document.getElementById('file-upload').click()">Choose a file</button>
                             <div class="format-list"><span class="chip">MP3</span><span class="chip">WAV</span><span class="chip">M4A</span><span class="chip">MP4</span><span class="chip">and more</span></div>
@@ -723,6 +734,14 @@
 
                 <!-- ============================ GUIDE ============================ -->
                 <section id="page-guide" class="page" data-title="How to Use" data-subtitle="Everything VoiceFlow can do, step by step.">
+                    <section class="card guide-video-card">
+                        <div class="card-header">
+                            <svg aria-hidden="true"><use href="#i-book"/></svg>
+                            <div class="card-header-text"><h3>See VoiceFlow in action</h3><p>Installation, speech setup and everyday writing features.</p></div>
+                        </div>
+                        <a class="btn-secondary" href="https://youtu.be/f1uw-dvn6tA" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-globe"/></svg>Watch the video guide on YouTube</a>
+                    </section>
+
                     <section class="card">
                         <div class="card-header">
                             <svg><use href="#i-keyboard"/></svg>
@@ -776,7 +795,7 @@
                 <section id="page-about" class="page" data-title="About VoiceFlow" data-subtitle="What VoiceFlow is, how it works, and who makes it.">
                     <section class="card">
                         <div class="about-hero">
-                            <img src="/static/img/logo_icon.jpg" alt="">
+                            <img src="/static/img/voiceflow-icon.svg" alt="">
                             <div>
                                 <h2>VoiceFlow</h2>
                                 <p>Type with your voice in any app. Free, private and open source.</p>
@@ -840,7 +859,7 @@
                     </section>
 
                     <section class="card share-card">
-                        <div class="share-emoji" aria-hidden="true">💜</div>
+                        <div class="share-emoji" aria-hidden="true"><svg><use href="#i-heart"/></svg></div>
                         <div class="share-text">
                             <h3>Spread the word</h3>
                             <p>VoiceFlow is made by one developer and grows by word of mouth. A share or a star helps a lot.</p>
@@ -881,7 +900,7 @@
     <div id="onboarding-modal" class="onboarding-backdrop" hidden>
         <section class="onboarding-card" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
             <div class="onboarding-header">
-                <img src="/static/img/logo_icon.jpg" alt="" class="onboarding-logo">
+                <img src="/static/img/voiceflow-icon.svg" alt="" class="onboarding-logo">
                 <div class="wizard-steps-indicator">
                     <span class="step-dot active" id="dot-1"></span>
                     <span class="step-dot" id="dot-2"></span>
@@ -890,7 +909,8 @@
             </div>
 
             <div id="wizard-step-1" class="wizard-step active">
-                <h2 id="onboarding-title">Welcome to VoiceFlow</h2>
+                <span class="eyebrow">A LITTLE LESS TYPING STARTS HERE</span>
+                <h2 id="onboarding-title">Welcome to your flow.</h2>
                 <p class="subtitle">Turn spoken words into polished text in any app. Fast, private and local-first.</p>
                 <div class="onboarding-points">
                     <div><strong>1. Push-to-talk (<span class="main-hotkey-label">Alt + Shift</span>)</strong><span>Hold the keys, speak your thoughts, and let go to type.</span></div>
@@ -929,12 +949,13 @@
                 </div>
                 <div class="wizard-actions dual">
                     <button id="wizard-prev-3" class="btn-secondary" type="button">← Back</button>
-                    <button id="onboarding-finish" class="btn-primary" type="button">Start using VoiceFlow ✨</button>
+                    <button id="onboarding-finish" class="btn-primary" type="button">Start using VoiceFlow →</button>
                 </div>
             </div>
         </section>
     </div>
 
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/visibility.js') }}" defer></script>
 </body>
 </html>

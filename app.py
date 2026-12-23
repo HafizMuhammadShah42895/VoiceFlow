@@ -82,7 +82,12 @@ def index():
 
 @app.route('/mini')
 def mini():
-    return render_template('mini.html', api_token=API_TOKEN)
+    return render_template(
+        'mini.html',
+        api_token=API_TOKEN,
+        ui_theme=getattr(agent, "ui_theme", "dark"),
+        ui_accent=getattr(agent, "ui_accent", "violet"),
+    )
 
 @app.route('/api/status')
 def get_status():
@@ -322,6 +327,11 @@ def show_running_instance():
 def install_linux_desktop_entry():
     """Create/refresh the application-menu shortcut on Linux desktops."""
     import shutil
+    # The Debian package owns its launcher; avoid a duplicate per-user entry.
+    if (getattr(sys, 'frozen', False)
+            and os.path.realpath(sys.executable) == '/opt/voiceflow/VoiceFlow'
+            and os.path.isfile('/usr/share/applications/voiceflow.desktop')):
+        return
     apps_dir = os.path.expanduser('~/.local/share/applications')
     icons_dir = os.path.expanduser('~/.local/share/icons')
     os.makedirs(apps_dir, exist_ok=True)

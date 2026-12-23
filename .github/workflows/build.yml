@@ -106,6 +106,22 @@ jobs:
     - name: Build with PyInstaller
       run: python build.py
 
+    - name: Package Ubuntu and Debian installer
+      if: runner.os == 'Linux'
+      run: |
+        python scripts/package_linux.py
+        dpkg-deb --info dist/VoiceFlow_Linux_amd64.deb
+        dpkg-deb --contents dist/VoiceFlow_Linux_amd64.deb
+
+    - name: Upload Debian Installer
+      if: runner.os == 'Linux'
+      uses: actions/upload-artifact@v4
+      with:
+        name: VoiceFlow-Debian
+        path: dist/VoiceFlow_Linux_amd64.deb
+        retention-days: 7
+        compression-level: 0
+
     - name: Package macOS application
       if: matrix.os == 'macos-latest'
       run: ditto -c -k --sequesterRsrc --keepParent dist/VoiceFlow.app dist/VoiceFlow_Mac.zip
@@ -154,6 +170,12 @@ jobs:
         with:
           name: VoiceFlow-Linux
           path: linux_temp/
+
+      - name: Download Debian Installer
+        uses: actions/download-artifact@v4
+        with:
+          name: VoiceFlow-Debian
+          path: release_assets/
 
       - name: Prepare Assets
         run: |

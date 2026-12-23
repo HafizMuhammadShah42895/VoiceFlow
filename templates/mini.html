@@ -1,78 +1,34 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ ui_theme }}" data-accent="{{ ui_accent }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="voiceflow-token" content="{{ api_token }}">
     <title>VoiceFlow Mini</title>
+    <link rel="icon" href="/static/img/voiceflow-icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <style>
-        body {
-            margin: 0;
-            padding: 10px;
-            background: rgba(30, 30, 46, 0.85); /* Transparent glass */
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .drag-region {
-            /* PyWebView property to allow dragging borderless window */
-            -webkit-app-region: drag;
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            z-index: -1;
-        }
-        #mini-status {
-            font-weight: bold;
-            color: #cdd6f4;
-            font-size: 1.1rem;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            pointer-events: none; /* Let drag pass through */
-        }
-        .status-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background-color: var(--text-muted);
-        }
-        .status-dot.listening {
-            background-color: #a6e3a1;
-            box-shadow: 0 0 10px #a6e3a1;
-        }
-        .status-dot.processing {
-            background-color: #f9e2af;
-            box-shadow: 0 0 10px #f9e2af;
-        }
-        .btn-mini {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text);
-            padding: 4px 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            transition: all 0.2s;
-            -webkit-app-region: no-drag; /* Buttons shouldn't drag window */
-        }
-        .btn-mini:hover {
-            background: rgba(255, 255, 255, 0.15);
-        }
+        body { margin:0; padding:13px 16px; background:var(--surface); color:var(--text); overflow:hidden; display:flex; flex-direction:column; justify-content:center; align-items:stretch; border-radius:14px; border:1px solid var(--border-strong); }
+        .drag-region { -webkit-app-region:drag; position:absolute; inset:0; z-index:-1; }
+        .mini-heading { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:8px; letter-spacing:.15em; margin-bottom:9px; pointer-events:none; }
+        .mini-heading img { width:12px; height:12px; }
+        #mini-status { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:550; letter-spacing:-.3px; margin-bottom:11px; pointer-events:none; }
+        .status-dot { width:6px; height:6px; border-radius:50%; background:var(--brand-text); }
+        .status-dot.listening { background:var(--danger-text); box-shadow:0 0 0 3px rgba(239,68,68,.12); }
+        .status-dot.processing { background:var(--warning-text); box-shadow:0 0 0 3px rgba(245,158,11,.12); }
+        .btn-mini { -webkit-app-region:no-drag; background:var(--surface-2); border:1px solid var(--border-strong); color:var(--text-2); padding:5px 10px; min-height:27px; border-radius:6px; cursor:pointer; font-size:10px; display:flex; align-items:center; justify-content:space-between; transition:background-color .18s,border-color .18s; }
+        .btn-mini:hover { background:var(--surface-3); border-color:var(--accent-text); }
+        @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
     </style>
 </head>
 <body>
     <div class="drag-region"></div>
-    <div id="mini-status">
+    <div class="mini-heading"><img src="/static/img/voiceflow-icon.svg" alt=""> VOICEFLOW</div>
+    <div id="mini-status" role="status" aria-live="polite">
         <div class="status-dot" id="mini-dot"></div>
-        <span id="mini-text">Idle</span>
+        <span id="mini-text">Ready when you are</span>
     </div>
-    <button class="btn-mini" onclick="switchToMain()">⛶ Dashboard</button>
+    <button class="btn-mini" onclick="switchToMain()">Open workspace <span aria-hidden="true">↗</span></button>
 
     <script>
         function switchToMain() {
@@ -97,14 +53,14 @@
                     if (status === 'listening') {
                         dot.classList.add('listening');
                         text.innerText = 'Listening...';
-                        text.style.color = '#a6e3a1';
+                        text.style.color = 'var(--danger-text)';
                     } else if (status === 'processing' || status === 'ai_edit') {
                         dot.classList.add('processing');
                         text.innerText = status === 'ai_edit' ? 'AI Polish...' : 'Processing...';
-                        text.style.color = '#f9e2af';
+                        text.style.color = 'var(--warning-text)';
                     } else {
-                        text.innerText = 'Idle';
-                        text.style.color = '#cdd6f4';
+                        text.innerText = status === 'paused' ? 'Paused' : status === 'loading' ? 'Loading model…' : 'Ready when you are';
+                        text.style.color = 'var(--text)';
                     }
                 })
                 .catch(() => {});
@@ -112,5 +68,6 @@
         setInterval(pollStatus, 1000);
         pollStatus();
     </script>
+    <script src="{{ url_for('static', filename='js/visibility.js') }}" defer></script>
 </body>
 </html>

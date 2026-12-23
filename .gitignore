@@ -21,3 +21,17 @@ Thumbs.db
 # Local scratch scripts
 scratch/
 .cache/
+
+# Personal settings, credentials and local transcript data
+.env
+.env.*
+!.env.example
+.voiceflow/
+.voiceflow*.json
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+recordings/

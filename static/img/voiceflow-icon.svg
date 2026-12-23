@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>VoiceFlow</title>
+  <defs>
+    <linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="128" y2="128">
+      <stop stop-color="#182b2d"/>
+      <stop offset="1" stop-color="#0d171e"/>
+    </linearGradient>
+    <linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="25" y1="90" x2="105" y2="30">
+      <stop stop-color="#62dbb4"/>
+      <stop offset="1" stop-color="#bbffe4"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#tile)"/>
+  <rect x="2.5" y="2.5" width="123" height="123" rx="29.5" fill="none" stroke="#35534d"/>
+  <g fill="none" stroke="url(#flow)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M25 43 47 86Q50 92 53 85L76 37H103"/>
+    <path d="M66 59H94"/>
+  </g>
+</svg>

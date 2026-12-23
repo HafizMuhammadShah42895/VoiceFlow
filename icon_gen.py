@@ -1,51 +1,76 @@
-from PIL import Image, ImageDraw
+"""Export the shared VoiceFlow identity for web and native applications.
 
-def create_glass_icon():
-    size = 256
-    img = Image.new('RGBA', (size, size), (0,0,0,0))
-    draw = ImageDraw.Draw(img)
+Run ``python icon_gen.py`` with Pillow installed to regenerate native icons and
+compatibility filenames from the committed PNG masters. After editing the SVGs,
+run ``python icon_gen.py --render-svg`` in the Linux development environment
+(PyQt5 is used only for this optional vector rendering step).
+"""
 
-    radius = 50
-    x0, y0 = 16, 16
-    x1, y1 = size - 16, size - 16
-    fill = (20, 20, 33, 220)  # Dark frosted glass
-    outline = (255, 255, 255, 120) # Bright frosty border
-    width = 3
+import argparse
+from pathlib import Path
+import shutil
 
-    # Draw rounded rectangle
-    draw.pieslice([x0, y0, x0+radius*2, y0+radius*2], 180, 270, fill=fill)
-    draw.pieslice([x1-radius*2, y0, x1, y0+radius*2], 270, 360, fill=fill)
-    draw.pieslice([x0, y1-radius*2, x0+radius*2, y1], 90, 180, fill=fill)
-    draw.pieslice([x1-radius*2, y1-radius*2, x1, y1], 0, 90, fill=fill)
-    draw.rectangle([x0+radius, y0, x1-radius, y1], fill=fill)
-    draw.rectangle([x0, y0+radius, x1, y1-radius], fill=fill)
+from PIL import Image
 
-    # Draw border
-    draw.arc([x0, y0, x0+radius*2, y0+radius*2], 180, 270, fill=outline, width=width)
-    draw.arc([x1-radius*2, y0, x1, y0+radius*2], 270, 360, fill=outline, width=width)
-    draw.arc([x0, y1-radius*2, x0+radius*2, y1], 90, 180, fill=outline, width=width)
-    draw.arc([x1-radius*2, y1-radius*2, x1, y1], 0, 90, fill=outline, width=width)
-    draw.line([x0+radius, y0, x1-radius, y0], fill=outline, width=width)
-    draw.line([x0+radius, y1, x1-radius, y1], fill=outline, width=width)
-    draw.line([x0, y0+radius, x0, y1-radius], fill=outline, width=width)
-    draw.line([x1, y0+radius, x1, y1-radius], fill=outline, width=width)
+ROOT = Path(__file__).resolve().parent
+IMG = ROOT / "static/img"
+DOCS = ROOT / "docs/assets"
+ICO_SIZES = [(size, size) for size in (16, 24, 32, 48, 64, 128, 256)]
 
-    # Load logo
-    logo = Image.open('static/img/logo_final.png').convert("RGBA")
-    
-    # Resize logo
-    max_logo_size = 180
-    lw, lh = logo.size
-    ratio = min(max_logo_size/lw, max_logo_size/lh)
-    new_lw, new_lh = int(lw*ratio), int(lh*ratio)
-    logo = logo.resize((new_lw, new_lh), Image.Resampling.LANCZOS)
 
-    # Paste
-    paste_x = (size - new_lw) // 2
-    paste_y = (size - new_lh) // 2
-    img.paste(logo, (paste_x, paste_y), logo)
+def render_svg(source, destination):
+    from PyQt5.QtCore import Qt
+    from PyQt5.QtGui import QImage, QPainter
+    from PyQt5.QtSvg import QSvgRenderer
 
-    img.save('app.ico', format='ICO', sizes=[(256, 256)])
+    renderer = QSvgRenderer(str(source))
+    if not renderer.isValid():
+        raise ValueError(f"Invalid SVG: {source}")
+    image = QImage(1024, 1024, QImage.Format_ARGB32)
+    image.fill(Qt.transparent)
+    painter = QPainter(image)
+    painter.setRenderHint(QPainter.Antialiasing)
+    renderer.render(painter)
+    painter.end()
+    if not image.save(str(destination)):
+        raise OSError(f"Could not write {destination}")
 
-if __name__ == '__main__':
-    create_glass_icon()
+
+def generate_icons(render=False):
+    if render:
+        from PyQt5.QtGui import QGuiApplication
+        qt_app = QGuiApplication.instance() or QGuiApplication(["voiceflow-brand", "-platform", "offscreen"])
+        for name in ("voiceflow-icon", "voiceflow-mark"):
+            render_svg(IMG / f"{name}.svg", IMG / f"{name}.png")
+    icon = Image.open(IMG / "voiceflow-icon.png").convert("RGBA")
+    mark = Image.open(IMG / "voiceflow-mark.png").convert("RGBA")
+    if icon.size != (1024, 1024) or mark.size != (1024, 1024):
+        raise ValueError("PNG masters must be 1024 × 1024")
+    square = icon.resize((512, 512), Image.Resampling.LANCZOS)
+
+    # Preserve historical filenames used by native launchers and older links.
+    # All now contain the same square identity, never a wide wordmark.
+    for folder in (IMG, DOCS):
+        folder.mkdir(parents=True, exist_ok=True)
+        for name in ("logo.png", "logo_final.png", "logo_cropped.png", "logo_transparent.png"):
+            square.save(folder / name)
+        jpeg = Image.new("RGB", square.size, "#101b22")
+        jpeg.paste(square, mask=square.getchannel("A"))
+        jpeg.save(folder / "logo_icon.jpg", quality=95)
+    for name in ("logo-removebg-preview.png", "logo_cropped-removebg-preview.png", "logo_transparent-removebg-preview.png"):
+        mark.resize((512, 512), Image.Resampling.LANCZOS).save(IMG / name)
+
+    icon.save(ROOT / "app.ico", format="ICO", sizes=ICO_SIZES)
+    icon.save(IMG / "logo_icon.ico", format="ICO", sizes=ICO_SIZES)
+    icon.save(IMG / "voiceflow.icns", format="ICNS")
+    icon.save(DOCS / "favicon.ico", format="ICO", sizes=ICO_SIZES)
+    for name in ("voiceflow-icon.svg", "voiceflow-mark.svg"):
+        shutil.copy2(IMG / name, DOCS / name)
+    square.save(DOCS / "voiceflow-icon.png")
+    print("Updated app, website, Windows, Linux and macOS icon assets.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--render-svg", action="store_true")
+    generate_icons(render=parser.parse_args().render_svg)

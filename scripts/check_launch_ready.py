@@ -55,6 +55,14 @@ def main():
     check(not broken, 'Website local pages, anchors and assets resolve')
     for link in broken:
         print('  ' + link)
+    home = pages[(ROOT / 'docs/index.html').resolve()]
+    downloads = ('VoiceFlow_Setup.exe', 'VoiceFlow_Linux', 'VoiceFlow_Mac.zip')
+    guides = ('windows', 'linux', 'macos')
+    check(
+        all(any(urlsplit(link).path.endswith('/' + asset) for link in home.links) for asset in downloads)
+        and all('help.html#' + platform in home.links for platform in guides),
+        'Windows, Linux and Mac downloads have linked setup guides',
+    )
     site = '\n'.join(path.read_text(encoding='utf-8') for path in (ROOT / 'docs').glob('*.html'))
     check(not any(token in site for token in ('pricing.html', 'thank-you.html', 'refunds.html', 'VoiceFlow Pro', 'data-checkout')), 'Website has no paid offers or checkout links')
     print('Configuration checks passed. Real Windows, Linux and macOS testing is still required.' if not failures else 'Fix the failed checks before packaging.')

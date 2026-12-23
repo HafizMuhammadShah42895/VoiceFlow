@@ -36,7 +36,7 @@ coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='VoiceFlow
 app = BUNDLE(
     coll,
     name='VoiceFlow.app',
-    icon=str(root / 'static/img/logo_final.png'),
+    icon=str(root / 'static/img/voiceflow.icns'),
     bundle_identifier='io.github.hafizmuhammadshah42895.voiceflow',
     info_plist={
         'CFBundleShortVersionString': version,

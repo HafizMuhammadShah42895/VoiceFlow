@@ -34,7 +34,21 @@ History is stored in `~/.voiceflow/voiceflow.db`. Temporary recovery audio is
 kept only when a recording fails or the app is interrupted, then removed after
 a successful retry or when its history item is deleted.
 
-## Run locally
+## Install the app
+
+Use a ready-made download; Python, pip, Node.js, Docker and development headers
+are not needed for the packaged apps.
+
+- [Windows download and setup](https://hafizmuhammadshah42895.github.io/VoiceFlow/help.html#windows)
+- [Linux download and setup](https://hafizmuhammadshah42895.github.io/VoiceFlow/help.html#linux)
+- [Mac download and setup (Apple Silicon preview)](https://hafizmuhammadshah42895.github.io/VoiceFlow/help.html#macos)
+
+The public downloads follow the latest release, which can be older than this
+source. See the platform guide for launch permissions and compatibility.
+
+[Watch the getting-started video](https://youtu.be/f1uw-dvn6tA) for installation, speech setup and feature demonstrations.
+
+## Run locally (developers)
 
 ```powershell
 python -m venv .venv
