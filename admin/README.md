@@ -30,6 +30,7 @@ Use Node 24, matching the tested local environment and CI:
 cd VoiceFlow/admin
 npm ci --ignore-scripts
 npm test
+npm run test:runtime
 npm run build
 npm run preview
 ```
@@ -45,6 +46,10 @@ origin restrictions, bounded login bodies, login rate limits, sign-out,
 asset and API auth, provider errors, the published Tally API schema, platform
 option IDs, CSV formula protection, and iframe event validation. Browser and
 actual provider tests are separate. Passing fixtures does not verify live access.
+`npm run test:runtime` also runs the real provider helper in the local Workers
+runtime, using only intercepted synthetic HTTP responses. It checks successful
+requests and prevents credential forwarding on redirects. This check needs
+local loopback sockets and is included separately in CI.
 `npm run build` bundles to ignored `admin/dist/` without deploying. A restricted
 environment may need Wrangler's log/config directories scoped to writable
 temporary locations; never change HOME or use a developer's real credentials in CI.
@@ -75,7 +80,11 @@ Existing resources reported by the owner:
    Provision secrets through a local private prompt or Cloudflare's secret
    editor. Never put them in shell arguments, chat, source, screenshots or logs.
    Share the plaintext owner password only through a local private handoff.
-3. Keep `assets.run_worker_first=true`, `assets.html_handling=none`,
+3. Keep `fetch_redirect_error` in `compatibility_flags`. With the configured
+   `2026-12-01` compatibility date, Workers rejects `redirect: "error"` before
+   sending provider requests unless this flag is enabled. The native runtime
+   tests cover this behavior. See [Cloudflare's compatibility guidance](https://developers.cloudflare.com/changelog/post/2026-11-28-fetch-redirect-error/).
+   Keep `assets.run_worker_first=true`, `assets.html_handling=none`,
    `preview_urls=false`, and the configured `LOGIN_RATE_LIMITER` binding. The
    limiter allows approximately five attempts per IP per minute in each
    Cloudflare location. Cloudflare's distributed counters are not a strict global

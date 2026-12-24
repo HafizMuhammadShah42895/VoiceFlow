@@ -4,6 +4,7 @@
   "account_id": "5bc311526f1865dfc3dabf3742a371d6",
   "main": "src/worker.mjs",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["fetch_redirect_error"],
   "keep_vars": true,
   "workers_dev": true,
   "preview_urls": false,

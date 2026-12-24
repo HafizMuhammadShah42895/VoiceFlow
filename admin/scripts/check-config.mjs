@@ -4,6 +4,11 @@ import { passwordConfig } from '../src/password-auth.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
 try {
+  const flags = config.compatibility_flags || [];
+  if (flags.includes('no_fetch_redirect_error') ||
+      (config.compatibility_date < '2026-12-22' && !flags.includes('fetch_redirect_error'))) {
+    throw new Error('Enable fetch_redirect_error for authenticated provider requests on this Workers compatibility date.');
+  }
   const vars = config.vars || {};
   const mode = vars.AUTH_MODE || 'access';
   if (mode === 'password') {

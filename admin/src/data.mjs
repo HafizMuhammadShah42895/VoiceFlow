@@ -48,7 +48,6 @@ export function dateRange(search, now = new Date()) {
 
 export async function providerJSON(url, options, service, fetcher = fetch) {
   let response;
-  // The live Tally read timed out even though the same saved key remained valid.
   // Retry only an idempotent GET transport failure; never repeat credential,
   // rate-limit or query errors, and never follow provider redirects.
   const attempts = (options?.method || 'GET').toUpperCase() === 'GET' ? 2 : 1;

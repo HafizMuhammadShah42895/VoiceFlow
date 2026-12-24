@@ -22,6 +22,7 @@ jobs:
           cache-dependency-path: admin/package-lock.json
       - run: npm ci --ignore-scripts --no-fund
       - run: npm test
+      - run: npm run test:runtime
       - run: node --check ../docs/downloads.js && node --check ../docs/site.js
       - run: npm run build
         env:
