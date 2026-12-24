@@ -48,14 +48,24 @@ export function dateRange(search, now = new Date()) {
 
 export async function providerJSON(url, options, service, fetcher = fetch) {
   let response;
-  try {
-    response = await fetcher(url, {
-      ...options,
-      redirect: 'error',
-      signal: AbortSignal.timeout(12000),
-    });
-  } catch {
-    throw new ProviderError(service, `${service} could not be reached. Try again shortly.`);
+  // The live Tally read timed out even though the same saved key remained valid.
+  // Retry only an idempotent GET transport failure; never repeat credential,
+  // rate-limit or query errors, and never follow provider redirects.
+  const attempts = (options?.method || 'GET').toUpperCase() === 'GET' ? 2 : 1;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      response = await fetcher(url, {
+        ...options,
+        redirect: 'error',
+        signal: AbortSignal.timeout(12000),
+      });
+      break;
+    } catch {
+      if (attempt + 1 === attempts) {
+        throw new ProviderError(service, `${service} could not be reached. Try again shortly.`);
+      }
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
   }
   if (!response.ok) {
     const code = [401, 403].includes(response.status) ? 'credentials'

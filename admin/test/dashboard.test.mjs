@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPair, SignJWT, exportJWK, createLocalJWKSet } from 'jose';
 import { verifyAccess, AccessError } from '../src/auth.mjs';
 import { createApp } from '../src/worker.mjs';
-import { analytics, dateRange, normalizeSubmission, submissionsPage, summarizeSubmissions, csv } from '../src/data.mjs';
+import { analytics, dateRange, normalizeSubmission, providerJSON, submissionsPage, summarizeSubmissions, csv } from '../src/data.mjs';
 
 const env = {
   ADMIN_EMAIL: 'owner@example.invalid', CF_ACCESS_TEAM_DOMAIN: 'https://example.cloudflareaccess.com',
@@ -106,6 +106,45 @@ test('provider failures remain errors and never leak raw messages or secrets', a
   const text = await response.text();
   assert.match(text, /credentials/); assert.doesNotMatch(text, /synthetic-tally-secret/);
   await assert.rejects(analytics({}, range()), error => error.code === 'setup');
+});
+
+test('provider GET recovers from one transport failure with a fresh bounded request', async () => {
+  let calls = 0;
+  const signals = [];
+  const value = await providerJSON('https://api.tally.so/forms/sampleForm/submissions',
+    { headers: { Authorization: `Bearer ${env.TALLY_API_KEY}` } }, 'Tally', async (url, options) => {
+      calls++;
+      assert.equal(url, 'https://api.tally.so/forms/sampleForm/submissions');
+      assert.equal(options.headers.Authorization, `Bearer ${env.TALLY_API_KEY}`);
+      assert.equal(options.redirect, 'error');
+      assert.ok(options.signal instanceof AbortSignal);
+      signals.push(options.signal);
+      if (calls === 1) throw new TypeError('synthetic private transport error');
+      return json({ hasMore: false, submissions: [] });
+    });
+  assert.equal(calls, 2);
+  assert.notEqual(signals[0], signals[1]);
+  assert.deepEqual(value, { hasMore: false, submissions: [] });
+});
+
+test('provider retries stay bounded and never repeat rejected credentials, rate limits or POSTs', async () => {
+  let calls = 0;
+  await assert.rejects(providerJSON('https://api.tally.so/', {}, 'Tally', async () => {
+    calls++; throw new Error(env.TALLY_API_KEY);
+  }), error => error.code === 'connection' && !error.message.includes(env.TALLY_API_KEY));
+  assert.equal(calls, 2);
+  for (const status of [401, 403, 429, 503]) {
+    calls = 0;
+    await assert.rejects(providerJSON('https://api.tally.so/', {}, 'Tally', async () => {
+      calls++; return new Response('private provider body', { status });
+    }), error => !error.message.includes('private provider body'));
+    assert.equal(calls, 1);
+  }
+  calls = 0;
+  await assert.rejects(providerJSON('https://api.cloudflare.com/client/v4/graphql', { method: 'POST' }, 'Cloudflare', async () => {
+    calls++; throw new Error('private provider failure');
+  }), error => error.code === 'connection');
+  assert.equal(calls, 1);
 });
 
 const questions = [
