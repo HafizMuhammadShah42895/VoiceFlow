@@ -125,10 +125,16 @@ export async function analytics(env, range, fetcher = fetch) {
 export function normalizeSubmission(submission, questions) {
   const active = questions.filter(question => !question.isDeleted);
   const responses = submission.responses || [];
-  function answer(question) {
+  function answer(question, hiddenField) {
     const response = responses.find(item => item.questionId === question?.id);
     if (!response) return '';
     const raw = response.answer;
+    // Tally groups hidden inputs under an untitled question and keys its answer
+    // object by field title. Read only the configured platform, never other data.
+    if (hiddenField) {
+      return raw && typeof raw === 'object' && !Array.isArray(raw)
+        && typeof raw[hiddenField] === 'string' ? raw[hiddenField].slice(0, 320) : '';
+    }
     const values = (Array.isArray(raw) ? raw : [raw]).map(value => {
       if (typeof value === 'object' && value !== null) return '';
       const field = (question.fields || []).find(item => item.id === value || item.uuid === value);
@@ -137,9 +143,12 @@ export function normalizeSubmission(submission, questions) {
     return String(response.formattedAnswer || values.join(', ')).slice(0, 320);
   }
   const emailQuestion = active.find(question => question.type === 'INPUT_EMAIL');
-  const platformQuestion = active.find(question => /^(download_platform|platform)$/i.test(question.title || ''))
+  const hiddenPlatformQuestion = active.find(question => question.type === 'HIDDEN_FIELDS'
+    && question.fields?.some(field => field.title === 'download_platform'));
+  const platformQuestion = hiddenPlatformQuestion
+    || active.find(question => /^(download_platform|platform)$/i.test(question.title || ''))
     || active.find(question => /operating system|platform|\bos\b/i.test(question.title || ''));
-  const value = answer(platformQuestion).trim();
+  const value = answer(platformQuestion, hiddenPlatformQuestion ? 'download_platform' : null).trim();
   const platform = /windows/i.test(value) ? 'Windows' : /linux/i.test(value) ? 'Linux'
     : /mac|apple|osx/i.test(value) ? 'macOS' : 'Unknown';
   const submitted = new Date(submission.submittedAt || '');

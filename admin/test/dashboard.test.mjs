@@ -121,6 +121,42 @@ test('Tally contract: resolves dropdown option IDs, hidden platform, and UTC dat
   assert.equal(hidden.platform, 'macOS');
 });
 
+test('Tally grouped hidden-field contract reads only download_platform from an untitled question', () => {
+  // Matches the published form's API schema, with synthetic IDs and addresses.
+  const hiddenQuestions = [questions[0], {
+    id: 'hidden-group', type: 'HIDDEN_FIELDS', title: null, isDeleted: false,
+    fields: [
+      { uuid: 'platform-field', type: 'HIDDEN_FIELD', title: 'download_platform' },
+      { uuid: 'other-field', type: 'HIDDEN_FIELD', title: 'campaign' },
+    ],
+  }];
+  for (const platform of ['Windows', 'Linux', 'macOS']) {
+    const row = normalizeSubmission({
+      ...submission, id: `synthetic-${platform}`,
+      responses: [submission.responses[0], {
+        questionId: 'hidden-group',
+        answer: { campaign: 'unrelated private value', download_platform: platform },
+        formattedAnswer: 'unrelated formatted data',
+      }],
+    }, hiddenQuestions);
+    assert.deepEqual(row, {
+      id: `synthetic-${platform}`, email: 'sample@example.invalid', platform,
+      submittedAt: '2026-12-24T09:00:00.000Z',
+    });
+  }
+  for (const answer of [{ campaign: 'Windows' }, { download_platform: { campaign: 'Linux' } }]) {
+    const row = normalizeSubmission({
+      ...submission, responses: [{ questionId: 'hidden-group', answer, formattedAnswer: 'macOS' }],
+    }, hiddenQuestions);
+    assert.equal(row.platform, 'Unknown');
+  }
+  const unrelated = normalizeSubmission({
+    ...submission, responses: [{ questionId: 'other-hidden', answer: { campaign: 'Windows' } }],
+  }, [{ id: 'other-hidden', type: 'HIDDEN_FIELDS', title: null,
+    fields: [{ title: 'campaign', type: 'HIDDEN_FIELD' }] }]);
+  assert.equal(unrelated.platform, 'Unknown');
+});
+
 test('Tally filters completed submissions by range, paginates and excludes raw preview URLs', async () => {
   const result = await submissionsPage(env, range(), 2, async (input, options) => {
     const url = new URL(input);
