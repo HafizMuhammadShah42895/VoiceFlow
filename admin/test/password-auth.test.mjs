@@ -91,6 +91,32 @@ test('correct credentials set a one-hour secure host cookie; wrong email/passwor
   assert.ok(limitKeys.includes('password-login:192.0.2.1'));
 });
 
+test('authenticated dashboard root resolves index.html with exact asset paths', async () => {
+  const paths = [];
+  const bindings = { ...env, ASSETS: { fetch: async assetRequest => {
+    const path = new URL(assetRequest.url).pathname;
+    paths.push(path);
+    return path === '/index.html'
+      ? new Response('<main>Private dashboard</main>', { headers: { 'Content-Type': 'text/html' } })
+      : new Response('Not found.', { status: 404 });
+  } } };
+  const app = createApp();
+  const { cookie } = await signIn(bindings);
+  for (const path of ['/', '/index.html']) {
+    const response = await app.fetch(request(path, { cookie }), bindings);
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), /Private dashboard/);
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+  }
+  const head = await app.fetch(request('/', { cookie, method: 'HEAD' }), bindings);
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), '');
+  assert.deepEqual(paths, ['/index.html', '/index.html', '/index.html']);
+  const signedOut = await app.fetch(request('/'), bindings);
+  assert.equal(signedOut.status, 303);
+  assert.equal(paths.length, 3, 'signed-out requests must not access assets');
+});
+
 test('credential endpoints reject origin spoofing, alternate hosts, malformed content and oversized streams', async () => {
   const app = createApp();
   for (const options of [

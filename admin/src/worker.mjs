@@ -88,7 +88,10 @@ export function createApp({ fetcher = fetch, authenticate } = {}) {
         } else if (url.pathname.startsWith('/api/')) {
           response = json({ error: 'Not found.' }, 404);
         } else if (['/', '/index.html', '/dashboard.css', '/dashboard.js', '/model.js', '/voiceflow-icon.svg'].includes(url.pathname)) {
-          response = await env.ASSETS.fetch(request);
+          // HTML handling is disabled so login assets keep their explicit names.
+          // Resolve the dashboard entry point after authentication as well.
+          const assetRequest = url.pathname === '/' ? new Request(new URL('/index.html', url), request) : request;
+          response = await env.ASSETS.fetch(assetRequest);
         } else response = new Response('Not found.', { status: 404 });
         return secured(request.method === 'HEAD' ? new Response(null, response) : response);
       } catch (error) {
