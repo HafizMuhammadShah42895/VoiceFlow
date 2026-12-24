@@ -22,16 +22,17 @@ The website redesign, VoiceFlow Desk branding and the supplied YouTube link are
 already live. The download email form is enabled for Windows, Linux and macOS.
 It records download requests, not completed installations or marketing consent.
 
-The private dashboard uses the owner's password login and Tally connection.
-Visitor statistics still need valid Cloudflare analytics provider access. The
-latest dashboard root-page fix is prepared locally; live deployment and the final
-owner sign-in/sign-out checks are pending. See [the dashboard guide](../admin/README.md).
+The private dashboard's password login, root-page routing and sign-out checks
+are complete. The owner confirmed both visitor statistics and email requests
+are connected. Preserve the working provider and sign-in secrets; keep their
+values out of Git. See [the dashboard guide](../admin/README.md).
 
 Current source is version 3.3.0. Source pushes do not replace public installers;
 the last verified published downloads were v3.2.2. The next release notes are
 prepared in [RELEASE_NOTES.md](../RELEASE_NOTES.md). Use native CI builds for the
 public packages; a build made on a newer Linux computer can need newer libraries.
 
-The owner requires approval before the next GitHub push. Keep changes local,
-finish the review and platform checks, then request approval for the exact commit
-and any release tag. Do not publish a release or push a tag during preparation.
+The owner authorized pushing the reviewed source and website changes. Installer
+publication is a separate step: finish Windows/Linux device testing and obtain
+explicit release approval before publishing a version tag. Keep Mac labelled
+as a preview until its deferred device testing is completed.
