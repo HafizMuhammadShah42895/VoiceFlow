@@ -97,7 +97,8 @@ global shortcuts and pasting; no VoiceFlow Desk account is required.
 `python build.py` on a Mac creates `dist/VoiceFlow Desk.app`, including microphone permission
 metadata, Keychain support, a Cocoa recording indicator and menu-bar integration.
 CI packages the app as `VoiceFlow_Mac.zip`. The build targets the runner's CPU architecture;
-it is not a universal Intel/Apple Silicon binary. Real Mac testing is still required before release.
+it is not a universal Intel/Apple Silicon binary. Mac remains a preview until
+hands-on microphone, permissions and shortcut testing is completed.
 
 ## Linux setup
 
