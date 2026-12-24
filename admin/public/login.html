@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#0b1115">
+  <title>VoiceFlow Desk · Owner sign-in</title>
+  <link rel="icon" href="/voiceflow-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/login.css">
+  <script src="/login.js" type="module"></script>
+</head>
+<body>
+  <main>
+    <a class="brand" href="https://hafizmuhammadshah42895.github.io/VoiceFlow/"><img src="/voiceflow-icon.svg" width="44" height="44" alt=""><span>VoiceFlow Desk<small>OWNER DASHBOARD</small></span></a>
+    <section class="card" aria-labelledby="title">
+      <p class="eyebrow">YOUR PRIVATE CONTROL ROOM</p>
+      <h1 id="title">Welcome back.</h1>
+      <p class="intro">Sign in to view your website visitors and download requests.</p>
+      <form id="login-form" action="/api/login" method="post">
+        <label for="email">Owner email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required maxlength="254" inputmode="email" autocapitalize="none" spellcheck="false">
+        <label for="password">Password</label>
+        <div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024"><button id="show-password" type="button" aria-controls="password" aria-pressed="false">Show</button></div>
+        <p id="login-error" role="alert" hidden></p>
+        <button class="submit" type="submit">Sign in <span aria-hidden="true">↗</span></button>
+      </form>
+      <noscript><p class="notice">Enable JavaScript to sign in securely.</p></noscript>
+      <p class="session-note">Your session lasts one hour. Sign out when you finish, especially on a shared computer.</p>
+    </section>
+    <p class="footer">Private access for the owner of VoiceFlow Desk.</p>
+  </main>
+</body>
+</html>

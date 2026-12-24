@@ -1,4 +1,5 @@
 import { AccessError, verifyAccess } from './auth.mjs';
+import { passwordConfig, requireCanonicalOrigin, requireSameOrigin, readJsonBody, login, sessionCookie, verifyPasswordSession } from './password-auth.mjs';
 import { ProviderError, analytics, dateRange, submissionsPage } from './data.mjs';
 
 export const securityHeaders = {
@@ -7,6 +8,8 @@ export const securityHeaders = {
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Strict-Transport-Security': 'max-age=31536000',
   'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
 };
 
@@ -20,17 +23,58 @@ function json(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 }
 
-export function createApp({ fetcher = fetch, authenticate = verifyAccess } = {}) {
+export function createApp({ fetcher = fetch, authenticate } = {}) {
   return {
     async fetch(request, env) {
       try {
-        // Applies before assets as well as APIs, including preview/alternate hosts.
-        const identity = await authenticate(request, env);
         const url = new URL(request.url);
+        const mode = env.AUTH_MODE || 'access';
+        if (!['access', 'password'].includes(mode)) throw new AccessError('Dashboard sign-in is not configured yet.', 503);
+        let config;
+        if (mode === 'password') {
+          config = passwordConfig(env);
+          requireCanonicalOrigin(request, config);
+          if (url.pathname === '/api/login') {
+            if (request.method !== 'POST') return secured(json({ error: 'Method not allowed.' }, 405));
+            const cookie = await login(request, env, config);
+            const response = json({ ok: true });
+            response.headers.set('Set-Cookie', cookie);
+            return secured(response);
+          }
+          if (url.pathname === '/api/logout') {
+            if (request.method !== 'POST') return secured(json({ error: 'Method not allowed.' }, 405));
+            requireSameOrigin(request, config);
+            await readJsonBody(request);
+            const response = json({ ok: true });
+            response.headers.set('Set-Cookie', sessionCookie());
+            return secured(response);
+          }
+          if (['/login', '/login.html', '/login.css', '/login.js', '/voiceflow-icon.svg'].includes(url.pathname)) {
+            if (!['GET', 'HEAD'].includes(request.method)) return secured(json({ error: 'Method not allowed.' }, 405));
+            if (['/login', '/login.html'].includes(url.pathname)) {
+              try {
+                await verifyPasswordSession(request, env, config);
+                return secured(new Response(null, { status: 303, headers: { Location: '/' } }));
+              } catch (error) { if (!(error instanceof AccessError) || error.status !== 401) throw error; }
+            }
+            const assetRequest = url.pathname === '/login' ? new Request(new URL('/login.html', url), request) : request;
+            const response = await env.ASSETS.fetch(assetRequest);
+            return secured(request.method === 'HEAD' ? new Response(null, response) : response);
+          }
+        }
+        // Authentication applies before every private asset and provider request.
+        let identity;
+        try { identity = await (authenticate || (mode === 'password' ? verifyPasswordSession : verifyAccess))(request, env); }
+        catch (error) {
+          if (mode === 'password' && error instanceof AccessError && error.status === 401 && ['GET', 'HEAD'].includes(request.method) && ['/', '/index.html'].includes(url.pathname)) {
+            return secured(new Response(null, { status: 303, headers: { Location: '/login' } }));
+          }
+          throw error;
+        }
         if (!['GET', 'HEAD'].includes(request.method)) return secured(json({ error: 'Method not allowed.' }, 405));
         let response;
         if (url.pathname === '/api/session') {
-          response = json({ email: identity.email, preview: false });
+          response = json({ email: identity.email, preview: false, ...(mode === 'password' ? { authMode: 'password' } : {}) });
         } else if (url.pathname === '/api/analytics') {
           let range;
           try { range = dateRange(url.searchParams); } catch (error) { return secured(json({ error: error.message }, 400)); }

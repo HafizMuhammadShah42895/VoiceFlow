@@ -13,9 +13,11 @@ real submissions and exported emails must stay out of Git.
   pagination, email search and CSV export. Requests are not completed downloads,
   verified email ownership, marketing consent or app installations.
 - Today, last 7 days, last 30 days, and custom ranges of up to 31 UTC calendar days.
-- Signed Cloudflare Access JWT verification before every asset/API response,
-  including alternate hosts. Checks issuer, audience, expiry and exact owner email.
-  An unverified email header is never sufficient. Missing configuration fails closed.
+- Private password sign-in for one owner, using encrypted Worker secrets and a
+  one-hour signed, Secure/HttpOnly/SameSite cookie. Password verification uses
+  PBKDF2-SHA256 through Web Crypto; password changes invalidate existing sessions.
+  Every private asset/API is protected. Alternate hosts and previews are rejected.
+  Cloudflare Access remains an optional authentication mode for existing setups.
 - Explicit empty, partial and error states. Provider failures never become zero
   traffic. No sample data in production, browser email storage, shared response
   cache, raw provider error logs, customer login, payments or activation gates.
@@ -37,7 +39,9 @@ uses invented `example.invalid` addresses. It does not load `.env`, personal app
 settings, API keys or real account data. Its sample banner must remain visible.
 Ctrl+C stops it. It is never deployed as the production authentication server.
 
-`npm test` verifies JWTs with synthetic keys, owner/issuer/audience/expiry checks,
+`npm test` verifies both authentication modes with synthetic keys and passwords,
+owner/issuer/audience/expiry checks, session tampering and password rotation,
+origin restrictions, bounded login bodies, login rate limits, sign-out,
 asset and API auth, provider errors, the published Tally API schema, platform
 option IDs, CSV formula protection, and iframe event validation. Browser and
 actual provider tests are separate. Passing fixtures does not verify live access.
@@ -52,29 +56,39 @@ Existing resources reported by the owner:
 - Account: `5bc311526f1865dfc3dabf3742a371d6`
 - Worker: `voiceflow-admin`
 - Expected URL: `https://voiceflow-admin.hafizmuhammadshah11.workers.dev`
-- Tally form: `o9OlQb` (reported as draft)
+- Tally form: `o9OlQb` (reported published; verify saved submissions live)
 - Approved owner: `hafiz.muhammad.dev1@gmail.com`
 
 1. Save private keys as encrypted Worker **Secrets**, not plain Variables:
    `CF_ANALYTICS_API_TOKEN` and `TALLY_API_KEY`. Cloudflare needs only Account →
    Account Analytics → Read, restricted to this account. A Tally key can access
    its account. Never include private values in code, screenshots or chat.
-2. Configure Cloudflare Access for all production and preview traffic to this
-   Worker. Use an Allow rule including only the owner's exact email. Do not allow
-   everyone, an email domain, or all users of a sign-in method. Enable an identity
-   method such as email one-time PIN. Remain on the free plan.
-3. Get the Access team domain (`https://YOUR-TEAM.cloudflareaccess.com`) and this
-   application's **AUD tag**. These are configuration identifiers, not API keys.
-   Set `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` in `wrangler.jsonc`. Keep
-   `assets.run_worker_first` enabled. Blank/invalid values block `npm run deploy`.
+2. Password mode is configured in `wrangler.jsonc` with `AUTH_MODE=password`,
+   the owner's `ADMIN_EMAIL`, and the exact HTTPS `ADMIN_ORIGIN`. It needs no
+   Cloudflare Zero Trust subscription, payment card, email provider or database.
+   Save these two additional encrypted Worker **Secrets**:
+   - `ADMIN_PASSWORD_HASH`: `pbkdf2_sha256$100000$SALT$DIGEST`. Generate a random
+     salt of at least 16 bytes and derive a 32-byte digest using PBKDF2-SHA256,
+     100000 iterations. Encode salt and digest as unpadded base64url. Use a long,
+     randomly generated password; never commit the plaintext or verifier.
+   - `SESSION_SIGNING_KEY`: at least 32 random bytes, unpadded base64url.
+   Provision secrets through a local private prompt or Cloudflare's secret
+   editor. Never put them in shell arguments, chat, source, screenshots or logs.
+   Share the plaintext owner password only through a local private handoff.
+3. Keep `assets.run_worker_first=true`, `assets.html_handling=none`,
+   `preview_urls=false`, and the configured `LOGIN_RATE_LIMITER` binding. The
+   limiter allows approximately five attempts per IP per minute in each
+   Cloudflare location. Cloudflare's distributed counters are not a strict global
+   limit. Missing secrets or a missing/failing limiter deny sign-in. All requests
+   must use `ADMIN_ORIGIN`; forwarded/Host-like headers cannot override it.
 4. Authorize this computer with `npx wrangler login`. Sign in directly in the
    browser and choose the required account/deployment permissions where supported.
    The read-only analytics token cannot deploy code.
 5. When deployment is authorized, run `npm test`, `npm run build`, then
    `npm run deploy`. Worker secrets are preserved. Local public configuration vars
-   are applied, so fill in the Access IDs before deploying even if already set in
-   Cloudflare's UI. Do not enable deployment without the Access policy.
-6. In a signed-out browser, an approved session and an unapproved account, check
+   are applied, so retain the selected mode, origin and owner in the local
+   configuration. Runtime configuration also fails closed when secrets are absent.
+6. In a signed-out browser, an approved session and incorrect credentials, check
    assets, `/api/session`, `/api/analytics` and `/api/submissions`. Unapproved
    requests must never receive private data. Check alternate/preview URLs too.
 7. Test both providers using the stored keys. Cloudflare GraphQL can return HTTP
@@ -84,8 +98,34 @@ Existing resources reported by the owner:
    automatically if unavailable. The unverified analytics site ID from a dashboard
    URL is deliberately unused: the query filters by hostname and path.
 
-The existence of code does not establish live API access or a deployed Access
-policy. Until the account checks pass, deployment and integration remain pending.
+The existence of code does not establish live API access or a successful owner
+sign-in. Verify both after deployment before calling the integration complete.
+
+## Sign in, sign out and recover access
+
+Open the dashboard's canonical URL. Signed-out visitors go to `/login`; use the
+configured owner email and private password. Passwords are sent only in HTTPS
+POST bodies and never saved in browser storage by this app. A password manager
+can fill the form. No account creation or email verification service is needed.
+The app sets a `__Host-voiceflow-admin` cookie with a one-hour expiry. Private
+responses are not cached. **Sign out** sends a same-origin POST and clears that
+cookie. A previously copied cookie remains valid until expiry; change the
+password verifier or signing key to invalidate previously issued sessions.
+
+To reset a forgotten password, generate a new verifier locally and replace the
+`ADMIN_PASSWORD_HASH` Worker secret. Preserve the provider keys. There is no
+public reset endpoint or recovery email. Rotating `SESSION_SIGNING_KEY` signs out
+all sessions as well. Never expose any secret in a public GitHub issue.
+
+## Optional Cloudflare Access mode
+
+Existing Access installations can select `AUTH_MODE=access` (the compatibility
+default when the mode is absent). Set the actual `CF_ACCESS_TEAM_DOMAIN` and
+`CF_ACCESS_AUD`, then configure an Access Allow policy for only `ADMIN_EMAIL`
+before deploying. The Worker verifies the signed RS256 assertion, issuer,
+audience, expiry and exact email before all assets/APIs; an email header alone
+is never sufficient. Access-mode sign-out uses Cloudflare's logout endpoint.
+Password mode does not need either Access variable or an Access policy.
 
 ## Activate download email collection
 
@@ -93,7 +133,7 @@ The canonical website remains `../docs/`. Its `site-config.js` contains only
 public settings. The Cloudflare beacon token is safe to publish and is different
 from the private analytics API token. Tracking starts after those changes go live.
 
-The email gate is implemented but **disabled** while the Tally form is a draft:
+The email gate starts disabled until the published Tally form has been tested:
 
 1. Keep one required Email field. Add the hidden field **`download_platform`**
    exactly; the website supplies `Windows`, `Linux` or `macOS` after a selection.
@@ -136,6 +176,7 @@ visitor analytics or public site. Free service quotas still apply.
 
 References: [JWT verification](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/),
 [Worker Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/),
+[Rate limiting bindings](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/),
 [analytics limits](https://developers.cloudflare.com/analytics/graphql-api/features/discovery/settings/),
 [filters](https://developers.cloudflare.com/analytics/graphql-api/features/filtering/),
 [Tally API schema](https://developers.tally.so/api-reference/openapi.json),

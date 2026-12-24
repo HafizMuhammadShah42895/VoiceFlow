@@ -4,6 +4,8 @@ const $ = id => document.getElementById(id);
 const format = value => new Intl.NumberFormat('en').format(value);
 const state = { analytics: null, rows: [], range: null, params: null, page: 1, nextPage: null, chart: 'visits', connected: false, controller: null, version: 0 };
 const pageSize = 50;
+let authMode = 'access';
+let preview = false;
 
 function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -19,6 +21,7 @@ function status(id, message, kind = '') {
 
 async function request(path, signal) {
   const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store', signal });
+  if (response.status === 401 && authMode === 'password') { window.location.replace('/login'); throw new Error('Sign in again to continue.'); }
   if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Your sign-in may have expired. Reload this page to sign in again.');
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || 'This request could not be completed.');
@@ -223,8 +226,23 @@ $('export').addEventListener('click', () => {
 });
 const today = new Date().toISOString().slice(0, 10);
 for (const id of ['from', 'to']) { $(id).max = today; $(id).value = today; }
+$('sign-out').addEventListener('click', async () => {
+  if (preview) { window.location.reload(); return; }
+  if (authMode !== 'password') { window.location.assign('/cdn-cgi/access/logout'); return; }
+  $('sign-out').disabled = true;
+  state.controller?.abort();
+  try {
+    const response = await fetch('/api/logout', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    if (!response.ok) throw new Error('Sign-out could not be completed. Try again.');
+    window.location.replace('/login');
+  } catch (error) {
+    $('session-error').textContent = error.message; $('session-error').hidden = false; $('sign-out').disabled = false;
+  }
+});
 try {
   const session = await request('/api/session');
+  authMode = session.authMode || 'access';
+  preview = !!session.preview;
   $('owner').textContent = session.email;
   $('preview-notice').hidden = !session.preview;
   if (session.preview) document.querySelector('.badge').textContent = 'Sample preview';
