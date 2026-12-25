@@ -67,7 +67,7 @@
             </div>
             <div class="platform-picker" aria-label="Installation guides">
                 <a href="#windows"><strong>Windows</strong><span>10/11 · 64-bit installer</span></a>
-                <a href="#linux"><strong>Linux</strong><span>Ubuntu 24.04+ · x86-64</span></a>
+                <a href="#linux"><strong>Linux</strong><span>Ubuntu 22.04+ · x86-64</span></a>
                 <a href="#macos"><strong>Mac</strong><span>Apple Silicon · Preview</span></a>
             </div>
             <p class="setup-note">You do not need a VoiceFlow Desk account or subscription. Local speech is available without an API key. Cloud speech and AI use your own provider account; its limits and charges are separate.</p>
@@ -85,15 +85,16 @@
         </section>
 
         <section id="linux" class="section-container narrow setup-section">
-            <div class="section-header"><h2>Set up on <span class="gradient-text">Linux</span></h2><p>The current portable download runs on Ubuntu 24.04+ on Intel/AMD 64-bit (x86-64). ARM/Raspberry Pi binaries are not supplied.</p></div>
-            <a class="btn-primary-outline setup-download" href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases/latest/download/VoiceFlow_Linux" data-linux-download>Download for Linux</a>
-            <p class="setup-note" data-linux-format>Portable executable for Ubuntu 24.04+; other distributions need compatible runtime libraries.</p>
-            <div class="setup-callout" data-deb-ready hidden>
+            <div class="section-header"><h2>Set up on <span class="gradient-text">Linux</span></h2><p>VoiceFlow Desk 3.3.0 supports Ubuntu 22.04+ on Intel/AMD 64-bit (x86-64). Debian-based systems need compatible runtime libraries. ARM/Raspberry Pi binaries are not supplied.</p></div>
+            <a class="btn-primary-outline setup-download" href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases/latest/download/VoiceFlow_Linux_amd64.deb" data-linux-download>Download for Linux</a>
+            <p class="setup-note" data-linux-format>Ubuntu / Debian installer · x86-64 (.deb)</p>
+            <div class="setup-callout" data-deb-ready>
                 <h3>Ubuntu / Debian installer</h3><p>Open the downloaded <strong>.deb</strong> with your package installer and choose <strong>Install</strong>. It adds VoiceFlow Desk to your applications and installs its declared runtime dependencies. Enter your computer’s login password if the package installer asks. Open VoiceFlow Desk normally afterward.</p>
                 <p>If your desktop has no graphical package installer, open a terminal in the download folder:</p>
                 <div class="command-box"><pre><code>sudo apt install ./VoiceFlow_Linux_amd64.deb</code></pre><button type="button" data-copy-command>Copy command</button></div>
                 <p>Wayland permissions, if needed, are still your choice in the section below. The installer does not grant keyboard access.</p>
             </div>
+            <details class="faq-item" id="linux-upgrade"><summary>Upgrading: the old app or a gear icon still appears</summary><div class="faq-body"><p>Quit the old app from its tray menu before opening the new one. After installing the .deb, search your applications for <strong>VoiceFlow Desk</strong>. If an old shortcut still opens the previous version, open the new executable once as your normal user:</p><div class="command-box"><pre><code>/opt/voiceflow/VoiceFlow</code></pre><button type="button" data-copy-command>Copy command</button></div><p>This first launch updates VoiceFlow's old personal shortcuts and dock pin. Your settings and History are kept. You can then pin VoiceFlow Desk from its running dock icon. After checking that version 3.3.0 works, you may delete an old standalone <strong>VoiceFlow_Linux</strong> file; keep your settings and project folders.</p></div></details>
             <h3>Using the portable download</h3>
             <p><a href="https://github.com/HafizMuhammadShah42895/VoiceFlow/releases/latest/download/VoiceFlow_Linux">Get the portable executable</a> if you prefer it or do not use a Debian-based distribution.</p>
             <ol class="steps">
@@ -113,7 +114,7 @@ sudo modprobe uinput &amp;&amp; sudo udevadm control --reload-rules &amp;&amp; s
             </div></details>
             <div class="table-wrap"><table class="data-table"><caption>Linux desktop support</caption><thead><tr><th scope="col">Your desktop session</th><th scope="col">Dictation / shortcuts / paste</th><th scope="col">Per-app profiles and voice edit</th></tr></thead><tbody><tr><th scope="row">X11</th><td>Supported</td><td>Supported</td></tr><tr><th scope="row">Sway / Hyprland Wayland</th><td>After input setup</td><td>Supported with compositor tools</td></tr><tr><th scope="row">GNOME / KDE Wayland</th><td>After input setup</td><td>Unavailable: focused app is not exposed</td></tr></tbody></table></div>
             <p class="setup-note">On GNOME/KDE Wayland, terminal detection and automatic terminal paste are limited. Copy from History and paste manually with Ctrl+Shift+V when needed. Regular manual paste uses Ctrl+V.</p>
-            <details class="faq-item"><summary>The app does not open, or reports a missing library</summary><div class="faq-body"><p>Check that your computer is x86-64 and your distribution meets the downloaded release’s requirements. The older v3.2.2 binary needs glibc 2.39 or later; Ubuntu 24.04 meets that requirement. If an older distribution reports a GLIBC version error, install a build made for that distribution instead of replacing its system libraries. Open the portable file from a terminal using the launch commands above to see the error. Install the specific runtime package named by your distribution, or <a href="#contact">report the full error and OS version</a>. Python, pip, PortAudio development headers and compilers should not be necessary for the packaged download.</p><p>The native window needs a graphical desktop session. Running the app as root does not fix normal-user desktop permissions.</p></div></details>
+            <details class="faq-item"><summary>The app does not open, or reports a missing library</summary><div class="faq-body"><p>Check that your computer is x86-64 and your distribution meets the downloaded release’s requirements. Version 3.3.0 needs glibc 2.35 or later; Ubuntu 22.04 and newer meet that requirement. If you downloaded the older v3.2.2 binary, download the current release instead. Do not replace your system libraries to force an incompatible build to run. Open the portable file from a terminal using the launch commands above to see the error. Install the specific runtime package named by your distribution, or <a href="#contact">report the full error and OS version</a>. Python, pip, PortAudio development headers and compilers should not be necessary for the packaged download.</p><p>The native window needs a graphical desktop session. Running the app as root does not fix normal-user desktop permissions.</p></div></details>
         </section>
 
         <section id="macos" class="section-container narrow setup-section">

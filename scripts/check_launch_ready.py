@@ -56,7 +56,7 @@ def main():
     for link in broken:
         print('  ' + link)
     home = pages[(ROOT / 'docs/index.html').resolve()]
-    downloads = ('VoiceFlow_Setup.exe', 'VoiceFlow_Linux', 'VoiceFlow_Mac.zip')
+    downloads = ('VoiceFlow_Setup.exe', 'VoiceFlow_Linux_amd64.deb', 'VoiceFlow_Mac.zip')
     guides = ('windows', 'linux', 'macos')
     check(
         all(any(urlsplit(link).path.endswith('/' + asset) for link in home.links) for asset in downloads)

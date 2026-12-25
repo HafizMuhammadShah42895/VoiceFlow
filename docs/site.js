@@ -108,8 +108,8 @@
     });
   }
 
-  /* Offer an installer only after it actually exists in the stable release.
-   * Keep the portable download working if GitHub is offline or rate-limited. */
+  /* Keep the Linux label in sync with release metadata. The published .deb is
+   * also linked in HTML, so GitHub API availability is not required to get it. */
   function setupLinuxDownload() {
     if (!document.querySelector('[data-linux-download]') || !window.fetch) return;
     var controller = window.AbortController ? new AbortController() : null;
@@ -134,7 +134,7 @@
       });
       forEach('[data-deb-ready]', function (instructions) { instructions.hidden = false; });
     }).catch(function () {
-      // The existing release binary remains a valid, usable fallback.
+      // Keep the existing published-installer link if metadata is unavailable.
     }).then(function () { if (timeout) clearTimeout(timeout); });
   }
 
