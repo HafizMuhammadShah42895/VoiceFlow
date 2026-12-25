@@ -41,7 +41,7 @@ class TranscriptionService:
 
     @property
     def last_error(self) -> str:
-        """Why the last cloud transcription on this thread failed ("" if it did not)."""
+        """Why the last transcription on this thread failed ("" if it did not)."""
         return getattr(self._local, "error", "")
 
     def _fail(self, message: str, short: str) -> None:
@@ -120,6 +120,7 @@ class TranscriptionService:
         model = self.get_whisper_model()
         if not model:
             log("Cannot transcribe locally: faster_whisper not available or model failed to load")
+            self._fail("The local speech model could not load. Check your connection for the initial download, then retry from History.", "Local speech model could not load")
             return None
         try:
             log("Transcribing with Faster-Whisper...")
@@ -135,6 +136,7 @@ class TranscriptionService:
             return text.strip()
         except Exception as e:
             log(f"Transcription error: {e}")
+            self._fail("Local speech recognition could not finish. Retry this recording from History or choose Cloud Whisper.", "Local speech model could not transcribe")
             return None
 
     def transcribe_raw(

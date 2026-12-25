@@ -60,3 +60,9 @@ pip-licenses --from=mixed --format=markdown --with-urls --packages <the packages
 | sniffio           | 1.3.1    | Apache Software License; MIT License          | https://github.com/python-trio/sniffio                     |
 | tokenizers        | 0.22.2   | Apache Software License                       | https://github.com/huggingface/tokenizers                  |
 | typing_extensions | 4.15.0   | PSF-2.0                                       | https://github.com/python/typing_extensions                |
+# Bundled interface font
+
+The recording indicator includes Noto Sans Regular, copyright 2010, 2012–2020
+Google Inc. and 2015–2020 Google LLC, under the SIL Open Font License 1.1.
+The complete distribution notice and license are in
+`static/fonts/NotoSans-LICENSE.txt`.

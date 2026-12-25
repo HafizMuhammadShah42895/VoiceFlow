@@ -64,7 +64,7 @@ CONFIG_FILE = os.environ.get("VOICEFLOW_CONFIG_FILE", os.path.expanduser("~/.voi
 ANALYTICS_FILE = os.environ.get("VOICEFLOW_ANALYTICS_FILE", os.path.expanduser("~/.voiceflow_analytics.json"))
 HISTORY_PURGE_INTERVAL_SECONDS = 3600
 
-BOOL_SETTINGS = ("main_dictation_ai", "use_local_llm", "app_aware_formatting", "silence_auto_stop", "onboarding_complete")
+BOOL_SETTINGS = ("main_dictation_ai", "use_local_llm", "app_aware_formatting", "silence_auto_stop", "onboarding_complete", "recording_sounds")
 TEXT_SETTINGS = ("context_prompt", "custom_vocabulary", "text_replacements", "voice_snippets")
 CHOICE_SETTINGS = {
     "output_mode": {"type", "copy"},
@@ -240,6 +240,7 @@ class DictationAgent:
         self.app_aware_formatting = True
         self.output_mode = "type"
         self.dictation_trigger_mode = "hold"
+        self.recording_sounds = True
         self.silence_auto_stop = True
         self.silence_timeout_seconds = 3.0
         self.silence_threshold = 0.01
@@ -434,6 +435,7 @@ class DictationAgent:
                 "output_mode": self.output_mode,
                 "dictation_language": self.dictation_language,
                 "dictation_trigger_mode": self.dictation_trigger_mode,
+                "recording_sounds": self.recording_sounds,
                 "silence_auto_stop": self.silence_auto_stop,
                 "silence_timeout_seconds": self.silence_timeout_seconds,
                 "silence_threshold": self.silence_threshold,
@@ -584,6 +586,10 @@ class DictationAgent:
             time.sleep(0.05)
         self.keys_pressed.clear()
 
+    def _play_cue(self, name: str) -> None:
+        if self.recording_sounds:
+            _play_sound(name)
+
     # ----------------------------------------------------------------- recording
 
     def _start_recording(self, context: bool) -> None:
@@ -604,7 +610,7 @@ class DictationAgent:
             self._cancel_requested = False
             self.status = "listening"
             self.overlay.set_state("listening")
-            _play_sound("start")
+            self._play_cue("start")
 
             # The app only shapes the AI prompt when app-aware formatting is enabled.
             self._active_app_context = app_context
@@ -640,13 +646,13 @@ class DictationAgent:
             if not self.is_recording or self._stop_requested:
                 return
             self._stop_requested = True
-            _play_sound("stop")
             self.is_recording = False
             self.keys_pressed.clear()
             self.status = "processing"
             self.overlay.set_state("processing")
 
             raw_audio = self.audio.stop_recording()
+            self._play_cue("stop")
             history_id = self._active_history_id
             self._active_history_id = None
             is_context_recording = self._is_context_recording
@@ -681,7 +687,7 @@ class DictationAgent:
                 log(f"Could not mark dictation as cancelled: {e}")
         self.overlay.show_notification("Dictation cancelled")
         self.overlay.set_state("idle")
-        _play_sound("stop")
+        self._play_cue("stop")
         log("Dictation cancelled.")
 
     def _monitor_silence(self) -> None:
@@ -775,11 +781,11 @@ class DictationAgent:
                 voice_edit_selection = selection["text"]
 
                 if not raw_text or not raw_text.strip():
-                    cloud_error = self.transcriber.last_error
-                    log("Cloud transcription failed." if cloud_error else "No speech detected.")
+                    transcription_error = self.transcriber.last_error
+                    log("Transcription failed." if transcription_error else "No speech detected.")
                     if history_id:
-                        if cloud_error:
-                            self.history.fail(history_id, cloud_error, code="cloud_error")
+                        if transcription_error:
+                            self.history.fail(history_id, transcription_error, code="cloud_error" if self.transcription_engine == "groq" else "local_speech_error")
                         else:
                             self.history.fail(history_id, "No speech was detected.", code="no_speech")
                     return
@@ -980,7 +986,7 @@ class DictationAgent:
         threading.Thread(target=self._trigger_ai_edit, args=(prompt,), daemon=True).start()
 
     def _trigger_ai_edit(self, prompt: str) -> None:
-        _play_sound("start")
+        self._play_cue("start")
         self.overlay.set_state("ai_edit")
         log("AI Edit triggered on selected text...")
 
@@ -1015,7 +1021,7 @@ class DictationAgent:
 
             if paste_text(new_text, wait=True):
                 self._remember_edit(selected_text, new_text, app_context)
-                _play_sound("stop")
+                self._play_cue("stop")
                 log("AI Edit complete.")
             else:
                 self.overlay.show_error("Could not paste the edited text")
@@ -1287,6 +1293,8 @@ Comment=AI Dictation Everywhere
 
         return {
             "status": self.status,
+            "last_notice": self.overlay.last_notice,
+            "recording_sounds": self.recording_sounds,
             "is_paused": self.is_paused,
             "hotkey": keys[:2],
             "context_hotkey": c_keys[:2],

@@ -102,7 +102,7 @@ def package(binary: Path, output: Path | None = None) -> Path:
             "Section: utils\nPriority: optional\n"
             f"Installed-Size: {(installed_size + 1023) // 1024}\n"
             f"Depends: libc6 (>= {glibc}), {', '.join(DEPENDENCIES)}\n"
-            "Recommends: wl-clipboard\n"
+            "Recommends: wl-clipboard, pulseaudio-utils | pipewire-bin | alsa-utils\n"
             "Homepage: https://hafizmuhammadshah42895.github.io/VoiceFlow/\n"
             "Description: VoiceFlow Desk - free speech dictation and AI writing\n"
             " Use local speech recognition or your own Groq key.\n"

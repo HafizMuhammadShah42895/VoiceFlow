@@ -153,6 +153,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
       - name: Download Windows Installer
         uses: actions/download-artifact@v4
         with:
@@ -181,16 +183,19 @@ jobs:
         run: |
           mkdir -p release_assets
           cp mac_temp/VoiceFlow_Mac.zip release_assets/VoiceFlow_Mac.zip
-          cd linux_temp
-          chmod +x VoiceFlow
-          mv VoiceFlow ../release_assets/VoiceFlow_Linux || mv * ../release_assets/VoiceFlow_Linux
-          cd ..
+          install -m 755 linux_temp/VoiceFlow release_assets/VoiceFlow_Linux
+          for asset in VoiceFlow_Setup.exe VoiceFlow_Mac.zip VoiceFlow_Linux VoiceFlow_Linux_amd64.deb; do
+            test -s "release_assets/$asset" || { echo "::error::Missing release asset: $asset"; exit 1; }
+          done
+          test -s RELEASE_NOTES.md
+          (cd release_assets && sha256sum VoiceFlow_Setup.exe VoiceFlow_Mac.zip VoiceFlow_Linux VoiceFlow_Linux_amd64.deb > SHA256SUMS.txt)
 
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           name: "VoiceFlow Desk ${{ github.ref_name }}"
-          body: "This release is automatically compiled and uploaded by GitHub Actions."
+          body_path: RELEASE_NOTES.md
+          fail_on_unmatched_files: true
           files: release_assets/*
           make_latest: true

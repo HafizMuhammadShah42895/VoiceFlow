@@ -686,9 +686,19 @@
                     <section class="card settings-section">
                         <div class="card-header">
                             <svg><use href="#i-monitor"/></svg>
-                            <div class="card-header-text"><h3>Startup and history</h3></div>
+                            <div class="card-header-text"><h3>Sounds, startup and history</h3></div>
                         </div>
                         <div class="settings-grid">
+                            <div class="setting-item full-width">
+                                <div class="setting-header">
+                                    <label for="recording-sounds-toggle">Soft recording sounds</label>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="recording-sounds-toggle" checked>
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                                <p class="setting-help">A quiet cue when recording starts and stops. Turn off for silent use.</p>
+                            </div>
                             <div class="setting-item full-width">
                                 <div class="setting-header">
                                     <label for="startup-toggle">Start VoiceFlow Desk when I sign in</label>
@@ -734,6 +744,14 @@
 
                 <!-- ============================ GUIDE ============================ -->
                 <section id="page-guide" class="page" data-title="How to Use" data-subtitle="Everything VoiceFlow Desk can do, step by step.">
+                    <section class="card" id="recording-help-card" hidden>
+                        <div class="card-header">
+                            <svg aria-hidden="true"><use href="#i-help"/></svg>
+                            <div class="card-header-text"><h3>Help with your last action</h3><p>Kept here so your recording stays distraction-free.</p></div>
+                        </div>
+                        <p class="setting-help" id="recording-help-message"></p>
+                        <button type="button" class="link-btn" data-go="history">Open History</button>
+                    </section>
                     <section class="card guide-video-card">
                         <div class="card-header">
                             <svg aria-hidden="true"><use href="#i-book"/></svg>

@@ -5,19 +5,18 @@ import sys
 import threading
 import time
 
+from voiceflow_core.hud_icons import (
+    BACKGROUND, BORDER, FOREGROUND, ANIMATION_FRAMES,
+    icon_for_state, render_content,
+)
+from voiceflow_core.feedback import friendly_issue
+
 NOTIFICATION_SECONDS = 2.0
-ERROR_SECONDS = 3.0
 # Gap between the bottom of the HUD and the taskbar / bottom of the screen.
 BOTTOM_MARGIN = 48
 
-_STATE_ICONS = {
-    "listening": ("◉", "#f38ba8"),
-    "processing": ("⋯", "#f9e2af"),
-    "ai_edit": ("✦", "#cba6f7"),
-    "error": ("✕", "#f38ba8"),
-    "notification": ("✓", "#a6e3a1"),
-}
-_TRANSIENT_STATES = {"notification", "error"}
+_STATE_LABELS = {"listening": "Listening", "processing": "Transcribing", "ai_edit": "Writing"}
+_TRANSIENT_STATES = {"notification"}
 
 
 def _enable_dpi_awareness() -> None:
@@ -98,7 +97,7 @@ class AnimatedGIF:
 class FloatingOverlay:
     """Tk HUD. State setters may be called from any thread; only the Tk thread draws.
 
-    Notifications and errors stay visible for their full duration. A request to
+    Helpful notifications stay visible for their full duration. A request to
     go idle while one is showing is deferred until it expires, so a message is
     not wiped out by the pipeline finishing immediately afterwards.
     """
@@ -117,6 +116,8 @@ class FloatingOverlay:
         self._work_area = None
         self._position = None
         self._ui_thread = None
+        self.last_notice = None
+        self._icon_images = {}
 
     def start(self) -> None:
         if sys.platform == "darwin":
@@ -131,36 +132,28 @@ class FloatingOverlay:
         self.root = tk.Tk()
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
-        self.root.attributes("-alpha", 0.95)
-        self.root.configure(bg="#18181b")
-
-        if getattr(sys, "frozen", False):
-            base_dir = sys._MEIPASS
-        else:
-            base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        img_dir = os.path.join(base_dir, "static", "img")
-
-        # Optional animated states; the icon glyphs are used when a GIF is absent.
-        self.gifs = {
-            "listening": AnimatedGIF(os.path.join(img_dir, "listening.gif")),
-            "processing": AnimatedGIF(os.path.join(img_dir, "processing.gif")),
-            "ai_edit": AnimatedGIF(os.path.join(img_dir, "ai.gif")),
-            "notification": AnimatedGIF(os.path.join(img_dir, "success.gif")),
-            "error": AnimatedGIF(os.path.join(img_dir, "error.gif")),
-        }
+        self.root.attributes("-alpha", 0.98)
+        self.root.configure(bg=BACKGROUND, highlightbackground=BORDER, highlightthickness=1)
+        if sys.platform.startswith("linux"):
+            # A recording indicator should not create a second dock button.
+            try:
+                self.root.wm_attributes("-type", "notification")
+            except tk.TclError:
+                pass
 
         self.label = tk.Label(
             self.root,
             text="",
-            font=("Segoe UI Emoji", 24),
-            fg="#f4f4f5",
-            bg="#18181b",
-            padx=15,
-            pady=8,
+            font=("Segoe UI" if sys.platform == "win32" else "DejaVu Sans", 12),
+            fg=FOREGROUND,
+            bg=BACKGROUND,
+            padx=16,
+            pady=10,
             justify="center",
             compound="left",
+            wraplength=380,
         )
-        self.label.pack()
+        self.label.pack(padx=14, pady=10)
 
         self.root.withdraw()
         self.update_loop()
@@ -216,23 +209,22 @@ class FloatingOverlay:
             self.root.after(50, self.update_loop)
 
     def _render(self, state: str) -> None:
-        icon, color = _STATE_ICONS.get(state, ("", "#f4f4f5"))
+        from PIL import ImageTk
+
         message = self.message_text if state in _TRANSIENT_STATES else ""
-        gif = self.gifs.get(state)
-        frame = gif.get_frame(self.frame_count) if gif else None
-
-        if message:
-            text = message if frame else f"{icon}  {message}"
-            font = ("Segoe UI", 13)
-        else:
-            text = "" if frame else icon
-            font = ("Segoe UI Emoji", 24)
-
-        key = (state, text, id(frame))
+        text = message or _STATE_LABELS.get(state, "")
+        kind = icon_for_state(state, message)
+        phase = (self.frame_count // 2) % ANIMATION_FRAMES if kind == "processing" else 0
+        icon_key = (kind, text, phase)
+        if icon_key not in self._icon_images:
+            if len(self._icon_images) >= 48:
+                self._icon_images.clear()
+            self._icon_images[icon_key] = ImageTk.PhotoImage(render_content(kind, text, phase), master=self.root)
+        key = (state, text, icon_key)
         if key == self._rendered:
             return
         self._rendered = key
-        self.label.config(image=frame or "", text=text, fg=color, font=font)
+        self.label.config(image=self._icon_images[icon_key], text="")
 
     def _show_at_bottom_center(self) -> None:
         """Place the HUD centred just above the taskbar of the active monitor."""
@@ -265,6 +257,9 @@ class FloatingOverlay:
         return self.current_state in _TRANSIENT_STATES and time.time() <= self.transient_end_time
 
     def set_state(self, state: str) -> None:
+        # Older callers cannot accidentally restore an error icon/text bubble.
+        if state == "error":
+            state = "idle"
         if state == "idle" and self._transient_active():
             self._resume_state = "idle"
             return
@@ -280,7 +275,9 @@ class FloatingOverlay:
         self.current_state = state
 
     def show_error(self, message: str) -> None:
-        self._show_transient("error", message, ERROR_SECONDS)
+        # Keep feedback available in Help without interrupting the user's work,
+        # stealing focus, or turning a failed action into a success checkmark.
+        self.last_notice = {"message": friendly_issue(message), "time": time.time()}
 
     def show_notification(self, message: str) -> None:
         self._show_transient("notification", message, NOTIFICATION_SECONDS)

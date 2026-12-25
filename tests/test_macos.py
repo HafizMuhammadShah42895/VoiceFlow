@@ -83,7 +83,7 @@ class MacIntegrationTests(unittest.TestCase):
             hud.show_notification('Saved')
             self.assertEqual(macos_overlay.display_text(hud), 'Saved')
         with mock.patch.object(overlay.time, 'time', return_value=200):
-            self.assertEqual(macos_overlay.display_text(hud), 'Listening…')
+            self.assertEqual(macos_overlay.display_text(hud), 'Listening')
 
 
 if __name__ == '__main__':

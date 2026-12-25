@@ -105,6 +105,28 @@ class DictationAgentTests(unittest.TestCase):
         self.assertNotIn("context_aware_dictation", saved)
         self.assertEqual(self.keyring.get_password("VoiceFlow", "groq-api-key"), "gsk_secret")
 
+    def test_recording_sound_preference_survives_restart_and_mutes_all_cues(self):
+        self.assertTrue(self.agent.get_config()['recording_sounds'])
+        self.agent.update_config({'recording_sounds': False})
+        restarted = dictation_agent.DictationAgent()
+        self.assertFalse(restarted.get_config()['recording_sounds'])
+        with mock.patch.object(dictation_agent, '_play_sound') as play:
+            restarted._play_cue('start')
+            restarted._play_cue('stop')
+            play.assert_not_called()
+            restarted.update_config({'recording_sounds': True})
+            restarted._play_cue('start')
+            play.assert_called_once_with('start')
+
+    def test_background_issue_is_available_without_exposing_provider_details(self):
+        self.agent.overlay.set_state('listening')
+        self.agent.overlay.show_error('Provider failed: private text and gsk_secret')
+        config = self.agent.get_config()
+        self.assertEqual(self.agent.overlay.current_state, 'listening')
+        self.assertIn('last action', config['last_notice']['message'])
+        self.assertNotIn('gsk_secret', json.dumps(config))
+        self.assertNotIn('private text', json.dumps(config))
+
     def test_legacy_plaintext_key_moves_to_keyring(self):
         config_path = Path(os.environ["VOICEFLOW_CONFIG_FILE"])
         config_path.write_text(json.dumps({"api_key": "gsk_legacy", "writing_style": "bogus"}), encoding="utf-8")

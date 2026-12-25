@@ -60,6 +60,47 @@ class LinuxDesktopTests(unittest.TestCase):
                 desktop.install_desktop_entry(str(root), data_home=root/'data', executable='/tmp/VoiceFlow', frozen=True)
             self.assertIn('Another app', other.read_text())
 
+    def test_debian_upgrade_retires_old_launchers_and_preserves_pins_and_backups(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            system = root/'system'; system.mkdir()
+            package_entry = system/'voiceflow.desktop'
+            package_entry.write_text('package-owned')
+            apps = root/'data/applications'; apps.mkdir(parents=True)
+            old_text = '[Desktop Entry]\nName=VoiceFlow\nExec="/old/VoiceFlow_Linux (1)"\n'
+            legacy = apps/'VoiceFlow.desktop'; legacy.write_text(old_text)
+            canonical = apps/'voiceflow.desktop'
+            canonical.write_text(desktop.desktop_entry_content(['/old/VoiceFlow'], '/old/icon.png'))
+            backup = apps/'VoiceFlow.desktop.disabled'; backup.write_text('earlier backup')
+            neighbor = apps/'another.desktop'; neighbor.write_text('do not touch')
+            with mock.patch.dict(desktop.os.environ, {'XDG_DATA_HOME': str(root/'data')}), \
+                    mock.patch.object(desktop, 'migrate_gnome_favorite') as migrate:
+                result = desktop.install_desktop_entry(str(root), executable='/opt/voiceflow/VoiceFlow',
+                                                       frozen=True, system_apps=system)
+            self.assertEqual(result, package_entry)
+            self.assertEqual(package_entry.read_text(), 'package-owned')
+            self.assertFalse(legacy.exists())
+            self.assertFalse(canonical.exists())
+            self.assertEqual((apps/'VoiceFlow.desktop.1.disabled').read_text(), old_text)
+            self.assertEqual(backup.read_text(), 'earlier backup')
+            self.assertTrue((apps/'voiceflow.desktop.disabled').exists())
+            self.assertEqual(neighbor.read_text(), 'do not touch')
+            migrate.assert_called_once_with()
+
+    def test_debian_upgrade_does_not_retire_an_unrelated_user_launcher(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            system = root/'system'; system.mkdir()
+            (system/'voiceflow.desktop').write_text('package-owned')
+            apps = root/'data/applications'; apps.mkdir(parents=True)
+            unrelated = apps/'voiceflow.desktop'
+            unrelated.write_text('[Desktop Entry]\nName=Another app\nExec=another\n')
+            with self.assertRaises(ValueError):
+                desktop.install_desktop_entry(str(root), data_home=root/'data',
+                    executable='/opt/voiceflow/VoiceFlow', frozen=True, system_apps=system)
+            self.assertIn('Another app', unrelated.read_text())
+            self.assertFalse((apps/'voiceflow.desktop.disabled').exists())
+
     def test_exec_rejects_newlines_and_escapes_literal_field_codes(self):
         with self.assertRaises(ValueError):
             desktop.desktop_entry_content(['/path\nInjected=true'], 'voiceflow')

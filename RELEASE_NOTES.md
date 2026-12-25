@@ -11,6 +11,10 @@ remain separate.
 - Dictation, AI Polish, VoiceEdit, Grammar Fix, Smart Reply, writing profiles,
   transcript history and audio-file transcription, without paid feature gates.
 - Linux application-menu and dock integration with a stable application identity.
+- Linux upgrades retire old app-owned launchers so existing pins open the new app.
+- Softer recording sounds, an optional silent mode and consistent line icons in
+  the recording indicator. Background troubleshooting stays in How to Use and
+  History instead of interrupting dictation with error bubbles.
 - Ubuntu/Debian installer packaging with declared desktop runtime dependencies.
 - macOS app-bundle packaging with microphone permission metadata and Keychain
   support, distributed as an Apple Silicon preview.

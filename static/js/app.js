@@ -13,6 +13,7 @@
     const clearApiKey = document.getElementById('clear-api-key');
 
     const startupToggle = document.getElementById('startup-toggle');
+    const recordingSoundsToggle = document.getElementById('recording-sounds-toggle');
     const languageSelect = document.getElementById('language-select');
     const transcriptionEngineSelect = document.getElementById('transcription-engine-select');
     const customVocabulary = document.getElementById('custom-vocabulary');
@@ -980,6 +981,8 @@
                 if (data.silence_auto_stop !== undefined && silenceAutoStopToggle) {
                     silenceAutoStopToggle.checked = data.silence_auto_stop;
                 }
+                if (recordingSoundsToggle) recordingSoundsToggle.checked = data.recording_sounds !== false;
+                updateRecordingHelp(data.last_notice);
                 if (data.silence_timeout_seconds !== undefined && silenceTimeoutSelect) {
                     silenceTimeoutSelect.value = String(data.silence_timeout_seconds);
                 }
@@ -1113,6 +1116,7 @@
                 app_aware_formatting: appAwareFormatting,
                 dictation_trigger_mode: triggerMode,
                 silence_auto_stop: silenceAutoStop,
+                recording_sounds: recordingSoundsToggle ? recordingSoundsToggle.checked : true,
                 silence_timeout_seconds: silenceTimeoutSeconds,
                 history_retention_days: historyRetentionDays,
                 main_dictation_ai: mainDictationAi,
@@ -1165,6 +1169,7 @@
                 .then(r => r.json())
                 .then(data => {
                     updateStatusUI(data.status);
+                    updateRecordingHelp(data.last_notice);
                     // A dictation just finished: refresh the counters and history once.
                     if (lastStatus && lastStatus !== 'idle' && data.status === 'idle') {
                         loadAnalytics();
@@ -1174,6 +1179,15 @@
                 })
                 .catch(() => {});
         }, 1000);
+    }
+
+    function updateRecordingHelp(notice) {
+        const card = document.getElementById('recording-help-card');
+        const message = document.getElementById('recording-help-message');
+        if (!card || !message) return;
+        const text = notice && typeof notice.message === 'string' ? notice.message : '';
+        message.textContent = text;
+        card.hidden = !text;
     }
 
     const STATUS_TEXT = {
